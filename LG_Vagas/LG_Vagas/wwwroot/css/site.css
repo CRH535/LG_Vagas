@@ -29,3 +29,33 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Aparência global: preto padrão, claro opcional. Bootstrap acompanha data-bs-theme. */
+html[data-bs-theme="dark"] {
+  --bs-body-bg: #0c111a;
+  --bs-body-color: #ebeff7;
+  --bs-border-color: #344154;
+  --bs-secondary-color: #abb9ca;
+  --bs-secondary-bg: #202a37;
+  --bs-tertiary-bg: #19222e;
+  color-scheme: dark;
+}
+html[data-bs-theme="dark"] body { background: #0c111a; color: #ebeff7; }
+html[data-bs-theme="light"] body { background: #f6f8fc; color: #17263c; }
+.lv-navbar { background: var(--bs-body-bg); border-color: var(--bs-border-color) !important; }
+.lv-navbar .navbar-brand, .lv-navbar .nav-link { color: var(--bs-body-color); }
+.lv-navbar .nav-link:hover { color: #7dafff; }
+html[data-bs-theme="dark"] .navbar-toggler-icon { filter: invert(1) grayscale(1); }
+html[data-bs-theme="dark"] .footer { background: #101824; border-color: #344154 !important; }
+html[data-bs-theme="dark"] .footer a { color: #92bdff; }
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select { background: #1b2635; color: #eaf0fa; border-color: #415167; }
+html[data-bs-theme="dark"] .form-control::placeholder { color: #aab9cc; opacity: 1; }
+html[data-bs-theme="dark"] .text-muted { color: #b8c5d8 !important; }
+html[data-bs-theme="dark"] .btn-outline-secondary { color: #d6e2f3; border-color: #73859c; }
+html[data-bs-theme="dark"] .btn-outline-primary { color: #9ec3ff; border-color: #668fcd; }
+html[data-bs-theme="dark"] .btn-outline-danger { color: #ff9eac; border-color: #c66072; }
+
+/* Identidade visual: imagem original, sem filtros de cor, com fallback para texto. */
+.lv-logo-marca { display: inline-flex; align-items: center; line-height: 1; max-width: 190px; }
+.lv-logo-imagem { display: block; width: auto; height: auto; max-width: 100%; max-height: 40px; object-fit: contain; }
+.lv-logo-texto { white-space: nowrap; }

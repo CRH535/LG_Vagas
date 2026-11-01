@@ -1,0 +1,17 @@
+@model LG_Vagas.Models.Portal.Vaga
+@{ ViewData["Title"] = "Detalhes da vaga"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page lv-detail-page">
+    <a asp-controller="Portal" asp-action="Vagas" class="lv-back">← Voltar para vagas</a>
+    <div class="lv-detail-layout"><section class="lv-detail-main"><div class="lv-panel lv-job-head"><div class="lv-overline">DETALHES DA OPORTUNIDADE @if(Model.Demonstracao){<span class="lv-demo-tag">Exemplo, não é vaga real</span>}</div><h1>@Model.Titulo</h1><div class="lv-quiet mb-3">@Model.Empresa · @Model.Cidade</div><div class="lv-tags"><span>@Model.Modalidade</span><span>@Model.TipoContrato</span>@if(!string.IsNullOrWhiteSpace(Model.FaixaSalarial)){<span>@Model.FaixaSalarial</span>}</div></div>
+    <div class="lv-panel"><h2>Descrição da vaga</h2><p class="lv-preline">@Model.Descricao</p>@if(!string.IsNullOrWhiteSpace(Model.Requisitos)){<hr /><h2>Requisitos</h2><p class="lv-preline">@Model.Requisitos</p>}</div>
+    </section><aside class="lv-detail-side"><div class="lv-panel"><h2>Tem interesse?</h2>
+    @if(!Model.Ativa){<div class="alert alert-warning">Vaga encerrada, não recebe candidaturas.</div>}
+    else if(Model.Demonstracao){<p>Este anúncio é apenas uma demonstração. Não é possível se candidatar.</p><button disabled class="btn btn-primary w-100">Candidatura indisponível</button>}
+    else if(User.Identity?.IsAuthenticated != true){<p>Entre na sua conta para se candidatar a esta vaga.</p><a class="btn btn-primary w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Entrar e candidatar-se</a>}
+    else if(ViewBag.JaCandidatou == true){<div class="alert alert-success mb-2">Você já se candidatou a esta vaga.</div><a class="btn btn-outline-primary w-100" asp-action="Candidaturas">Ver minhas candidaturas</a>}
+    else if(Model.AutorId == ViewBag.UsuarioId){<a asp-action="GerenciarVaga" asp-route-id="@Model.Id" class="btn btn-outline-primary w-100">Gerenciar candidaturas</a>}
+    else {<p>Envie uma apresentação para registrar seu interesse nesta oportunidade.</p><a class="btn btn-primary w-100" asp-action="Candidatar" asp-route-id="@Model.Id">Candidatar-se à vaga</a>}
+    @if(User.Identity?.IsAuthenticated == true){<form asp-action="Salvar" asp-route-id="@Model.Id" method="post" asp-antiforgery="true" class="mt-2"><button class="btn btn-outline-secondary w-100" type="submit">@(ViewBag.Salva == true ? "Remover dos salvos" : "♡ Salvar vaga")</button></form>}
+    <p class="lv-fineprint mt-3">Candidaturas e seus estados são registrados no banco local. Evite compartilhar dados sensíveis na mensagem.</p></div></aside></div>
+</div>

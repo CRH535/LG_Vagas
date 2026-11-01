@@ -1,0 +1,10 @@
+@model LG_Vagas.Models.Portal.EditarPerfilForm
+@{ ViewData["Title"] = "Meu perfil"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page lv-narrow">
+    <div class="lv-page-header"><div><div class="lv-overline">SUA CONTA</div><h1>Perfil profissional</h1><p>Apresente suas habilidades e sua cidade.</p></div><a class="btn btn-outline-primary" asp-action="Index">Voltar ao painel</a></div>
+    <div class="lv-panel lv-form-panel"><div class="d-flex align-items-center gap-3 mb-4"><div class="lv-avatar">@((ViewBag.Nome as string ?? "U").Substring(0,1).ToUpperInvariant())</div><div><h2 class="mb-0">@ViewBag.Nome</h2><p class="lv-quiet mb-0">@ViewBag.Email</p></div></div>
+    <form asp-action="Perfil" method="post" asp-antiforgery="true"><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="mb-3"><label asp-for="Area" class="form-label"></label><input asp-for="Area" class="form-control" placeholder="Ex.: Atendimento, tecnologia, elétrica"/><span asp-validation-for="Area" class="text-danger small"></span></div><div class="mb-3"><label asp-for="Cidade" class="form-label"></label><input asp-for="Cidade" class="form-control"/><span asp-validation-for="Cidade" class="text-danger small"></span></div><div class="mb-3"><label asp-for="Apresentacao" class="form-label"></label><textarea asp-for="Apresentacao" rows="5" class="form-control" placeholder="Conte um pouco sobre sua experiência"></textarea><span asp-validation-for="Apresentacao" class="text-danger small"></span></div><button type="submit" class="btn btn-primary">Salvar meu perfil</button></form>
+    <p class="lv-fineprint mt-3 mb-0">Nome, e-mail e senha continuam sendo gerenciados pela sua conta de acesso.</p></div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

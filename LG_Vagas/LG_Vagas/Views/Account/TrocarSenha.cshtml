@@ -1,0 +1,11 @@
+@model LG_Vagas.Models.Account.TrocarSenhaForm
+@{ ViewData["Title"] = "Alterar senha"; }
+@section Styles { <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" /> }
+<section class="account-panel"><h1>Alterar minha senha</h1><p>Confirme a senha atual antes de criar uma nova.</p>
+<form asp-action="TrocarSenha" method="post" asp-antiforgery="true" class="mt-4">
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="mb-3"><label asp-for="SenhaAtual" class="form-label"></label><input asp-for="SenhaAtual" class="form-control" autocomplete="current-password" /></div>
+<div class="mb-3"><label asp-for="NovaSenha" class="form-label"></label><input asp-for="NovaSenha" class="form-control" autocomplete="new-password" /><div class="form-text">Use 12 ou mais caracteres, letras maiúsculas, minúsculas e número.</div></div>
+<div class="mb-3"><label asp-for="Confirmacao" class="form-label"></label><input asp-for="Confirmacao" class="form-control" autocomplete="new-password" /></div>
+<button class="btn btn-primary" type="submit">Salvar nova senha</button> <a asp-action="MinhaConta" class="btn btn-outline-secondary">Cancelar</a></form></section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

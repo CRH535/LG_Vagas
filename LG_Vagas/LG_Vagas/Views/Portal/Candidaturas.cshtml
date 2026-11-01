@@ -1,0 +1,7 @@
+@model List<LG_Vagas.Models.Portal.Candidatura>
+@{ ViewData["Title"] = "Minhas candidaturas"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page"><div class="lv-page-header"><div><div class="lv-overline">ACOMPANHAMENTO</div><h1>Minhas candidaturas</h1><p>Acompanhe as vagas às quais você se candidatou.</p></div><a class="btn btn-outline-primary" asp-action="Vagas">Buscar mais vagas</a></div>
+@if(Model.Count==0){<div class="lv-empty"><h2>Você ainda não enviou candidaturas</h2><p>Explore as vagas disponíveis para começar.</p><a class="btn btn-primary" asp-action="Vagas">Explorar vagas</a></div>}
+else {<div class="lv-list-stack">@foreach(var item in Model){<div class="lv-list-card"><div class="lv-brand-icon">@item.Vaga.Empresa.Substring(0,1).ToUpperInvariant()</div><div class="lv-list-body"><h3><a asp-action="Vaga" asp-route-id="@item.Vaga.Id">@item.Vaga.Titulo</a></h3><p class="lv-quiet">@item.Vaga.Empresa · Inscrita em @item.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p><div class="lv-tags"><span>@item.Status</span></div></div><a asp-action="Vaga" asp-route-id="@item.Vaga.Id" class="btn btn-sm btn-outline-primary">Ver vaga</a></div>}</div>}
+</div>

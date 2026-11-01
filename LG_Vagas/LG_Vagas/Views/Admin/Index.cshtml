@@ -1,0 +1,57 @@
+@model LG_Vagas.Models.Portal.AdminDashboardViewModel
+@{ ViewData["Title"] = "Administração"; }
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+<div class="portal-page">
+    <div class="lv-page-header">
+        <div>
+            <div class="lv-overline">PAINEL RESTRITO</div>
+            <h1>Administração do LG Vagas</h1>
+            <p>Gerencie contas, autorizações e anúncios em um único lugar.</p>
+        </div>
+    </div>
+    <partial name="_AdminNav" />
+    <section aria-label="Indicadores do portal" class="adm-stat-grid">
+        <div class="adm-stat"><strong>@Model.Usuarios</strong><span>Contas cadastradas</span></div>
+        <div class="adm-stat"><strong>@Model.Vagas</strong><span>Vagas ativas</span></div>
+        <div class="adm-stat"><strong>@Model.Servicos</strong><span>Serviços ativos</span></div>
+    </section>
+    <div class="lv-section-head"><h2>Solicitações para publicar anúncios</h2></div>
+    @if (Model.Solicitacoes.Count == 0)
+    {
+        <div class="lv-empty">Nenhuma solicitação encontrada.</div>
+    }
+    else
+    {
+        <div class="lv-list-stack">
+            @foreach (var item in Model.Solicitacoes)
+            {
+                <article class="lv-panel adm-pending">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <h2>@Model.Nomes.GetValueOrDefault(item.UsuarioId, "Conta indisponível")</h2>
+                            <p class="lv-quiet">Publicação de @item.Tipo.ToLowerInvariant() · @item.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <span class="badge @(item.Status == "Pendente" ? "text-bg-warning" : item.Status == "Aprovada" ? "text-bg-success" : "text-bg-secondary")">@item.Status</span>
+                    </div>
+                    <p class="lv-preline">@item.Justificativa</p>
+                    @if (!string.IsNullOrWhiteSpace(item.Observacao))
+                    {
+                        <p class="lv-quiet">Observação: @item.Observacao</p>
+                    }
+                    @if (item.Status == "Pendente")
+                    {
+                        <form asp-controller="Admin" asp-action="Avaliar" asp-route-id="@item.Id" method="post" asp-antiforgery="true" class="d-flex flex-wrap gap-2 align-items-center">
+                            <label for="observacao-@item.Id" class="visually-hidden">Observação sobre a solicitação</label>
+                            <input id="observacao-@item.Id" name="observacao" maxlength="500" class="form-control lv-flex-input" placeholder="Observação (opcional)" />
+                            <button class="btn btn-success" type="submit" name="decisao" value="Aprovada">Aprovar</button>
+                            <button class="btn btn-outline-danger" type="submit" name="decisao" value="Recusada">Recusar</button>
+                        </form>
+                    }
+                </article>
+            }
+        </div>
+    }
+</div>

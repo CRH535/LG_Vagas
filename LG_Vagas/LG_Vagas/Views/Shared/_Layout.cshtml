@@ -1,45 +1,89 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="pt-BR" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LG_Vagas</title>
+    <title>@ViewData["Title"] - LG Vagas</title>
+    <script>
+        // Padrão escuro. A preferência é guardada somente neste navegador.
+        try {
+            document.documentElement.setAttribute('data-bs-theme',
+                localStorage.getItem('lgvagas-theme') === 'light' ? 'light' : 'dark');
+        } catch (_) { document.documentElement.setAttribute('data-bs-theme', 'dark'); }
+    </script>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LG_Vagas.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm border-bottom box-shadow mb-3 lv-navbar">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LG_Vagas</a>
+                <a class="navbar-brand lv-logo-marca" asp-area="" asp-controller="Home" asp-action="Index" aria-label="LG Vagas, início"><partial name="_SiteLogo" /></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Alternar navegação">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Index">Painel</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Vagas">Vagas</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Servicos">Serviços</a></li>
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-controller="Admin" asp-action="Index">Administração</a>
+                            </li>
+                        }
+                        else if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AdminAcesso" asp-action="Index">Administração</a>
+                            </li>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Candidaturas">Candidaturas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="MinhasSolicitacoes">Solicitações</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="MeusAnuncios">Meus anúncios</a></li>
+                        }
                     </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        <button id="theme-toggle" type="button" class="btn btn-outline-secondary btn-sm" aria-label="Alternar entre tema claro e escuro" title="Alternar tema">Tema claro</button>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="btn btn-outline-primary btn-sm" asp-controller="Portal" asp-action="Perfil">Meu perfil</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">Entrar</a>
+                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Criar conta</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @if (TempData["Sucesso"] is string sucesso) { <div class="alert alert-success" role="status">@sucesso</div> }
+            @if (TempData["Info"] is string aviso) { <div class="alert alert-info" role="status">@aviso</div> }
+            @if (TempData["Erro"] is string erro) { <div class="alert alert-danger" role="alert">@erro</div> }
             @RenderBody()
         </main>
     </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - LG_Vagas - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2026 - LG Vagas - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
