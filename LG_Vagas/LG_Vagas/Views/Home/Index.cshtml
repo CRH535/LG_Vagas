@@ -1,8 +1,22 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{ ViewData["Title"] = "Início"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page">
+    <section class="lv-landing" aria-labelledby="lv-landing-title">
+        <img class="lv-landing-photo" src="~/images/cidade-lago.webp" asp-append-version="true" alt="" aria-hidden="true" />
+        <div class="lv-landing-content">
+            <div class="lv-overline">LG VAGAS · PESSOAS E OPORTUNIDADES</div>
+            <h1 id="lv-landing-title">Um lugar para encontrar seu próximo caminho.</h1>
+            <p>Descubra vagas de emprego, profissionais e serviços da sua comunidade em uma plataforma só.</p>
+            <div class="d-flex flex-wrap gap-3 mt-4">
+                <a class="btn btn-light btn-lg" asp-controller="Portal" asp-action="Index">Explorar oportunidades</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Portal" asp-action="Vagas">Buscar vagas</a>
+            </div>
+        </div>
+        <img class="lv-landing-brand" src="~/images/logo-banner.png" asp-append-version="true" alt="LG Vagas" />
+    </section>
+    <div class="lv-landing-tiles">
+        <a asp-controller="Portal" asp-action="Vagas"><div class="lv-feature-icon">01</div><h2>Encontre vagas</h2><p>Pesquise oportunidades e conheça empresas e cargos.</p><span>Explorar vagas →</span></a>
+        <a asp-controller="Portal" asp-action="Servicos"><div class="lv-feature-icon">02</div><h2>Serviços profissionais</h2><p>Explore o trabalho de profissionais da sua região.</p><span>Ver serviços →</span></a>
+        <a asp-controller="Portal" asp-action="Perfil"><div class="lv-feature-icon">03</div><h2>Seu perfil</h2><p>Organize suas informações profissionais em um só lugar.</p><span>Meu perfil →</span></a>
+    </div>
 </div>

@@ -1,0 +1,14 @@
+@model LG_Vagas.Models.Portal.VagasViewModel
+@{ ViewData["Title"] = "Vagas de emprego"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page">
+    <div class="lv-page-header"><div><div class="lv-overline">OPORTUNIDADES</div><h1>Vagas de emprego</h1><p>Busque oportunidades por cargo, empresa e modalidade.</p></div><a class="btn btn-primary" asp-action="PublicarVaga">+ Publicar vaga</a></div>
+    <form method="get" asp-action="Vagas" class="lv-filter-bar lv-filter-bar--vagas" role="search">
+        <div><label for="busca">Pesquisar vaga</label><input id="busca" name="busca" value="@Model.Busca" class="form-control" placeholder="Cargo ou empresa" maxlength="120" /></div>
+        <div><label for="modalidade">Modalidade</label><select id="modalidade" name="modalidade" class="form-select"><option value="">Todas</option>@foreach(var x in new[]{"Presencial","Híbrido","Remoto"}){if(Model.Modalidade==x){<option selected value="@x">@x</option>}else{<option value="@x">@x</option>}}</select></div>
+        <div class="lv-filter-action"><button type="submit" class="btn btn-primary w-100">Buscar</button></div>
+    </form>
+    <div class="lv-section-head"><h2>@Model.Itens.Count resultado(s)</h2><span class="lv-quiet">Listagem de vagas do portal</span></div>
+    @if(Model.Itens.Count==0){<div class="lv-empty"><h2>Nenhuma vaga encontrada</h2><p>Experimente outra busca ou remova os filtros.</p><a class="btn btn-outline-primary" asp-action="Vagas">Limpar filtros</a></div>}
+    else {<div class="lv-list-stack">@foreach(var vaga in Model.Itens){<partial name="_VagaCard" model="vaga" />}</div>}
+</div>

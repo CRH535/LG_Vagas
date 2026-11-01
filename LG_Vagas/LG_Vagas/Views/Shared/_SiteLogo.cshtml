@@ -1,0 +1,12 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment SiteEnv
+@{
+    var logoArquivo = System.IO.Path.Combine(SiteEnv.WebRootPath, "images", "logo-principal.png");
+}
+@if (System.IO.File.Exists(logoArquivo))
+{
+    <img class="lv-logo-imagem" src="~/images/logo-principal.png" alt="LG Vagas" asp-append-version="true" />
+}
+else
+{
+    <span class="lv-logo-texto">LG Vagas</span>
+}

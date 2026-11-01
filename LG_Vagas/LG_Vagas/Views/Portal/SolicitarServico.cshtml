@@ -1,0 +1,9 @@
+@model LG_Vagas.Models.Portal.SolicitarServicoForm
+@{ var servico = (LG_Vagas.Models.Portal.Servico)ViewBag.Servico; ViewData["Title"] = "Solicitar serviço"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page lv-narrow"><a asp-action="Servico" asp-route-id="@servico.Id" class="lv-back">← Voltar</a>
+<div class="lv-page-header"><div><div class="lv-overline">SOLICITAÇÃO</div><h1>@servico.Titulo</h1><p>Envie sua solicitação ao prestador através do LG Vagas.</p></div></div>
+<div class="lv-panel lv-form-panel"><form asp-action="SolicitarServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true">
+<div asp-validation-summary="All" class="text-danger"></div><div class="mb-3"><label asp-for="Mensagem" class="form-label">Descreva o que precisa</label><textarea asp-for="Mensagem" class="form-control" maxlength="1000" rows="6" placeholder="Local, escopo e prazo desejado, sem informações sensíveis"></textarea><span asp-validation-for="Mensagem" class="text-danger"></span></div>
+<button type="submit" class="btn btn-primary">Enviar solicitação</button></form><p class="lv-fineprint mt-3">Sua solicitação, nome e e-mail cadastrado ficam disponíveis ao responsável pelo serviço. Não há pagamento online nesta etapa.</p></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

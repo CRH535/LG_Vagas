@@ -1,0 +1,28 @@
+/* Área administrativa. Compatível com os temas dark e light do Bootstrap. */
+.adm-login { max-width: 1100px; margin: 42px auto 80px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); border: 1px solid var(--bs-border-color); border-radius: 22px; overflow: hidden; background: var(--bs-tertiary-bg); box-shadow: 0 16px 44px rgba(0,0,0,.12); }
+.adm-login-intro { padding: clamp(30px, 5vw, 70px); background: linear-gradient(135deg,#111927,#132c4c 70%,#124e91); color: #f4f8ff; display: flex; flex-direction: column; justify-content: center; }
+.adm-eyebrow { color: #8fc3ff; font-weight: 700; font-size: .78rem; letter-spacing: .15em; }
+.adm-login-intro h1 { margin: 24px 0 16px; font-weight: 800; font-size: clamp(2rem, 4vw, 3rem); }
+.adm-login-intro p { color: #d5e3f4; max-width: 490px; line-height: 1.7; }
+.adm-login-points { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0; }
+.adm-login-points span { color: #e7f2ff; border: 1px solid #56779c; border-radius: 999px; padding: 7px 13px; font-size: .82rem; }
+.adm-login-note { font-size: .82rem; margin-top: 20px; }
+.adm-login-card { padding: clamp(24px, 4vw, 48px); background: var(--bs-body-bg); align-self: center; }
+.adm-login-card h2 { font-size: 1.65rem; font-weight: 750; margin: 14px 0 10px; }
+.adm-login-emblem { width: 46px; height: 46px; border-radius: 12px; background: #1768d3; display: grid; place-items: center; font-size: 1rem; font-weight: 800; color: #fff; }
+.adm-login-card .btn-primary { padding: 12px; font-weight: 650; }
+.adm-login-back { display: inline-block; margin-top: 23px; }
+.adm-toolbar { display: flex; flex-wrap: wrap; gap: 9px; margin: 16px 0 25px; }
+.adm-stat-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin: 0 0 28px; }
+.adm-stat { padding: 22px; border: 1px solid var(--bs-border-color); border-radius: 15px; background: var(--bs-tertiary-bg); }
+.adm-stat strong { display: block; font-size: 2rem; margin-bottom: 3px; }
+.adm-stat span { color: var(--bs-secondary-color); font-size: .92rem; }
+.adm-pending { margin-top: 18px; }
+.adm-pending h2 { font-size: 1.05rem; }
+.adm-pending p { margin: 8px 0; }
+@media (max-width: 780px) { .adm-login { grid-template-columns: 1fr; margin-top: 15px; } .adm-login-intro { padding: 30px; } .adm-stat-grid { grid-template-columns: 1fr; } }
+
+.adm-eyebrow .lv-logo-imagem { display: inline-block; max-height: 68px; max-width: 215px; vertical-align: middle; }
+.adm-login-emblem.lv-admin-marca { width: auto; height: auto; min-height: 46px; background: none; display: inline-flex; justify-content: flex-start; }
+.lv-admin-marca .lv-logo-imagem { max-height: 70px; max-width: 220px; }
+.lv-admin-marca .lv-logo-texto { display: inline-grid; place-items:center; height:46px; border-radius:12px; background:#1768d3; padding:0 16px; color:#fff; }

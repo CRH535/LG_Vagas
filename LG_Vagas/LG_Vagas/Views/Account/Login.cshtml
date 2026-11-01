@@ -1,0 +1,43 @@
+@model LG_Vagas.Models.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<section class="auth-wrap" aria-labelledby="auth-heading">
+    <div class="auth-intro">
+        <span class="auth-kicker"><partial name="_SiteLogo" /></span>
+        <h1 id="auth-heading">Boas oportunidades começam com conexões.</h1>
+        <p>Acesse sua conta e acompanhe as próximas etapas da sua jornada profissional.</p>
+        <div class="auth-points">Uma plataforma feita para conectar sua cidade.</div>
+    </div>
+    <div class="auth-card">
+        <h2>Bem-vindo de volta</h2>
+        <p class="auth-subtitle">Entre com seu e-mail e sua senha.</p>
+        <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" autocomplete="on">
+            <input asp-for="ReturnUrl" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Senha" class="form-label"></label>
+                <input asp-for="Senha" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Senha" class="text-danger small"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="LembrarMe" class="form-check-input" />
+                <label asp-for="LembrarMe" class="form-check-label"></label>
+            </div>
+            <button class="btn btn-primary w-100 auth-submit" type="submit">Entrar</button>
+        </form>
+        <p class="auth-switch">Ainda não tem conta? <a asp-controller="Account" asp-action="Register">Cadastre-se</a></p>
+    </div>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

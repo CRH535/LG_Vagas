@@ -1,0 +1,60 @@
+/* Estilos isolados das telas de autenticação. Não modifica o CSS existente. */
+.auth-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 430px);
+    min-height: 610px;
+    margin: 2.5rem auto 4rem;
+    overflow: hidden;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #0c2554 0%, #1055a7 67%, #2681cf 100%);
+    box-shadow: 0 12px 48px rgba(13, 49, 95, .12);
+}
+.auth-intro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 5vw, 5rem);
+    color: white;
+}
+.auth-kicker {font-size: .78rem; font-weight: 750; letter-spacing: .2em; color: #46dfbe;}
+.auth-intro h1 {font-size: clamp(2rem, 3.5vw, 3.25rem); line-height: 1.12; font-weight: 800; margin: 1.6rem 0 1.2rem;}
+.auth-intro p {color:#e1ecff; font-size:1.12rem; max-width:37ch;}
+.auth-points {font-size:.9rem; color:#c8e0ff; margin-top:1.2rem;}
+.auth-card {
+    align-self: center;
+    margin: 1.8rem;
+    background: #fff;
+    border-radius: 15px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: 0 8px 24px rgba(5, 28, 56, .18);
+}
+.auth-card h2 {font-size: 1.6rem; font-weight: 750; margin-bottom:.35rem; color:#142540;}
+.auth-subtitle {color:#58677b; margin-bottom:1.8rem;}
+.auth-card .form-label {font-weight:600; font-size:.9rem; color:#213553;}
+.auth-card .form-control {min-height: 44px; border-radius: 8px;}
+.auth-card .auth-submit {min-height: 46px; font-weight:700; border-radius:9px;}
+.auth-switch {text-align:center; margin:1.4rem 0 0; font-size:.95rem;}
+.account-panel {max-width:850px; margin:3rem auto; border:1px solid #e4eaf1; border-radius:16px; padding:2.5rem; box-shadow:0 8px 24px #13254a10;}
+.account-panel h1 {margin:1.2rem 0; color:#1c365c;}
+.account-email {padding:1rem; background:#f4f8ff; border-radius:8px; overflow-wrap:anywhere;}
+@media(max-width:860px) {
+    .auth-wrap {grid-template-columns:1fr; min-height:0; margin:1rem auto 3rem;}
+    .auth-intro {padding:2.25rem 1.75rem 1rem;}
+    .auth-intro h1 {font-size:1.8rem; margin:1rem 0;}
+    .auth-card {margin:1.1rem;}
+    .account-panel {padding:1.5rem;}
+}
+
+/* Formulários do Identity acompanham a escolha entre tema preto e claro. */
+html[data-bs-theme="dark"] .auth-wrap { background: linear-gradient(125deg,#07162a 0%,#0d3564 70%,#164e79 100%); }
+html[data-bs-theme="dark"] .auth-card { background: #192434; box-shadow: 0 15px 36px #0005; }
+html[data-bs-theme="dark"] .auth-card h2,
+html[data-bs-theme="dark"] .auth-card .form-label,
+html[data-bs-theme="dark"] .account-panel h1 { color: #eef4ff; }
+html[data-bs-theme="dark"] .auth-subtitle,
+html[data-bs-theme="dark"] .auth-switch { color: #bfcee1; }
+html[data-bs-theme="dark"] .account-panel { background: #182332; border-color: #35485c; box-shadow: 0 8px 24px #0003; }
+html[data-bs-theme="dark"] .account-email { background: #25364a; color: #e9f0fb; }
+
+.auth-kicker { display: inline-flex; align-items: center; width: max-content; max-width: 100%; }
+.auth-kicker .lv-logo-imagem { max-height: 84px; max-width: min(320px, 100%); }

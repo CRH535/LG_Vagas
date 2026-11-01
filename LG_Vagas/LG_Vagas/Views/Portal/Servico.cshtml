@@ -1,0 +1,11 @@
+@model LG_Vagas.Models.Portal.Servico
+@{ ViewData["Title"] = "Detalhes do serviço"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page lv-detail-page">
+    <a asp-action="Servicos" class="lv-back">← Voltar para serviços</a>
+    <div class="lv-detail-layout"><section class="lv-detail-main"><div class="lv-panel"><div class="lv-overline">SERVIÇO PROFISSIONAL @if(Model.Demonstracao){<span class="lv-demo-tag">Exemplo</span>}</div><h1>@Model.Titulo</h1><p class="lv-quiet">@Model.Categoria · @Model.Cidade</p><div class="lv-tags"><span>@(string.IsNullOrWhiteSpace(Model.PrecoIndicativo)?"Preço sob consulta":Model.PrecoIndicativo)</span></div></div><div class="lv-panel"><h2>Sobre o serviço</h2><p class="lv-preline">@Model.Descricao</p></div></section><aside class="lv-detail-side"><div class="lv-panel"><div class="lv-avatar mb-3">@Model.Profissional.Substring(0,1).ToUpperInvariant()</div><div class="lv-overline">PROFISSIONAL</div><h2>@Model.Profissional</h2><p class="lv-quiet">@Model.Cidade</p>@if(!Model.Ativo){<div class="alert alert-warning">Serviço temporariamente indisponível.</div>}
+    else if(Model.Demonstracao){<p class="lv-fineprint">Este serviço é fictício e não recebe solicitações.</p>}
+    else if(User.Identity?.IsAuthenticated==true){<a class="btn btn-primary w-100 mb-2" asp-action="SolicitarServico" asp-route-id="@Model.Id">Solicitar serviço</a>}
+    else {<a class="btn btn-primary w-100 mb-2" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Entrar para solicitar</a>}
+    <a asp-action="Servicos" class="btn btn-outline-primary w-100">Ver outros serviços</a></div></aside></div>
+</div>
