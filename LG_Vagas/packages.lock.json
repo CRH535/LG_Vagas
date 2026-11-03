@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Npgsql": {
+        "type": "Direct",
+        "requested": "[10.0.3, )",
+        "resolved": "10.0.3",
+        "contentHash": "7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w=="
+      },
+      "Supabase": {
+        "type": "Direct",
+        "requested": "[8.5.1, )",
+        "resolved": "8.5.1",
+        "contentHash": "HPoAFYrF+8HS4DkOLERcNayhbDEArftWAI7dHX9EP5M8MH/Yy5btiBkeUVlow9I4+ccnQ9oSRlo/SK+3aWqe0g==",
+        "dependencies": {
+          "Supabase.Core": "8.5.1",
+          "Supabase.Functions": "8.5.1",
+          "Supabase.Gotrue": "8.5.1",
+          "Supabase.Postgrest": "8.5.1",
+          "Supabase.Realtime": "8.5.1",
+          "Supabase.Storage": "8.5.1"
+        }
+      },
+      "BirdMessenger": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "K92hTkTn8fkZOjoMi0j0ZhxJ/Ey8ra5nSxuwEc3gZJzT8gdRh6JSSUS6CV4+fyNcjdw1M37/nckubzyMvudvJw=="
+      },
+      "Microsoft.IdentityModel.Abstractions": {
+        "type": "Transitive",
+        "resolved": "7.5.1",
+        "contentHash": "PT16ZFbPIiMsYv07oy3zOjqUOJ7xutGBkJTOX0+IbNyU6+O6X7aIxjq9EaSSRLWbekRgamgtmfg8Xjw6A6Ua9g=="
+      },
+      "Microsoft.IdentityModel.JsonWebTokens": {
+        "type": "Transitive",
+        "resolved": "7.5.1",
+        "contentHash": "93CGSa8RPdZU8zfvA3nf9NGKUqEnQrE12VzYlMqKh72ddhzusosqLNEUgH/YhFWBLRFOnY1RCgHMV7pR+sAx2w==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Tokens": "7.5.1"
+        }
+      },
+      "Microsoft.IdentityModel.Logging": {
+        "type": "Transitive",
+        "resolved": "7.5.1",
+        "contentHash": "PnpAQX20BAiDIPYmWUyQSlEaWD8BLXzHpiDGTCT568Cs0ReOeyzNe401LzCeiv6ilug/KefVeV1CeqtCHTo8dw==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Abstractions": "7.5.1"
+        }
+      },
+      "Microsoft.IdentityModel.Tokens": {
+        "type": "Transitive",
+        "resolved": "7.5.1",
+        "contentHash": "Q3DKpyFViP84IUlTFKH/zIkswIrmSh2Vd/eFDo4wlOHy4DYxoweZEEw4kDEiKt9VCX6o7SddK3HK2xDYyFpexA==",
+        "dependencies": {
+          "Microsoft.IdentityModel.Logging": "7.5.1"
+        }
+      },
+      "Microsoft.IO.RecyclableMemoryStream": {
+        "type": "Transitive",
+        "resolved": "3.0.1",
+        "contentHash": "s/s20YTVY9r9TPfTrN5g8zPF1YhwxyqO6PxUkrYTGI2B+OGPe9AdajWZrLhFqXIvqIW23fnUE4+ztrUWNU1+9g=="
+      },
+      "MimeMapping": {
+        "type": "Transitive",
+        "resolved": "4.0.0",
+        "contentHash": "5WK3+mjdCeCKg3znVr+sm/sikVnya7UOHWxt4vJeW+Tbp2GgdLiBLRFBJ91oDyL/NcDVd1sEelQ7ixIN68s33g=="
+      },
+      "Supabase.Core": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "Oi59Xnv4vV08d2nHNHMi0GAhRHzZvA7G1eqDWMP7BgvO8luFt1aMUYKe/Ex5bGrWq43x6nKfwlCneiBqB+r5FQ=="
+      },
+      "Supabase.Functions": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "l9d26ikLpyll2EJYHB3yzSupD408NYoVHz8K8uG3uuZ8rfBYAz0tZ4roe/06XkFCv/8UJM6zW6lrXmNqZhSv8w==",
+        "dependencies": {
+          "Supabase.Core": "8.5.1"
+        }
+      },
+      "Supabase.Gotrue": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "y96SCpAJ3Cttcf79fSCkoSeHyD3ioA5ybYODpIL53uH+AqfIyKNm+eQRocXLR01bT44MwfKCOTys66FgcOpTuQ==",
+        "dependencies": {
+          "Supabase.Core": "8.5.1",
+          "System.IdentityModel.Tokens.Jwt": "7.5.1"
+        }
+      },
+      "Supabase.Postgrest": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "yyE7OUuwqf0Sooui2GluVwMU7Kt2Dvcn5DqqWh7ASTtYnvG5q54ohJC6g7QaRDhuur3BjbfOTlqwAMkRPBJZJg==",
+        "dependencies": {
+          "Supabase.Core": "8.5.1"
+        }
+      },
+      "Supabase.Realtime": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "5ZpVlY3UuYT2PsNuo5xhPFz6NNOpWdy9+yhzxDJ2SpIFrJAm/nV0bU2lo6TOZpZX/adXIQ1sn0yj2EoOTarlGw==",
+        "dependencies": {
+          "Supabase.Core": "8.5.1",
+          "Supabase.Postgrest": "8.5.1",
+          "Websocket.Client": "5.5.0"
+        }
+      },
+      "Supabase.Storage": {
+        "type": "Transitive",
+        "resolved": "8.5.1",
+        "contentHash": "fBFMme0hlxPR1MOyhatcmZoYzvf5GwsHa+/OD7SH25celIxPGRfi4de2oKmBDZj7zZTMiIlgGbBdi0SeG7MWeg==",
+        "dependencies": {
+          "BirdMessenger": "4.0.0",
+          "MimeMapping": "4.0.0",
+          "Supabase.Core": "8.5.1"
+        }
+      },
+      "System.IdentityModel.Tokens.Jwt": {
+        "type": "Transitive",
+        "resolved": "7.5.1",
+        "contentHash": "UUw+E0R73lZLlXgneYIJQxNs1kfbcxjVzw64JQyiwjqCd4HMpAbjn+xRo86QZT84uHq8/MkqvfH82tgjgPzpuw==",
+        "dependencies": {
+          "Microsoft.IdentityModel.JsonWebTokens": "7.5.1",
+          "Microsoft.IdentityModel.Tokens": "7.5.1"
+        }
+      },
+      "System.Reactive": {
+        "type": "Transitive",
+        "resolved": "6.1.0",
+        "contentHash": "M5cCC1ZMkZr9jbSQGTHnVkb5TDN67qWCV7AP8TAHdGkvDlu0puT5NzemESNn9+HkYIDpWpocP68/i+/ame2/2w=="
+      },
+      "Websocket.Client": {
+        "type": "Transitive",
+        "resolved": "5.5.0",
+        "contentHash": "xJ5pTXiNSfwOzJVFcrUF1JROo63zjETJgIA4+ik/JxOJdNEv15e3NZ6bgpNQkyWhapcedP5HCa96hn9YCXwenw==",
+        "dependencies": {
+          "Microsoft.IO.RecyclableMemoryStream": "3.0.1",
+          "System.Reactive": "6.1.0"
+        }
+      }
+    }
+  }
+}
