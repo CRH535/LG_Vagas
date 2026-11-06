@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: LG Vagas API
+  version: 1.0.0
+  description: API REST para vagas, serviços profissionais, mensagens e administração. Erros seguem o schema ApiError.
+servers:
+  - url: http://localhost:3000/api
+tags:
+  - { name: Health }
+  - { name: Auth }
+  - { name: Profiles }
+  - { name: Access }
+  - { name: Companies }
+  - { name: Jobs }
+  - { name: Applications }
+  - { name: Services }
+  - { name: Reviews }
+  - { name: Messages }
+  - { name: Notifications }
+  - { name: Preferences }
+  - { name: Admin }
+  - { name: Search }
+paths:
+  /health:
+    get: { tags: [Health], summary: Saúde da API e do PostgreSQL, responses: { '200': { description: Online }, '503': { description: Banco indisponível } } }
+  /auth/register:
+    post: { tags: [Auth], summary: Cadastro por e-mail e senha, requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Cadastro criado }, '400': { $ref: '#/components/responses/Error' } } }
+  /auth/login:
+    post: { tags: [Auth], summary: Login, requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Sessão criada }, '401': { $ref: '#/components/responses/Error' } } }
+  /auth/logout:
+    post: { tags: [Auth], summary: Encerra todas as sessões, security: [ { bearerAuth: [] } ], responses: { '204': { description: Sessão encerrada } } }
+  /auth/forgot-password:
+    post: { tags: [Auth], summary: Solicita recuperação sem enumerar e-mails, requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Resposta neutra } } }
+  /auth/reset-password:
+    post: { tags: [Auth], summary: Redefine senha com tokens de recuperação, requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Senha alterada } } }
+  /auth/refresh:
+    post: { tags: [Auth], summary: Renova sessão, requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Sessão renovada } } }
+  /auth/me:
+    get: { tags: [Auth], summary: Usuário autenticado, security: [ { bearerAuth: [] } ], responses: { '200': { description: Usuário } } }
+  /profiles/me:
+    get: { tags: [Profiles], summary: Meu perfil, security: [ { bearerAuth: [] } ], responses: { '200': { description: Perfil } } }
+    patch: { tags: [Profiles], summary: Atualiza meu perfil, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Perfil atualizado } } }
+  /profiles/me/avatar:
+    post: { tags: [Profiles], summary: Upload de avatar, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/FileBody' }, responses: { '200': { description: Avatar atualizado } } }
+  /profiles/me/cover:
+    post: { tags: [Profiles], summary: Upload de capa, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/FileBody' }, responses: { '200': { description: Capa atualizada } } }
+  /profiles/{id}:
+    get: { tags: [Profiles], summary: Perfil público, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Perfil } } }
+  /profiles/{id}/portfolio:
+    get: { tags: [Profiles], summary: Portfólio, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Itens } } }
+  /profiles/{id}/reviews:
+    get: { tags: [Reviews], summary: Avaliações recebidas, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Avaliações } } }
+  /access-requests:
+    post: { tags: [Access], summary: Solicita permissão de publicação, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Solicitação criada } } }
+  /access-requests/me:
+    get: { tags: [Access], summary: Minhas solicitações, security: [ { bearerAuth: [] } ], responses: { '200': { description: Solicitações } } }
+  /companies:
+    post: { tags: [Companies], summary: Cadastra empresa, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Empresa criada } } }
+  /companies/me:
+    get: { tags: [Companies], summary: Minhas empresas, security: [ { bearerAuth: [] } ], responses: { '200': { description: Empresas } } }
+  /companies/{id}:
+    get: { tags: [Companies], summary: Consulta empresa, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Empresa } } }
+    patch: { tags: [Companies], summary: Atualiza empresa do proprietário, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Empresa atualizada } } }
+    delete: { tags: [Companies], summary: Exclui logicamente empresa, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '204': { description: Excluída } } }
+  /jobs:
+    get: { tags: [Jobs], summary: Lista e filtra vagas publicadas, parameters: [ { $ref: '#/components/parameters/Page' }, { $ref: '#/components/parameters/Limit' }, { $ref: '#/components/parameters/Q' } ], responses: { '200': { description: Vagas } } }
+    post: { tags: [Jobs], summary: Cria vaga; requer publicar_vaga, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Vaga criada }, '403': { $ref: '#/components/responses/Error' } } }
+  /jobs/mine:
+    get: { tags: [Jobs], summary: Vagas que publiquei, security: [ { bearerAuth: [] } ], responses: { '200': { description: Vagas } } }
+  /jobs/saved/me:
+    get: { tags: [Jobs], summary: Vagas favoritas, security: [ { bearerAuth: [] } ], responses: { '200': { description: Vagas } } }
+  /jobs/{id}:
+    get: { tags: [Jobs], summary: Consulta vaga, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Vaga } } }
+    patch: { tags: [Jobs], summary: Atualiza vaga do autor, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Vaga atualizada } } }
+    delete: { tags: [Jobs], summary: Exclui logicamente vaga, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '204': { description: Excluída } } }
+  /jobs/{id}/status:
+    patch: { tags: [Jobs], summary: Altera estado da vaga, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Estado alterado } } }
+  /jobs/{id}/save:
+    post: { tags: [Jobs], summary: Favorita vaga, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '201': { description: Favorita } } }
+    delete: { tags: [Jobs], summary: Remove favorito, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '204': { description: Removido } } }
+  /jobs/{jobId}/applications:
+    post: { tags: [Applications], summary: Candidatura com currículo privado, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/JobId' } ], requestBody: { $ref: '#/components/requestBodies/FileBody' }, responses: { '201': { description: Candidatura criada }, '409': { $ref: '#/components/responses/Error' } } }
+    get: { tags: [Applications], summary: Candidaturas recebidas pelo autor, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/JobId' } ], responses: { '200': { description: Candidaturas } } }
+  /applications/me:
+    get: { tags: [Applications], summary: Minhas candidaturas, security: [ { bearerAuth: [] } ], responses: { '200': { description: Candidaturas } } }
+  /applications/{id}:
+    get: { tags: [Applications], summary: Consulta autorizada, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Candidatura } } }
+  /applications/{id}/status:
+    patch: { tags: [Applications], summary: Altera seleção e gera histórico/notificação, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Estado alterado } } }
+  /applications/{id}/resume-url:
+    get: { tags: [Applications], summary: URL assinada do currículo, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: URL temporária } } }
+  /services:
+    get: { tags: [Services], summary: Lista e filtra serviços, responses: { '200': { description: Serviços } } }
+    post: { tags: [Services], summary: Cria serviço; requer publicar_servico, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Serviço criado } } }
+  /services/{id}:
+    get: { tags: [Services], summary: Consulta serviço, parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Serviço } } }
+    patch: { tags: [Services], summary: Atualiza serviço, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Serviço atualizado } } }
+    delete: { tags: [Services], summary: Exclui logicamente serviço, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '204': { description: Excluído } } }
+  /services/{serviceId}/requests:
+    post: { tags: [Services], summary: Solicita serviço, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/ServiceId' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Solicitação criada } } }
+  /service-requests/me:
+    get: { tags: [Services], summary: Solicitações enviadas e recebidas, security: [ { bearerAuth: [] } ], responses: { '200': { description: Solicitações } } }
+  /service-requests/{id}/status:
+    patch: { tags: [Services], summary: Transição validada da solicitação, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Estado alterado } } }
+  /service-requests/{requestId}/review:
+    post: { tags: [Reviews], summary: Avalia serviço concluído, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/RequestId' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Avaliação criada }, '422': { $ref: '#/components/responses/Error' } } }
+  /conversations:
+    get: { tags: [Messages], summary: Minhas conversas, security: [ { bearerAuth: [] } ], responses: { '200': { description: Conversas } } }
+    post: { tags: [Messages], summary: Inicia ou reutiliza conversa, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Conversa } } }
+  /conversations/{id}/messages:
+    get: { tags: [Messages], summary: Mensagens somente para participantes, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Mensagens }, '403': { $ref: '#/components/responses/Error' } } }
+    post: { tags: [Messages], summary: Envia mensagem, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '201': { description: Mensagem } } }
+  /notifications:
+    get: { tags: [Notifications], summary: Minhas notificações, security: [ { bearerAuth: [] } ], responses: { '200': { description: Notificações } } }
+  /notifications/unread-count:
+    get: { tags: [Notifications], summary: Contador não lido, security: [ { bearerAuth: [] } ], responses: { '200': { description: Contagem } } }
+  /preferences:
+    get: { tags: [Preferences], summary: Minhas preferências, security: [ { bearerAuth: [] } ], responses: { '200': { description: Preferências } } }
+    patch: { tags: [Preferences], summary: Atualiza preferências, security: [ { bearerAuth: [] } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Preferências } } }
+  /search:
+    get: { tags: [Search], summary: Pesquisa vagas, serviços, profissionais e empresas, parameters: [ { $ref: '#/components/parameters/Q' }, { name: type, in: query, schema: { type: string, enum: [all,jobs,services,professionals,companies] } } ], responses: { '200': { description: Resultados } } }
+  /admin/dashboard:
+    get: { tags: [Admin], summary: Indicadores administrativos, security: [ { bearerAuth: [] } ], responses: { '200': { description: Indicadores }, '403': { $ref: '#/components/responses/Error' } } }
+  /admin/users:
+    get: { tags: [Admin], summary: Lista usuários, security: [ { bearerAuth: [] } ], responses: { '200': { description: Usuários } } }
+  /admin/access-requests:
+    get: { tags: [Admin], summary: Lista solicitações de acesso, security: [ { bearerAuth: [] } ], responses: { '200': { description: Solicitações } } }
+  /admin/access-requests/{id}/approve:
+    patch: { tags: [Admin], summary: Aprova permissão e audita, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], responses: { '200': { description: Aprovada } } }
+  /admin/access-requests/{id}/reject:
+    patch: { tags: [Admin], summary: Rejeita com motivo e audita, security: [ { bearerAuth: [] } ], parameters: [ { $ref: '#/components/parameters/Id' } ], requestBody: { $ref: '#/components/requestBodies/JsonBody' }, responses: { '200': { description: Rejeitada } } }
+  /admin/audit-logs:
+    get: { tags: [Admin], summary: Histórico administrativo, security: [ { bearerAuth: [] } ], responses: { '200': { description: Auditoria } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    JobId: { name: jobId, in: path, required: true, schema: { type: string, format: uuid } }
+    ServiceId: { name: serviceId, in: path, required: true, schema: { type: string, format: uuid } }
+    RequestId: { name: requestId, in: path, required: true, schema: { type: string, format: uuid } }
+    Page: { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+    Limit: { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+    Q: { name: q, in: query, schema: { type: string } }
+  requestBodies:
+    JsonBody: { required: true, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+    FileBody: { required: true, content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } }, required: [file] } } } }
+  responses:
+    Error:
+      description: Erro padronizado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    ApiError:
+      type: object
+      required: [success,error]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          required: [code,message,details]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { type: array, items: { type: object } }

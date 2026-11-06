@@ -4,3 +4,39 @@
 *.suo
 .vs/
 
+<<<<<<< Updated upstream
+=======
+# Banco de usuários da etapa de autenticação (dados privados)
+**/App_Data/*.db
+**/App_Data/*.db-*
+**/App_Data/*.sqlite*
+
+# Configuração local/secreta
+**/appsettings.Local.json
+*.pfx
+*.p12
+.env
+.env.*
+**/App_Data/*.bak
+**/App_Data/*.backup
+**/App_Data/*.db-journal
+**/App_Data/*.db-wal
+**/App_Data/*.db-shm
+**/App_Data/Curriculos/
+
+# Outros arquivos gerados localmente
+**/*.log
+**/TestResults/
+**/coverage/
+**/__pycache__/
+**/*.pyc
+**/.idea/
+**/appsettings.Production.local.json
+backend/node_modules/
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/coverage/
+backend/uploads/*
+!backend/uploads/.gitkeep
+>>>>>>> Stashed changes

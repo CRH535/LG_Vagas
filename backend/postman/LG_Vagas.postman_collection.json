@@ -1,0 +1,23 @@
+{
+  "info": { "name": "LG Vagas API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }, { "key": "adminToken", "value": "" },
+    { "key": "companyId", "value": "" }, { "key": "jobId", "value": "" }, { "key": "serviceId", "value": "" }, { "key": "participantId", "value": "" }
+  ],
+  "item": [
+    { "name": "1 Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "2 Cadastro", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"usuario@example.com\",\"password\":\"SenhaSegura123!\",\"full_name\":\"Usuário Exemplo\"}"}, "url": "{{baseUrl}}/auth/register" } },
+    { "name": "3 Login", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"usuario@example.com\",\"password\":\"SenhaSegura123!\"}"}, "url": "{{baseUrl}}/auth/login" } },
+    { "name": "4 Perfil", "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/profiles/me" } },
+    { "name": "5 Solicitar permissão", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"permission\":\"publicar_vaga\",\"justification\":\"Sou responsável pelo recrutamento da empresa.\"}"}, "url": "{{baseUrl}}/access-requests" } },
+    { "name": "6 Aprovar permissão (admin)", "request": { "method": "PATCH", "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"reason\":\"Documentação validada.\"}"}, "url": "{{baseUrl}}/admin/access-requests/00000000-0000-4000-8000-000000000000/approve" } },
+    { "name": "7 Cadastrar empresa", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"legal_name\":\"Empresa Exemplo Ltda\",\"trade_name\":\"Empresa Exemplo\",\"city\":\"São Paulo\",\"state\":\"SP\"}"}, "url": "{{baseUrl}}/companies" } },
+    { "name": "8 Publicar vaga", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"company_id\":\"{{companyId}}\",\"title\":\"Desenvolvedor Backend\",\"description\":\"Descrição completa da oportunidade e responsabilidades.\",\"category\":\"Tecnologia\",\"employment_type\":\"CLT\",\"work_model\":\"remoto\",\"requirements\":[],\"benefits\":[],\"status\":\"published\"}"}, "url": "{{baseUrl}}/jobs" } },
+    { "name": "9 Candidatura", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "body": {"mode":"formdata","formdata":[{"key":"file","type":"file","src":""},{"key":"cover_message","type":"text","value":"Tenho interesse na oportunidade."}]}, "url": "{{baseUrl}}/jobs/{{jobId}}/applications" } },
+    { "name": "10 Publicar serviço", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"title\":\"Consultoria de currículo\",\"category\":\"Carreira\",\"description\":\"Revisão detalhada e orientação profissional personalizada.\",\"billing_type\":\"fixo\",\"remote_available\":true,\"status\":\"published\"}"}, "url": "{{baseUrl}}/services" } },
+    { "name": "11 Solicitar serviço", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"need_description\":\"Preciso revisar meu currículo para vagas de tecnologia.\"}"}, "url": "{{baseUrl}}/services/{{serviceId}}/requests" } },
+    { "name": "12 Mensagem", "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"participant_id\":\"{{participantId}}\",\"initial_message\":\"Olá, gostaria de mais informações.\"}"}, "url": "{{baseUrl}}/conversations" } },
+    { "name": "13 Notificações", "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token}}"}], "url": "{{baseUrl}}/notifications" } }
+  ]
+}
