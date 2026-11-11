@@ -1,0 +1,130 @@
+@{
+    ViewData["Title"] = "Moderação de anúncios";
+    var vagas = (List<LG_Vagas.Models.Portal.Vaga>)ViewBag.Vagas;
+    var servicos = (List<LG_Vagas.Models.Portal.Servico>)ViewBag.Servicos;
+    var vagasExemplo = (List<LG_Vagas.Models.Portal.Vaga>)ViewBag.VagasExemplo;
+    var servicosExemplo = (List<LG_Vagas.Models.Portal.Servico>)ViewBag.ServicosExemplo;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+<div class="portal-page">
+    <partial name="_AdminNav" />
+    <a class="lv-back" asp-action="Index">← Administração</a>
+    <div class="lv-page-header">
+        <div>
+            <h1>Moderação de anúncios</h1>
+            <p>Gerencie vagas e serviços reais ou remova os exemplos sem afetar os anúncios dos usuários.</p>
+        </div>
+    </div>
+
+    <section id="exemplos" aria-label="Anúncios de exemplo">
+        <div class="lv-section-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2>Vagas e serviços de exemplo (@(vagasExemplo.Count + servicosExemplo.Count))</h2>
+                <p class="lv-quiet mb-0">Exemplos são fictícios. Depois de excluídos, não reaparecem ao reiniciar este banco.</p>
+            </div>
+            @if (vagasExemplo.Count + servicosExemplo.Count > 0)
+            {
+                <form asp-controller="Admin" asp-action="ExcluirExemplos" method="post" asp-antiforgery="true"
+                      onsubmit="return confirm('Excluir definitivamente TODOS os exemplos de vagas e serviços? Anúncios reais serão preservados.');">
+                    <button type="submit" class="btn btn-danger btn-sm">Excluir todos os exemplos</button>
+                </form>
+            }
+        </div>
+        @if (vagasExemplo.Count + servicosExemplo.Count == 0)
+        {
+            <div class="lv-empty lv-empty-compact">Não há vagas nem serviços de exemplo neste banco de dados.</div>
+        }
+        else
+        {
+            <div class="lv-list-stack">
+                @foreach (var vaga in vagasExemplo)
+                {
+                    <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <strong>@vaga.Titulo</strong> <span class="badge text-bg-warning">Exemplo de vaga</span>
+                            <div class="lv-quiet">@vaga.Empresa</div>
+                        </div>
+                        <form asp-controller="Admin" asp-action="ExcluirVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true"
+                              onsubmit="return confirm('Excluir definitivamente esta vaga de exemplo?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir exemplo</button>
+                        </form>
+                    </article>
+                }
+                @foreach (var servico in servicosExemplo)
+                {
+                    <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div>
+                            <strong>@servico.Titulo</strong> <span class="badge text-bg-warning">Exemplo de serviço</span>
+                            <div class="lv-quiet">@servico.Profissional</div>
+                        </div>
+                        <form asp-controller="Admin" asp-action="ExcluirServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true"
+                              onsubmit="return confirm('Excluir definitivamente este serviço de exemplo?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir exemplo</button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <div class="lv-section-head mt-4"><h2>Vagas dos usuários (@vagas.Count)</h2></div>
+    @if (vagas.Count == 0)
+    {
+        <div class="lv-empty lv-empty-compact">Nenhuma vaga real cadastrada.</div>
+    }
+    else
+    {
+        <div class="lv-list-stack">
+            @foreach (var vaga in vagas)
+            {
+                <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <strong>@vaga.Titulo</strong>
+                        <div class="lv-quiet">@vaga.Empresa · @(vaga.Ativa ? "Ativa" : "Encerrada")</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form asp-controller="Admin" asp-action="ModeracaoVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">@(vaga.Ativa ? "Pausar" : "Reabrir")</button>
+                        </form>
+                        <form asp-controller="Admin" asp-action="ExcluirVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true"
+                              onsubmit="return confirm('Excluir esta vaga e todas as candidaturas relacionadas?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir vaga</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+
+    <div class="lv-section-head mt-4"><h2>Serviços dos usuários (@servicos.Count)</h2></div>
+    @if (servicos.Count == 0)
+    {
+        <div class="lv-empty lv-empty-compact">Nenhum serviço real cadastrado.</div>
+    }
+    else
+    {
+        <div class="lv-list-stack">
+            @foreach (var servico in servicos)
+            {
+                <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div>
+                        <strong>@servico.Titulo</strong>
+                        <div class="lv-quiet">@servico.Profissional · @(servico.Ativo ? "Ativo" : "Pausado")</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form asp-controller="Admin" asp-action="ModeracaoServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">@(servico.Ativo ? "Pausar" : "Reabrir")</button>
+                        </form>
+                        <form asp-controller="Admin" asp-action="ExcluirServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true"
+                              onsubmit="return confirm('Excluir este serviço e suas solicitações?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Excluir serviço</button>
+                        </form>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

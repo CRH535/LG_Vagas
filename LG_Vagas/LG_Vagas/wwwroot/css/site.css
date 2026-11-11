@@ -29,3 +29,95 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Aparência global: preto padrão, claro opcional. Bootstrap acompanha data-bs-theme. */
+html[data-bs-theme="dark"] {
+  --bs-body-bg: #0c111a;
+  --bs-body-color: #ebeff7;
+  --bs-border-color: #344154;
+  --bs-secondary-color: #abb9ca;
+  --bs-secondary-bg: #202a37;
+  --bs-tertiary-bg: #19222e;
+  color-scheme: dark;
+}
+html[data-bs-theme="dark"] body { background: #0c111a; color: #ebeff7; }
+html[data-bs-theme="light"] body { background: #f6f8fc; color: #17263c; }
+.lv-navbar { background: var(--bs-body-bg); border-color: var(--bs-border-color) !important; }
+.lv-navbar .navbar-brand, .lv-navbar .nav-link { color: var(--bs-body-color); }
+.lv-navbar .nav-link:hover { color: #7dafff; }
+html[data-bs-theme="dark"] .navbar-toggler-icon { filter: none; }
+html[data-bs-theme="dark"] .footer { background: #101824; border-color: #344154 !important; }
+html[data-bs-theme="dark"] .footer a { color: #92bdff; }
+html[data-bs-theme="dark"] .form-control,
+html[data-bs-theme="dark"] .form-select { background: #1b2635; color: #eaf0fa; border-color: #415167; }
+html[data-bs-theme="dark"] .form-control::placeholder { color: #aab9cc; opacity: 1; }
+html[data-bs-theme="dark"] .text-muted { color: #b8c5d8 !important; }
+html[data-bs-theme="dark"] .btn-outline-secondary { color: #d6e2f3; border-color: #73859c; }
+html[data-bs-theme="dark"] .btn-outline-primary { color: #9ec3ff; border-color: #668fcd; }
+html[data-bs-theme="dark"] .btn-outline-danger { color: #ff9eac; border-color: #c66072; }
+
+/* Identidade visual: imagem original, sem filtros de cor, com fallback para texto. */
+.lv-logo-marca { display: inline-flex; align-items: center; line-height: 1; max-width: 190px; }
+.lv-logo-imagem { display: block; width: auto; height: auto; max-width: 100%; max-height: 40px; object-fit: contain; }
+.lv-logo-texto { white-space: nowrap; }
+
+/* Menus extensos só expandem onde há espaço para todas as ações. */
+.lv-navbar .navbar-collapse { gap: .75rem; }
+.lv-navbar .navbar-nav { flex-wrap: wrap; }
+.lv-navbar .navbar-collapse > .d-flex { flex-wrap: wrap; }
+.lv-navbar .navbar-brand { flex-shrink: 0; }
+@media (max-width: 1199px) {
+  .lv-navbar .navbar-collapse { padding: .75rem 0; }
+}
+.lv-portfolio { overflow-wrap: anywhere; }
+
+
+/* Refinamento visual e acessibilidade — camada complementar, sem dependências externas. */
+:root { scroll-behavior: smooth; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+.lv-main-container { flex: 1 0 auto; width: min(100% - 2rem, 1440px); }
+.lv-footer { position: static; flex: 0 0 auto; width: 100%; white-space: normal; line-height: 1.5; padding: 18px 0; margin-top: 36px; }
+.lv-footer .container { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.lv-navbar { position: sticky; top: 0; z-index: 1030; backdrop-filter: blur(14px); }
+.lv-navbar .navbar-nav { gap: 3px; }
+.lv-navbar .nav-link { border-radius: 9px; padding-inline: .8rem; font-weight: 550; transition: background .18s ease, color .18s ease; }
+.lv-navbar .nav-link:hover { background: color-mix(in srgb, var(--bs-primary) 12%, transparent); }
+.lv-navbar .btn { border-radius: 10px; font-weight: 650; }
+.lv-skip-link { position: fixed; z-index: 2000; top: 8px; left: 8px; padding: 10px 14px; border-radius: 8px; background: #fff; color: #10233d; transform: translateY(-160%); }
+.lv-skip-link:focus { transform: translateY(0); }
+:focus-visible { outline: 3px solid #69a9ff !important; outline-offset: 3px; }
+.portal-page { animation: lv-enter .28s ease both; }
+.lv-panel, .lv-list-card, .lv-service-card, .lv-profile-tile, .lv-filter-bar, .lv-landing-tiles>a { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.lv-list-card:hover, .lv-service-card:hover, .lv-landing-tiles>a:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(22, 63, 112, .12); }
+.lv-welcome-banner { box-shadow: 0 18px 42px rgba(8, 35, 75, .18); }
+.portal-page .form-control, .portal-page .form-select, .auth-wrap .form-control { min-height: 44px; }
+.portal-page textarea.form-control { min-height: 110px; }
+.portal-page .btn, .auth-wrap .btn { min-height: 40px; border-radius: 10px; font-weight: 650; }
+.portal-page .btn-lg { min-height: 48px; }
+.lv-page-header { padding-bottom: 5px; }
+.lv-empty { border-style: dashed; }
+.lv-overline { letter-spacing: .14em; }
+html[data-bs-theme="dark"] .lv-navbar { background: rgba(12, 17, 26, .92); }
+html[data-bs-theme="light"] .lv-navbar { background: rgba(255, 255, 255, .94); }
+html[data-bs-theme="dark"] .lv-footer { background: #101824; color: #bdc9d9 !important; }
+html[data-bs-theme="light"] .lv-footer { background: #fff; }
+html[data-bs-theme="dark"] .portal-page .form-control,
+html[data-bs-theme="dark"] .portal-page .form-select { background-color: #172333; color: #edf4ff; border-color: #40536c; }
+html[data-bs-theme="dark"] .portal-page .form-control:focus,
+html[data-bs-theme="dark"] .portal-page .form-select:focus { border-color: #6aa9ff; box-shadow: 0 0 0 .2rem rgba(76,156,255,.2); }
+@keyframes lv-enter { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1199px) {
+  .lv-navbar { position: relative; }
+  .lv-navbar .navbar-collapse > .d-flex { align-items: flex-start !important; padding-top: .8rem; }
+}
+@media (max-width: 767px) {
+  .lv-main-container { width: min(100% - 1.1rem, 100%); }
+  .lv-footer .container { justify-content: center; text-align: center; }
+  .lv-page-header { gap: 12px; }
+  .lv-page-header > .btn { width: 100%; }
+  .lv-list-card { align-items: flex-start; }
+  .lv-list-card .lv-card-action { width: 100%; margin: 8px 0 0; }
+  .lv-list-card .lv-card-action .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

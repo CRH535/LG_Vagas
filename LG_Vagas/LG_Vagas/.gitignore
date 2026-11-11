@@ -1,0 +1,36 @@
+# Generated build artifacts
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.user
+*.suo
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Production.json
+appsettings.*.Local.json
+**/secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Local databases and backups
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+
+# Logs and temp
+*.log
+*.tmp

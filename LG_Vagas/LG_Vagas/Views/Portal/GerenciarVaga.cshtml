@@ -1,0 +1,18 @@
+@model LG_Vagas.Models.Portal.GerenciarVagaViewModel
+@{ ViewData["Title"] = "Gerenciar candidaturas"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page"><a asp-action="MeusAnuncios" class="lv-back">← Meus anúncios</a>
+<div class="lv-page-header"><div><div class="lv-overline">GESTÃO DE CANDIDATURAS</div><h1>@Model.Vaga.Titulo</h1><p>@Model.Vaga.Empresa · @Model.Vaga.Cidade</p></div><a class="btn btn-outline-primary" asp-action="EditarVaga" asp-route-id="@Model.Vaga.Id">Editar vaga</a></div>
+<div class="lv-section-head"><h2>@Model.Candidaturas.Count candidatura(s)</h2></div>
+@if(Model.Candidaturas.Count==0){ <div class="lv-empty">Nenhuma candidatura recebida até agora.</div> }
+else { <div class="lv-list-stack">@foreach(var c in Model.Candidaturas){
+<article class="lv-panel"><h2>@Model.Candidatos.GetValueOrDefault(c.CandidatoId,"Candidato")</h2>
+<p class="lv-quiet">Enviada em @c.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm") · Status: <strong>@c.Status</strong></p>
+<p class="lv-preline">@c.Mensagem</p>
+<form asp-action="StatusCandidatura" asp-route-id="@c.Id" method="post" asp-antiforgery="true" class="d-flex flex-wrap gap-2 align-items-center">
+<label for="status-@c.Id">Atualizar status</label><select id="status-@c.Id" name="status" class="form-select lv-select-inline">
+@foreach(var status in new[]{"Recebida","Em análise","Aprovada","Recusada"}){ if(c.Status==status){<option selected value="@status">@status</option>} else {<option value="@status">@status</option>} }
+</select><button type="submit" class="btn btn-primary btn-sm">Salvar</button>
+</form></article>
+}</div>}
+</div>

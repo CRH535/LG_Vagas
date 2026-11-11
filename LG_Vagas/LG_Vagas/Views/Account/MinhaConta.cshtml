@@ -1,0 +1,23 @@
+@model LG_Vagas.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Minha conta";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+}
+
+<section class="account-panel">
+    <span class="auth-kicker">ÁREA DO USUÁRIO</span>
+    <h1>Olá, @Model.NomeCompleto!</h1>
+    <p>Você entrou no LG Vagas com sucesso. Esta é a área inicial da sua conta.</p>
+    <div class="account-email"><strong>E-mail:</strong> @Model.Email</div>
+    <div class="alert alert-info mt-4" role="status">
+        Acompanhe suas candidaturas, encontre oportunidades e gerencie seus anúncios no portal.
+    </div>
+    <a asp-controller="Portal" asp-action="Index" class="btn btn-primary">Acessar painel</a>
+    <a asp-controller="Account" asp-action="TrocarSenha" class="btn btn-outline-secondary ms-2">Alterar senha</a>
+    <a asp-controller="Portal" asp-action="Perfil" class="btn btn-outline-primary ms-2">Editar meu perfil</a>
+    <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true" class="d-inline-block ms-2">
+        <button type="submit" class="btn btn-outline-secondary">Sair da conta</button>
+    </form>
+</section>

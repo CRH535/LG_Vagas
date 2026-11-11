@@ -1,0 +1,47 @@
+@model LG_Vagas.Models.Account.AdminAcessoViewModel
+@{
+    ViewData["Title"] = "Acesso administrativo";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+}
+<section class="adm-login" aria-labelledby="adm-login-title">
+    <div class="adm-login-intro">
+        <div class="adm-eyebrow"><partial name="_SiteLogo" /><span class="ms-2">/ ADMINISTRAÇÃO</span></div>
+        <h1 id="adm-login-title">Área do administrador</h1>
+        <p>Entre com a conta administrativa para gerenciar usuários, autorizações, vagas e serviços.</p>
+        <div class="adm-login-points">
+            <span>Gerenciamento de contas</span>
+            <span>Autorização de publicadores</span>
+            <span>Moderação de anúncios</span>
+        </div>
+        <p class="adm-login-note">O acesso é restrito a contas autorizadas. Usuários comuns devem utilizar o botão Entrar no menu principal.</p>
+    </div>
+    <div class="adm-login-card">
+        <div class="adm-login-emblem lv-admin-marca"><partial name="_SiteLogo" /></div>
+        <h2>Entrar na administração</h2>
+        <p class="text-body-secondary">Informe o e-mail e a senha de administrador.</p>
+        @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Administrador"))
+        {
+            <div class="alert alert-info small" role="status">Você está conectado com uma conta comum. Ao entrar com as credenciais administrativas, a sessão atual será substituída.</div>
+        }
+        <form asp-controller="AdminAcesso" asp-action="Index" method="post" asp-antiforgery="true" autocomplete="on">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" inputmode="email" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Senha" class="form-label"></label>
+                <input asp-for="Senha" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Senha" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Entrar no painel administrativo</button>
+        </form>
+        <a class="adm-login-back" asp-controller="Home" asp-action="Index">Voltar ao início</a>
+    </div>
+</section>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

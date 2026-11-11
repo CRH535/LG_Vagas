@@ -1,0 +1,45 @@
+@model LG_Vagas.Models.Portal.AdminUsuariosViewModel
+@{ ViewData["Title"] = "Gerenciar usuários"; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" /> }
+<div class="portal-page">
+    <partial name="_AdminNav" />
+    <a class="lv-back" asp-action="Index">← Administração</a>
+    <div class="lv-page-header"><div><div class="lv-overline">ADMINISTRAÇÃO</div>
+        <h1>Gerenciar usuários</h1><p>@Model.Total conta(s) cadastrada(s). Exclusões são permanentes.</p></div></div>
+    <form asp-action="Usuarios" method="get" class="lv-panel d-flex gap-2 flex-wrap">
+        <label for="busca" class="visually-hidden">Pesquisar por nome ou e-mail</label>
+        <input id="busca" name="busca" value="@Model.Busca" class="form-control lv-flex-input" maxlength="100" placeholder="Pesquisar nome ou e-mail" />
+        <button class="btn btn-primary" type="submit">Pesquisar</button>
+        <a class="btn btn-outline-secondary" asp-action="Usuarios">Limpar</a>
+    </form>
+    <div class="lv-list-stack">
+        @if (Model.Itens.Count == 0) { <div class="lv-empty">Nenhuma conta encontrada.</div> }
+        @foreach (var item in Model.Itens)
+        {
+            <article class="lv-panel d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div><h2 class="mb-1">@item.Nome</h2><div class="lv-quiet">@item.Email</div>
+                    @if (item.Administrador) { <span class="badge text-bg-info mt-2">Administrador</span> }
+                    else { <span class="badge text-bg-secondary mt-2">Usuário</span> }
+                </div>
+                @if (!item.Administrador && item.Id != Model.UsuarioAtualId)
+                {
+                    <form asp-action="ExcluirUsuario" asp-route-id="@item.Id" method="post" asp-antiforgery="true"
+                          class="d-flex flex-column gap-2" onsubmit="return confirm('Esta ação apaga a conta, seus anúncios e registros associados. Continuar?');">
+                        <label class="small" for="confirm-@item.Id">Digite EXCLUIR para confirmar</label>
+                        <input id="confirm-@item.Id" name="confirmacao" required pattern="EXCLUIR" maxlength="7" autocomplete="off" class="form-control form-control-sm" placeholder="EXCLUIR" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Excluir conta definitivamente</button>
+                    </form>
+                }
+            </article>
+        }
+    </div>
+    @if (Model.TotalPaginas > 1)
+    {
+        <nav class="d-flex gap-2 justify-content-center mt-4" aria-label="Páginas de usuários">
+            @if (Model.Pagina > 1) { <a class="btn btn-outline-secondary" asp-action="Usuarios" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina-1)">Anterior</a> }
+            <span class="align-self-center">Página @Model.Pagina de @Model.TotalPaginas</span>
+            @if (Model.Pagina < Model.TotalPaginas) { <a class="btn btn-outline-secondary" asp-action="Usuarios" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina+1)">Próxima</a> }
+        </nav>
+    }
+</div>

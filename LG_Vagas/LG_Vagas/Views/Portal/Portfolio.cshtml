@@ -1,0 +1,27 @@
+@model LG_Vagas.Models.Portal.PortfolioViewModel
+@using LG_Vagas.Models.Portal
+@using System.Security.Claims
+@{ ViewData["Title"] = Model.Nome + " · Portfólio"; var perfil = Model.Perfil; }
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div class="portal-page lv-narrow lv-portfolio">
+    <div class="lv-page-header"><div><div class="lv-overline">PORTFÓLIO PROFISSIONAL</div><h1>@Model.Nome</h1><p>@perfil.TituloProfissional</p></div>
+        @if (User.FindFirstValue(ClaimTypes.NameIdentifier) == perfil.UsuarioId)
+        { <a class="btn btn-outline-primary" asp-action="Perfil">Editar meu perfil</a> }
+    </div>
+    @if (!perfil.Publico) { <div class="alert alert-info" role="status">Prévia privada. Somente você pode ver este portfólio.</div> }
+    <section class="lv-panel" aria-label="Apresentação profissional">
+        <p class="lv-quiet">@perfil.Area @if (!string.IsNullOrWhiteSpace(perfil.Cidade)) { <span>· @perfil.Cidade</span> }</p>
+        <h2>Sobre</h2>
+        @if (string.IsNullOrWhiteSpace(perfil.Apresentacao)) { <p>Apresentação ainda não informada.</p> }
+        else { <p class="lv-preline">@perfil.Apresentacao</p> }
+        <div class="d-flex flex-wrap gap-2">
+            @if (LinksProfissionais.LinkedInValido(perfil.LinkedInUrl)) { <a href="@perfil.LinkedInUrl" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Ver perfil no LinkedIn</a> }
+            @if (LinksProfissionais.HttpsValido(perfil.SiteProfissional)) { <a href="@perfil.SiteProfissional" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer">Site profissional e projetos</a> }
+        </div>
+    </section>
+    @foreach (var secao in new[] { ("Experiências profissionais", perfil.Experiencias), ("Formação acadêmica", perfil.Formacao), ("Competências técnicas", perfil.Competencias), ("Projetos desenvolvidos", perfil.Projetos) })
+    {
+        <section class="lv-panel"><h2>@secao.Item1</h2><p class="lv-preline">@(string.IsNullOrWhiteSpace(secao.Item2) ? "Ainda não informado." : secao.Item2)</p></section>
+    }
+    <div class="lv-info-note">Informações mantidas manualmente pelo titular, tendo seu LinkedIn como referência profissional. Este portfólio não é verificado nem sincronizado pelo LinkedIn.</div>
+</div>
