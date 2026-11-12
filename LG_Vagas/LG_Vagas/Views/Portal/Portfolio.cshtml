@@ -19,7 +19,7 @@
             @if (LinksProfissionais.HttpsValido(perfil.SiteProfissional)) { <a href="@perfil.SiteProfissional" class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer">Site profissional e projetos</a> }
         </div>
     </section>
-    @foreach (var secao in new[] { ("Experiências profissionais", perfil.Experiencias), ("Formação acadêmica", perfil.Formacao), ("Competências técnicas", perfil.Competencias), ("Projetos desenvolvidos", perfil.Projetos) })
+    @foreach (var secao in new[] { ("Experiências profissionais", perfil.Experiencias), ("Formação acadêmica", perfil.Formacao), ("Competências técnicas", perfil.Competencias), ("Certificações", perfil.Certificacoes), ("Projetos desenvolvidos", perfil.Projetos) })
     {
         <section class="lv-panel"><h2>@secao.Item1</h2><p class="lv-preline">@(string.IsNullOrWhiteSpace(secao.Item2) ? "Ainda não informado." : secao.Item2)</p></section>
     }

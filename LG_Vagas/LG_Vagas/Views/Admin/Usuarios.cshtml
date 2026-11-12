@@ -6,10 +6,10 @@
     <partial name="_AdminNav" />
     <a class="lv-back" asp-action="Index">← Administração</a>
     <div class="lv-page-header"><div><div class="lv-overline">ADMINISTRAÇÃO</div>
-        <h1>Gerenciar usuários</h1><p>@Model.Total conta(s) cadastrada(s). Exclusões são permanentes.</p></div></div>
+        <h1>Gerenciar usuários</h1><p>@Model.Total conta(s) cadastrada(s). A desativação preserva os registros e impede novos acessos.</p></div></div>
     <form asp-action="Usuarios" method="get" class="lv-panel d-flex gap-2 flex-wrap">
-        <label for="busca" class="visually-hidden">Pesquisar por nome ou e-mail</label>
-        <input id="busca" name="busca" value="@Model.Busca" class="form-control lv-flex-input" maxlength="100" placeholder="Pesquisar nome ou e-mail" />
+        <label for="busca" class="visually-hidden">Pesquisar por nome</label>
+        <input id="busca" name="busca" value="@Model.Busca" class="form-control lv-flex-input" maxlength="100" placeholder="Pesquisar nome" />
         <button class="btn btn-primary" type="submit">Pesquisar</button>
         <a class="btn btn-outline-secondary" asp-action="Usuarios">Limpar</a>
     </form>
@@ -21,15 +21,24 @@
                 <div><h2 class="mb-1">@item.Nome</h2><div class="lv-quiet">@item.Email</div>
                     @if (item.Administrador) { <span class="badge text-bg-info mt-2">Administrador</span> }
                     else { <span class="badge text-bg-secondary mt-2">Usuário</span> }
+                    <span class="badge @(item.Ativa ? "text-bg-success" : "text-bg-warning") mt-2">@(item.ExclusaoPendente ? "Exclusão pendente" : item.Ativa ? "Ativa" : "Desativada")</span>
                 </div>
                 @if (!item.Administrador && item.Id != Model.UsuarioAtualId)
                 {
-                    <form asp-action="ExcluirUsuario" asp-route-id="@item.Id" method="post" asp-antiforgery="true"
-                          class="d-flex flex-column gap-2" onsubmit="return confirm('Esta ação apaga a conta, seus anúncios e registros associados. Continuar?');">
-                        <label class="small" for="confirm-@item.Id">Digite EXCLUIR para confirmar</label>
-                        <input id="confirm-@item.Id" name="confirmacao" required pattern="EXCLUIR" maxlength="7" autocomplete="off" class="form-control form-control-sm" placeholder="EXCLUIR" />
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Excluir conta definitivamente</button>
-                    </form>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (!item.ExclusaoPendente)
+                        {
+                            <form asp-action="@(item.Ativa ? "DesativarUsuario" : "ReativarUsuario")" asp-route-id="@item.Id" method="post" asp-antiforgery="true"
+                                  data-account-state onsubmit="return confirm('@(item.Ativa ? "Desativar esta conta e retirar seus anúncios de circulação? Os dados serão preservados." : "Reativar esta conta, preservando seus dados e permissões? Anúncios retirados de circulação continuarão assim.")');">
+                                <input type="hidden" name="confirmacao" value="@(item.Ativa ? "DESATIVAR" : "REATIVAR")" />
+                                <button type="submit" class="btn @(item.Ativa ? "btn-outline-secondary" : "btn-outline-primary") btn-sm">@(item.Ativa ? "Desativar conta" : "Reativar conta")</button>
+                            </form>
+                        }
+                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#delete-account-modal"
+                                data-account-name="@item.Nome" data-account-id="@item.Id" data-account-action="@Url.Action("ExcluirPermanentemente", new { id = item.Id })">
+                            @(item.ExclusaoPendente ? "Retomar exclusão permanente" : "Excluir permanentemente")
+                        </button>
+                    </div>
                 }
             </article>
         }
@@ -43,3 +52,22 @@
         </nav>
     }
 </div>
+<div class="modal fade" id="delete-account-modal" tabindex="-1" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+        <form id="delete-account-form" method="post" asp-antiforgery="true" data-list-url="@Url.Action("Usuarios")">
+            <div class="modal-header"><h2 class="modal-title fs-5" id="delete-account-title">Excluir conta permanentemente</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancelar"></button></div>
+            <div class="modal-body">
+                <p><strong id="delete-account-name"></strong><br /><small id="delete-account-id" class="text-muted"></small></p>
+                <p id="delete-account-warning">Esta ação é permanente. A conta não poderá ser recuperada. Serão apagados o acesso, perfil, informações profissionais, currículo, arquivos próprios, candidaturas próprias, favoritos e anúncios associados permitidos pela política do sistema.</p>
+                <p>Vínculos que afetem registros compartilhados com terceiros bloqueiam a exclusão. Após iniciar a remoção de arquivos, uma falha mantém a conta bloqueada para retomar a operação.</p>
+                <label for="delete-account-confirmation" class="form-label">Digite EXCLUIR para confirmar</label>
+                <input id="delete-account-confirmation" name="confirmacao" class="form-control" required pattern="EXCLUIR" maxlength="7" autocomplete="off" />
+                <p id="delete-account-error" class="text-danger mt-2" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button id="delete-account-submit" type="submit" class="btn btn-danger" disabled>Excluir permanentemente</button></div>
+        </form>
+    </div></div>
+</div>
+@section Scripts { <script src="~/js/account-lifecycle.js" asp-append-version="true"></script> }

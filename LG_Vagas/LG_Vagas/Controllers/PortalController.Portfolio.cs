@@ -12,12 +12,11 @@ public sealed partial class PortalController
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Portfolio(string id)
     {
+        if (!Guid.TryParse(id, out _)) return NotFound();
         var perfil = await db.Perfis.AsNoTracking().FirstOrDefaultAsync(x => x.UsuarioId == id);
         // Não revelar existência de perfis privados. O titular pode pré-visualizar.
         if (perfil is null || (!perfil.Publico && CurrentUserId != id)) return NotFound();
-        var usuario = await users.FindByIdAsync(id);
-        if (usuario is null) return NotFound();
-        return View(new PortfolioViewModel(usuario.NomeCompleto, perfil));
+        return View(new PortfolioViewModel(perfil.NomeCompleto, perfil));
     }
 
     [Authorize]

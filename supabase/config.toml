@@ -1,0 +1,3 @@
+[functions.delete-account]
+# Auth /user and the administrator-only RPC validate the caller inside the handler.
+verify_jwt = false

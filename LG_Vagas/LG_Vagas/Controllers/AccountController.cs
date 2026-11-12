@@ -1,155 +1,88 @@
-using LG_Vagas.Models;
 using LG_Vagas.Models.Account;
+using LG_Vagas.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LG_Vagas.Controllers;
-
-// Rotas: GET/POST /Account/Register, /Account/Login e POST /Account/Logout.
-// Estas ações são o backend real dos formulários Razor, não simuladores.
-
-public sealed class AccountController(
-    UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager,
-    IWebHostEnvironment environment) : Controller
+public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accounts) : Controller
 {
-    [AllowAnonymous]
-    [HttpGet]
-    public IActionResult Register()
-    {
-        if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(MinhaConta));
-        return View(new RegisterViewModel());
-    }
+    [AllowAnonymous, HttpGet]
+    public IActionResult Register() => User.Identity?.IsAuthenticated == true ? RedirectToAction(nameof(MinhaConta)) : View(new RegisterViewModel());
 
-    [AllowAnonymous]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        var user = new ApplicationUser
+        if (!ModelState.IsValid) return View(model);
+        if (!SenhaValida(model.Senha))
+        { ModelState.AddModelError(nameof(model.Senha), "Use 12 caracteres ou mais, com maiúscula, minúscula e número."); return View(model); }
+        try
         {
-            NomeCompleto = model.NomeCompleto.Trim(),
-            UserName = model.Email.Trim(),
-            Email = model.Email.Trim()
-        };
-
-        // O Identity salva a SENHA COMO HASH; nunca armazena texto puro.
-        var result = await userManager.CreateAsync(user, model.Senha);
-
-        if (!result.Succeeded)
-        {
-            foreach (var error in result.Errors)
-            {
-                if (error.Code is "DuplicateEmail" or "DuplicateUserName")
-                    ModelState.AddModelError(nameof(model.Email), "Já existe uma conta com este e-mail.");
-                else if (error.Code.StartsWith("Password", StringComparison.Ordinal))
-                    ModelState.AddModelError(nameof(model.Senha), "Use uma senha com 12 caracteres ou mais, incluindo letra maiúscula, minúscula e número.");
-                else
-                    ModelState.AddModelError(string.Empty, "Não foi possível criar a conta. Revise seus dados.");
-            }
-            return View(model);
+            var session = await auth.RegisterAsync(model.Email.Trim(), model.Senha, model.NomeCompleto.Trim(),
+                Url.Action(nameof(Login), "Account", null, Request.Scheme)!, HttpContext.RequestAborted);
+            if (!string.IsNullOrEmpty(session.AccessToken))
+            { await auth.SignInAsync(HttpContext, session, false); return RedirectToAction(nameof(MinhaConta)); }
+            TempData["Info"] = "Confira seu e-mail para confirmar o cadastro. Depois, entre com seu e-mail e senha.";
+            return RedirectToAction(nameof(Login));
         }
-
-        await signInManager.SignInAsync(user, isPersistent: false);
-        return RedirectToAction(nameof(MinhaConta));
+        catch (SupabaseAuthException ex) when ((int)ex.Status < 500)
+        { Response.StatusCode = ex.FormStatusCode; ModelState.AddModelError(string.Empty, ex.UserMessage); return View(model); }
+        catch (SupabaseProfileException ex)
+        { Response.StatusCode = ex.StatusCode; ModelState.AddModelError(string.Empty, ex.UserMessage); return View(model); }
     }
 
-    [AllowAnonymous]
-    [HttpGet]
-    public IActionResult Login(string? returnUrl = null)
-    {
-        if (User.Identity?.IsAuthenticated == true)
-            return RedirectToAction(nameof(MinhaConta));
-        return View(new LoginViewModel { ReturnUrl = returnUrl });
-    }
+    [AllowAnonymous, HttpGet]
+    public IActionResult Login(string? returnUrl = null) => User.Identity?.IsAuthenticated == true
+        ? RedirectToAction(nameof(MinhaConta)) : View(new LoginViewModel { ReturnUrl = returnUrl });
 
-    [AllowAnonymous]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [AllowAnonymous, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        // A conta de demonstração não pode autenticar fora de Desenvolvimento
-        // e só deve ser usada em acesso local ao computador.
-        if (string.Equals(model.Email.Trim(), LG_Vagas.Data.AdminBootstrap.LocalEmail, StringComparison.OrdinalIgnoreCase))
+        if (!ModelState.IsValid) return View(model);
+        try
         {
-            var ip = HttpContext.Connection.RemoteIpAddress;
-            if (!environment.IsDevelopment() || ip is null || !System.Net.IPAddress.IsLoopback(ip))
-            {
-                ModelState.AddModelError(string.Empty, "E-mail ou senha incorretos, ou acesso temporariamente bloqueado.");
-                return View(model);
-            }
+            var session = await auth.LoginAsync(model.Email.Trim(), model.Senha, HttpContext.RequestAborted);
+            await auth.SignInAsync(HttpContext, session, model.LembrarMe);
+            if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl)) return LocalRedirect(model.ReturnUrl);
+            return RedirectToAction(nameof(MinhaConta));
         }
-        var user = await userManager.FindByEmailAsync(model.Email.Trim());
-        if (user is not null)
-        {
-            var result = await signInManager.PasswordSignInAsync(
-                user, model.Senha, model.LembrarMe, lockoutOnFailure: true);
-
-            if (result.Succeeded)
-            {
-                if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
-                    return LocalRedirect(model.ReturnUrl);
-
-                if (await userManager.IsInRoleAsync(user, "Administrador"))
-                    return RedirectToAction("Index", "Admin");
-
-                return RedirectToAction(nameof(MinhaConta));
-            }
-        }
-
-        // Mensagem genérica: não informa se o e-mail está cadastrado.
-        ModelState.AddModelError(string.Empty, "E-mail ou senha incorretos, ou acesso temporariamente bloqueado.");
-        return View(model);
+        catch (SupabaseAuthException ex) when ((int)ex.Status < 500)
+        { Response.StatusCode = ex.FormStatusCode; ModelState.AddModelError(string.Empty, ex.UserMessage); return View(model); }
+        catch (SupabaseProfileException ex)
+        { Response.StatusCode = ex.StatusCode; ModelState.AddModelError(string.Empty, ex.UserMessage); return View(model); }
     }
 
-    [Authorize]
-    [HttpGet]
-    public async Task<IActionResult> MinhaConta()
-    {
-        var user = await userManager.GetUserAsync(User);
-        if (user is null)
-            return Challenge();
+    [Authorize, HttpGet]
+    public async Task<IActionResult> MinhaConta() => View(await accounts.GetUserAsync(User));
 
-        return View(user);
-    }
-
-    [Authorize]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await signInManager.SignOutAsync();
+        var access = HttpContext.Items["SupabaseAccessToken"] as string;
+        try { if (access is not null) await auth.LogoutAsync(access, HttpContext.RequestAborted); }
+        finally { await HttpContext.SignOutAsync(); }
         return RedirectToAction("Index", "Home");
     }
-    [Authorize]
-    [HttpGet]
+
+    [Authorize, HttpGet]
     public IActionResult TrocarSenha() => View(new TrocarSenhaForm());
 
-    [Authorize]
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [Authorize, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> TrocarSenha(TrocarSenhaForm model)
     {
         if (!ModelState.IsValid) return View(model);
-        var user = await userManager.GetUserAsync(User);
-        if (user is null) return Challenge();
-        var result = await userManager.ChangePasswordAsync(user, model.SenhaAtual, model.NovaSenha);
-        if (!result.Succeeded)
+        if (!SenhaValida(model.NovaSenha))
+        { ModelState.AddModelError(nameof(model.NovaSenha), "Use 12 caracteres ou mais, com maiúscula, minúscula e número."); return View(model); }
+        try
         {
-            ModelState.AddModelError(string.Empty, "Não foi possível trocar a senha. Confira a senha atual e os requisitos da nova senha.");
-            return View(model);
+            var session = await auth.LoginAsync(User.Identity!.Name!, model.SenhaAtual, HttpContext.RequestAborted);
+            await auth.ChangePasswordAsync(session.AccessToken!, model.SenhaAtual, model.NovaSenha, HttpContext.RequestAborted);
+            await auth.SignInAsync(HttpContext, session, false);
+            TempData["Sucesso"] = "Sua senha foi alterada.";
+            return RedirectToAction(nameof(MinhaConta));
         }
-        await signInManager.RefreshSignInAsync(user);
-        TempData["Sucesso"] = "Sua senha foi alterada.";
-        return RedirectToAction(nameof(MinhaConta));
+        catch (SupabaseAuthException ex) when ((int)ex.Status < 500)
+        { ModelState.AddModelError(string.Empty, "Não foi possível trocar a senha. Confira a senha atual e a política da nova senha."); return View(model); }
     }
-
+    private static bool SenhaValida(string value) => value.Length >= 12 && value.Any(char.IsUpper) && value.Any(char.IsLower) && value.Any(char.IsDigit);
 }

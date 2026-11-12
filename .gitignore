@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/App_Data/
+.env
+.env.*
+!.env.example
+**/secrets.json
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.log
+.playwright-cli/
+output/
+graphify-out/
+supabase/.temp/
+supabase/.branches/

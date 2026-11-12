@@ -16,6 +16,7 @@
     <div class="auth-card">
         <h2>Bem-vindo de volta</h2>
         <p class="auth-subtitle">Entre com seu e-mail e sua senha.</p>
+        <p id="auth-return-message" class="alert alert-info" role="status" hidden></p>
         <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" autocomplete="on">
             <input asp-for="ReturnUrl" type="hidden" />
             <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>

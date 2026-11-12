@@ -20,11 +20,6 @@ public sealed class ServicosViewModel
     public string? Busca { get; set; }
     public string? Categoria { get; set; }
 }
-public sealed class CandidaturaItemViewModel
-{
-    public Candidatura Candidatura { get; set; } = null!;
-    public Vaga Vaga { get; set; } = null!;
-}
 public sealed class MeusAnunciosViewModel
 {
     public List<Vaga> Vagas { get; set; } = new();

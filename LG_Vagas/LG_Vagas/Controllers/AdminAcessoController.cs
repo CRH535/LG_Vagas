@@ -1,67 +1,39 @@
-using LG_Vagas.Data;
-using LG_Vagas.Models;
 using LG_Vagas.Models.Account;
+using LG_Vagas.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
-
 namespace LG_Vagas.Controllers;
-
-// Porta de entrada pública. As ações administrativas permanecem protegidas
-// por [Authorize(Roles = "Administrador")] no AdminController.
-[AllowAnonymous]
-[Route("Admin/Acesso")]
-public sealed class AdminAcessoController(
-    UserManager<ApplicationUser> users,
-    SignInManager<ApplicationUser> signInManager,
-    IWebHostEnvironment environment) : Controller
+[AllowAnonymous, Route("Admin/Acesso")]
+public sealed class AdminAcessoController(SupabaseAuth auth) : Controller
 {
     private const string ViewPath = "~/Views/Admin/Acesso.cshtml";
-
     [HttpGet]
-    public IActionResult Index()
-    {
-        if (User.IsInRole("Administrador"))
-            return RedirectToAction("Index", "Admin");
-        return View(ViewPath, new AdminAcessoViewModel());
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    public IActionResult Index() => User.IsInRole("Administrador") ? RedirectToAction("Index", "Admin") : View(ViewPath, new AdminAcessoViewModel());
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(AdminAcessoViewModel form)
     {
         if (!ModelState.IsValid) return View(ViewPath, form);
-
-        var email = form.Email.Trim();
-        // Credenciais fixas de teste não podem ser usadas fora do localhost
-        // ou quando o aplicativo não estiver no ambiente Development.
-        if (string.Equals(email, AdminBootstrap.LocalEmail, StringComparison.OrdinalIgnoreCase))
+        try
         {
-            var remoteIp = HttpContext.Connection.RemoteIpAddress;
-            if (!environment.IsDevelopment() || remoteIp is null || !IPAddress.IsLoopback(remoteIp))
-                return CredenciaisInvalidas(form);
+            var session = await auth.LoginAsync(form.Email.Trim(), form.Senha, HttpContext.RequestAborted);
+            if (await auth.SignInAdministratorAsync(HttpContext, session)) return RedirectToAction("Index", "Admin");
         }
-
-        var user = await users.FindByEmailAsync(email);
-        // A checagem de papel vem antes do login; nenhuma conta comum pode
-        // obter uma sessão administrativa através deste formulário.
-        if (user is null || !await users.IsInRoleAsync(user, "Administrador"))
-            return CredenciaisInvalidas(form);
-
-        var result = await signInManager.PasswordSignInAsync(
-            user, form.Senha, isPersistent: false, lockoutOnFailure: true);
-        if (!result.Succeeded)
-            return CredenciaisInvalidas(form);
-
-        return RedirectToAction("Index", "Admin");
-    }
-
-    private IActionResult CredenciaisInvalidas(AdminAcessoViewModel form)
-    {
-        ModelState.AddModelError(string.Empty,
-            "Não foi possível entrar. Confira suas credenciais ou tente novamente mais tarde.");
-        form.Senha = string.Empty;
+        catch (SupabaseProfileException ex)
+        {
+            Response.StatusCode = ex.StatusCode;
+            ModelState.AddModelError(string.Empty, ex.UserMessage);
+            form.Senha = "";
+            return View(ViewPath, form);
+        }
+        catch (SupabaseAuthException ex) when ((int)ex.Status < 500)
+        {
+            Response.StatusCode = ex.FormStatusCode;
+            ModelState.AddModelError(string.Empty, ex.UserMessage);
+            form.Senha = "";
+            return View(ViewPath, form);
+        }
+        ModelState.AddModelError(string.Empty, "Não foi possível entrar. Confira suas credenciais ou tente novamente mais tarde.");
+        form.Senha = "";
         return View(ViewPath, form);
     }
 }

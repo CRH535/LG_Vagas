@@ -5,11 +5,11 @@ namespace LG_Vagas.Models.Portal;
 // Aprovação separada por tipo; ninguém se atribui permissão via cadastro.
 public sealed class PermissaoPublicacao
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
     [Required, StringLength(450)] public string UsuarioId { get; set; } = "";
     [Required, StringLength(20)] public string Tipo { get; set; } = "Vaga";
     [Required, StringLength(20)] public string Status { get; set; } = "Pendente";
-    [StringLength(500)] public string? Justificativa { get; set; }
+    [StringLength(500)] public string Justificativa { get; set; } = "";
     [StringLength(500)] public string? Observacao { get; set; }
     public DateTime CriadaEmUtc { get; set; } = DateTime.UtcNow;
     public DateTime? AvaliadaEmUtc { get; set; }
@@ -18,8 +18,9 @@ public sealed class PermissaoPublicacao
 
 public sealed class SolicitacaoServico
 {
-    public int Id { get; set; }
-    public int ServicoId { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ServicoId { get; set; }
+    public string PrestadorId { get; set; } = "";
     public Servico Servico { get; set; } = null!;
     [Required, StringLength(450)] public string SolicitanteId { get; set; } = "";
     [Required, StringLength(1000)] public string Mensagem { get; set; } = "";
@@ -67,6 +68,8 @@ public sealed class AdminUsuarioViewModel
     public string Nome { get; set; } = "";
     public string Email { get; set; } = "";
     public bool Administrador { get; set; }
+    public bool Ativa { get; set; }
+    public bool ExclusaoPendente { get; set; }
 }
 
 public sealed class AdminUsuariosViewModel

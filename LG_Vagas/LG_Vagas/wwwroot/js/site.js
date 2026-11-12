@@ -1,8 +1,3 @@
-// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
-
 // Alternância do tema sem alterar configurações de outros usuários.
 (function () {
     const button = document.getElementById('theme-toggle');
@@ -27,4 +22,23 @@ document.querySelectorAll('[data-upload-form]').forEach(form => {
         form.querySelector('[data-upload-status]').textContent = 'Enviando currículo…';
         form.setAttribute('aria-busy', 'true');
     });
+});
+
+document.querySelectorAll('form[method="post"]:not([data-upload-form])').forEach(form => {
+    form.addEventListener('submit', event => {
+        if (event.defaultPrevented || !form.checkValidity()) return;
+        // Let validation/confirmation handlers finish before changing the controls.
+        queueMicrotask(() => {
+            if (event.defaultPrevented) return;
+            form.setAttribute('aria-busy', 'true');
+            const button = event.submitter;
+            if (button && !button.name) {
+                button.disabled = true;
+                button.textContent = 'Aguarde…';
+            }
+        });
+    });
+});
+window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
 });

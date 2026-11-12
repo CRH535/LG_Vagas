@@ -83,11 +83,11 @@
                 <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
                         <strong>@vaga.Titulo</strong>
-                        <div class="lv-quiet">@vaga.Empresa · @(vaga.Ativa ? "Ativa" : "Encerrada")</div>
+                        <div class="lv-quiet">@vaga.Empresa · @LG_Vagas.Data.PortalStatus.VagaTela(vaga.Status)</div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <form asp-controller="Admin" asp-action="ModeracaoVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true">
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">@(vaga.Ativa ? "Pausar" : "Reabrir")</button>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm" disabled="@(vaga.Status is "closed" or "cancelled")">@(vaga.Ativa ? "Pausar" : vaga.Status=="draft" ? "Publicar" : "Reativar")</button>
                         </form>
                         <form asp-controller="Admin" asp-action="ExcluirVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true"
                               onsubmit="return confirm('Excluir esta vaga e todas as candidaturas relacionadas?');">
@@ -112,11 +112,11 @@
                 <article class="lv-panel d-flex flex-wrap align-items-center justify-content-between gap-2">
                     <div>
                         <strong>@servico.Titulo</strong>
-                        <div class="lv-quiet">@servico.Profissional · @(servico.Ativo ? "Ativo" : "Pausado")</div>
+                        <div class="lv-quiet">@servico.Profissional · @LG_Vagas.Data.PortalStatus.AnuncioTela(servico.Status)</div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         <form asp-controller="Admin" asp-action="ModeracaoServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true">
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">@(servico.Ativo ? "Pausar" : "Reabrir")</button>
+                            <button type="submit" class="btn btn-outline-secondary btn-sm" disabled="@(servico.Status == "closed")">@(servico.Ativo ? "Pausar" : servico.Status=="draft" ? "Publicar" : "Reativar")</button>
                         </form>
                         <form asp-controller="Admin" asp-action="ExcluirServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true"
                               onsubmit="return confirm('Excluir este serviço e suas solicitações?');">

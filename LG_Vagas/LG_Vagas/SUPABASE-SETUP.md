@@ -1,53 +1,119 @@
-# LG Vagas — Supabase como banco principal
+# LG Vagas — Supabase
 
-O projeto foi configurado para usar **PostgreSQL do Supabase** como banco único da aplicação. O ASP.NET Core Identity (contas, senhas com hash, papéis e tokens) e os dados do portal (vagas, serviços, candidaturas, perfis, permissões, solicitações e currículos) usam a mesma conexão PostgreSQL, no schema `lgvagas`.
+A branch `db` usa ASP.NET Core MVC/Razor .NET 10, EF Core/Npgsql e as tabelas existentes do schema `public`. Contas e senhas pertencem ao **Supabase Auth**. O servidor não cria tabelas ao iniciar e não carrega anúncios de demonstração.
 
-## 1. Configurar a conexão
+O projeto verificado é **LG_Vagas**, referência `xvkowermbihkqslcgwzo`, PostgreSQL 17. Após auditoria, backup testado e aprovação explícita, as tabelas vazias legadas `usuarios`, `informacoes_usuarios` e `vagas` foram removidas com `RESTRICT`. O esquema atual tem 21 tabelas públicas e uma privada. Auth, perfis e demais dados existentes foram preservados.
 
-No painel Supabase, abra **Project Settings → Database → Connection string** e copie a URI/connection string PostgreSQL. Prefira a conexão indicada para seu ambiente (direct ou session pooler). O usuário precisa ter permissão para criar o schema `lgvagas` e suas tabelas.
+## Configuração local
 
-Configure a variável de ambiente no computador/servidor onde o site vai rodar:
-
-- Windows PowerShell (sessão atual):
+Nesta máquina, URL, chave publicável e conexão restrita já estão em **ASP.NET User Secrets**, ID `LG_Vagas-Unificacao-LinkedIn-Local`. Nada disso deve ser copiado para arquivos versionados.
 
 ```powershell
-$env:ConnectionStrings__SupabasePostgres = "Host=...;Port=5432;Database=postgres;Username=postgres;Password=<SENHA_DO_BANCO_DE_CADA_PESSOA>;SSL Mode=Require"
+dotnet restore .\LG_Vagas\LG_Vagas\LG_Vagas.csproj --locked-mode
+dotnet run --project .\LG_Vagas\LG_Vagas\LG_Vagas.csproj --launch-profile https
 ```
 
-- Linux/macOS:
+Abra https://localhost:7023. Para o endereço HTTP usado nos testes:
 
-```bash
-export ConnectionStrings__SupabasePostgres='Host=...;Port=5432;Database=postgres;Username=postgres;Password=<SENHA_DO_BANCO_DE_CADA_PESSOA>;SSL Mode=Require'
+```powershell
+dotnet run --project .\LG_Vagas\LG_Vagas\LG_Vagas.csproj --no-launch-profile -- --environment Development --urls http://localhost:5087
 ```
 
-Não coloque a senha no `appsettings.json`, no GitHub, em JavaScript ou no navegador. Não use a `service_role` key no frontend. A aplicação usa a conexão PostgreSQL do servidor; não precisa expor chave Supabase ao navegador.
+As variáveis para outro ambiente estão em [`.env.example`](../../.env.example). O ASP.NET **não lê esse arquivo automaticamente**; configure variáveis de ambiente ou User Secrets:
 
-## 2. Inicialização
+- `Supabase__Url`: URL HTTPS do projeto.
+- `Supabase__PublishableKey`: chave `sb_publishable_...`.
+- `ConnectionStrings__SupabasePostgres`: login restrito `lgvagas_runtime.<referência>` pelo session pooler, porta 5432.
+- `Storage__DataDirectory`: volume privado persistente para o chaveiro de proteção dos cookies.
 
-Com a variável configurada, execute o projeto normalmente (`dotnet restore` e `dotnet run`). Na primeira inicialização, a aplicação:
+No [painel Auth → URL Configuration](https://supabase.com/dashboard/project/xvkowermbihkqslcgwzo/auth/url-configuration), salve **Site URL** como `http://localhost:5087/Account/Login` para este ambiente local. Em **Redirect URLs**, autorize `http://localhost:5087/**`, `https://localhost:7023/**` e `http://localhost:5165/**`. Cada bloco tem seu próprio botão de salvar. Em produção, use o domínio HTTPS definitivo e os caminhos exatos necessários, conforme a [documentação oficial](https://supabase.com/docs/guides/auth/redirect-urls).
 
-1. conecta ao PostgreSQL Supabase;
-2. cria o schema `lgvagas` se ainda não existir;
-3. verifica apenas o schema `lgvagas` e cria todas as tabelas Identity + portal se estiver vazio;
-4. provisiona o administrador inicial somente se as configurações de bootstrap forem fornecidas.
+O aplicativo envia o endereço de `/Account/Login` no cadastro. Após confirmar o e-mail, entre com e-mail e senha. Um link já utilizado pode retornar `otp_expired` mesmo com a conta já confirmada; isso deve ser conferido pelo login ou pelo estado da conta, sem presumir confirmação a partir da mensagem. Não reenvie links nem exponha tokens no chat. A página de retorno apresenta mensagens fixas e remove fragmentos de autenticação da URL; ela não concede sessão a partir desses parâmetros.
 
-A conta administradora pode ser configurada por variáveis de ambiente `AdminBootstrap__Email` e `AdminBootstrap__Password`. Use senha forte e guarde-a fora do repositório.
+A senha do banco é exclusiva do servidor. O navegador não recebe conexão PostgreSQL, chave administrativa, access token ou refresh token em JavaScript. Os tokens ficam no cookie criptografado e HttpOnly, com Secure em produção, SameSite=Lax e duração máxima de oito horas.
 
-## 3. Dados e arquivos
+Os User Secrets são configuração de desenvolvimento fora do repositório; não são um cofre criptografado para produção. Use o gerenciador de segredos da hospedagem. No Windows, as chaves de Data Protection são protegidas por DPAPI; em outras plataformas, proteja o volume/chaveiro com o mecanismo da hospedagem.
 
-Os dados transacionais do site ficam no PostgreSQL Supabase. O PDF do currículo continua armazenado como `bytea` na tabela de currículos, dentro do banco, protegido pelas rotas autenticadas existentes. Esta versão **não cria nem configura um bucket Supabase Storage**.
+## TLS e credencial do backend
 
-## 4. Importante antes de produção
+Use `SSL Mode=VerifyFull;Root Certificate=<caminho da CA>`. Nesta máquina, a CA pública está em:
 
-- Faça backup do banco antes de publicar.
-- O banco SQLite anterior não é migrado automaticamente. Se ele já contém usuários/vagas, é necessário fazer uma migração de dados separada; não apague os arquivos antigos até validar a importação.
-- A criação inicial usa `IRelationalDatabaseCreator.CreateTablesAsync` quando o schema `lgvagas` está vazio, pois `EnsureCreated` detectaria outras tabelas internas do Supabase e poderia ignorar a criação. Para futuras alterações de modelo em produção, crie e aplique migrations EF Core versionadas; `EnsureCreated` não atualiza tabelas já existentes.
-- Configure HTTPS, variáveis secretas no provedor de hospedagem e política de backup/restore.
-- A conexão real só pode ser validada depois que a connection string do seu projeto Supabase for configurada no ambiente de execução.
+`%LOCALAPPDATA%\LGVagas\Certificates\prod-ca-2021.crt`
 
-## 5. Entrega para outra equipe
+CA obtida do [download oficial](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt), SHA-256 `700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7`. Veja a [documentação de TLS](https://supabase.com/docs/guides/platform/ssl-enforcement).
 
-Este pacote contém **somente o código-fonte**. Não contém usuários, registros de vagas, dados do banco, credenciais ou arquivos locais de Git.
-Cada pessoa configura `ConnectionStrings__SupabasePostgres` no próprio ambiente para usar **seu** projeto Supabase.
-Não copie credenciais reais para arquivos `appsettings*.json` nem compartilhe a variável de ambiente.
-O projeto usa ASP.NET Identity no PostgreSQL do Supabase; não usa o serviço Supabase Auth nem Supabase Storage.
+A role `lgvagas_runtime` não é proprietária de tabelas, não herda privilégios automaticamente e não possui SUPERUSER/BYPASSRLS. A aplicação seleciona `anon` ou `authenticated` **dentro da transação da requisição**, na mesma conexão de todos os comandos EF. A identidade vem de um token previamente validado pelo Supabase Auth. COMMIT/ROLLBACK removem o contexto antes da reutilização da conexão.
+
+A migração cria a role como NOLOGIN. O provisionamento da senha é uma operação administrativa separada e fica no gerenciador de segredos; não coloque senhas ou verificadores SCRAM nos arquivos SQL versionados. Nesta execução, essa credencial já foi provisionada e testada.
+
+## Migrações
+
+O diretório `supabase/migrations` contém cinco migrações históricas recuperadas do banco e cinco da integração/ciclo de contas/limpeza, já aplicadas neste projeto:
+
+- `20261111234424_integrate_mvc_existing_schema.sql`
+- `20261111235610_preserve_participant_history.sql`
+- `20261112013843_account_lifecycle.sql`
+- `20261112014113_account_lifecycle_rpc_boundaries.sql`
+- `20261112023241_remove_empty_legacy_tables.sql`
+
+Não reaplique manualmente migrações já registradas. Os cinco arquivos históricos reproduzem o histórico existente; a instalação de uma base totalmente nova também precisa das dependências Auth/Storage e do legado anterior a esse histórico. O fixture de testes oferece substitutos mínimos dessas dependências apenas para validação local.
+
+Mudanças futuras devem ser incrementais, testadas em banco isolado e aplicadas por uma conexão de manutenção. O login do site não tem permissão de DDL.
+
+## Ciclo administrativo de contas
+
+Em `/Admin/Usuarios`, administradores podem desativar, reativar e excluir permanentemente contas comuns. A reativação preserva os mesmos UUID, perfil e permissões. Anúncios retirados de circulação permanecem assim. A desativação usa `profiles.account_status`/`deleted_at`; não cria um banimento no Auth e não remove aprovações anteriores.
+
+A exclusão permanente exige `EXCLUIR`, antifalsificação e sessão administrativa válida. O backend chama a Edge Function `delete-account`, publicada no projeto. Ela valida o token com Auth e usa RPCs que verificam o papel administrativo no banco. As credenciais privilegiadas ficam no ambiente privado da Edge Function; nenhuma chave secreta adicional é necessária no MVC ou navegador.
+
+O coordenador `private.account_deletions` guarda UUID, administrador, lease e conclusão para impedir operações simultâneas e permitir retomada. Não guarda cópia do perfil. Após o início, a conta não pode ser reativada. Arquivos próprios são removidos pela API Storage; em seguida, Auth Admin exclui a identidade. Um trigger do perfil limpa os relacionamentos dentro da mesma transação da exclusão Auth. Falhas relacionais revertem essa transação. Arquivos já removidos não são repostos: uma falha mantém a conta bloqueada e a operação retomável, sem indicar sucesso.
+
+A política bloqueia exclusões que afetem candidaturas recebidas, atendimentos, avaliações, mensagens ou outros registros compartilhados de terceiros. Não altera FKs para forçar a remoção. Dados próprios e seus dependentes permitidos são removidos; registros independentes de terceiros permanecem. Veja [o relatório do ciclo de contas](../../RELATORIO_CICLO_CONTAS.md).
+
+`verify_jwt=false` desta função transfere a autenticação para seu handler: **não** torna a operação anônima. Chamadas sem token, sem confirmação ou sem administração são negadas. As RPCs públicas são `SECURITY INVOKER`; os auxiliares privilegiados ficam no schema privado, com `search_path` fixo e autorização explícita.
+
+## Contas, publicação e privacidade
+
+A conta confirmada fornecida pelo usuário foi configurada como administradora inicial. A credencial atual de validação está na propriedade `IntegrationTest:Password` dos User Secrets locais; ela não está no repositório nem no relatório.
+
+Outros usuários começam sem permissão de publicação. Eles enviam solicitações em `/Portal/SolicitarPermissao`; a administração decide em `/Admin`. Aprovação para vaga e para serviço são independentes. A semântica de “empregador” é preservada por essa aprovação protegida no banco. O booleano do protótipo foi retirado com a tabela legada vazia; não houve perda de permissões atuais.
+
+A administração inicial só pode ser atribuída por um operador de banco confiável, para uma conta já confirmada. O cadastro, o frontend e os metadados editáveis do Supabase não concedem esse papel. Não há bootstrap automático com senha fixa.
+
+Perfis novos começam privados. Experiências, formação, competências, certificações e projetos usam arrays JSONB validados de textos; cada linha do formulário representa uma entrada. Requisitos de vagas usam o `text[]` já existente. O e-mail de autenticação não é replicado em perfis públicos.
+
+PDFs privados ficam em `public.resumes`, como bytea, com limite de 2 MiB e RLS por titular. Não são anexados automaticamente às candidaturas. Os buckets Storage previamente existentes foram preservados.
+
+Retirar vagas/serviços de circulação e desativar contas preserva os registros. Candidatos e clientes conservam seus históricos de vagas/serviços pausados ou retirados, sem liberar essas informações para visitantes.
+
+## Verificação
+
+```powershell
+# PostgreSQL isolado em loopback, já iniciado na porta indicada:
+.\tests\supabase\Restore-LocalFixture.ps1 -Port 55439
+# Consulta sem alteração de dados usando a configuração real:
+dotnet run --project .\tests\LG_Vagas.SupabaseTests -c Release -- --probe
+# Login, refresh e logout da conta de validação autorizada:
+dotnet run --project .\tests\LG_Vagas.SupabaseTests -c Release -- --auth
+```
+
+O primeiro comando cria uma base nova em PostgreSQL local, restaura o esquema histórico e aplica todas as migrações; não use o fixture contra Supabase remoto. As 49 verificações EF/RLS rodam em transação e fazem rollback dos dados. A base de teste é mantida para inspeção.
+
+O servidor PostgreSQL local de testes foi encerrado ao final. Nesta máquina, o caminho do cluster preservado está em `output/pg-test-path.txt`. Para reabri-lo, com os binários PostgreSQL disponíveis no PATH:
+
+```powershell
+$testDataPath = (Get-Content .\output\pg-test-path.txt -Raw).Trim()
+pg_ctl -D $testDataPath -l (Join-Path $testDataPath 'server.log') -o '-p 55439 -h 127.0.0.1' -w start
+```
+
+`tests/supabase/remote-rls.sql` testa o PostgreSQL hospedado com usuários e sessões sintéticos dentro de uma transação revertida. Não substitui o teste real de cadastro/login.
+
+`tests/supabase/live-smoke.cjs` é opt-in e usa apenas a conta de teste autorizada. O modo `write` é para uma conta candidata: guarda o perfil original, grava dados temporários e mantém cookies nos User Secrets até `restore-logout`. Não execute `write` na conta promovida a administradora; use `admin` para verificar as telas e diagnósticos sem alterar dados de negócio.
+
+## Antes de publicação
+
+Defina o domínio real no Supabase Auth (Site URL e Redirect URLs), HTTPS, SMTP e proteção/backup do chaveiro. Revise a política de senha também no painel Auth, para que a Data API de autenticação aplique os mesmos requisitos da aplicação. O advisor apontou proteção contra senhas vazadas desativada; essa função exige [Pro ou superior](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). Nenhuma assinatura foi alterada.
+
+Os bancos SQLite antigos permanecem intocados: não possuem usuários, perfis ou candidaturas; contêm apenas três vagas e três serviços marcados como demonstração. Esses exemplos não foram importados.
+
+Consulte [RELATORIO_INTEGRACAO_SUPABASE.md](../../RELATORIO_INTEGRACAO_SUPABASE.md) para a distinção entre testes locais, testes remotos e pendências.

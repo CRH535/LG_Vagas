@@ -29,6 +29,7 @@ public sealed class EditarPerfilForm
     [Display(Name="Experiências profissionais"), StringLength(4000)] public string? Experiencias { get; set; }
     [Display(Name="Formação acadêmica"), StringLength(3000)] public string? Formacao { get; set; }
     [Display(Name="Competências técnicas"), StringLength(1500)] public string? Competencias { get; set; }
+    [Display(Name="Certificações"), StringLength(3000)] public string? Certificacoes { get; set; }
     [Display(Name="Projetos desenvolvidos"), StringLength(4000)] public string? Projetos { get; set; }
     [Display(Name="Site profissional ou projetos"), StringLength(500), LinkProfissional] public string? SiteProfissional { get; set; }
     [Display(Name="Publicar meu portfólio para quem tiver o link")] public bool Publico { get; set; }

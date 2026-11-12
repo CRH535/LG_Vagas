@@ -11,7 +11,7 @@ else { <div class="lv-list-stack">@foreach(var c in Model.Candidaturas){
 <p class="lv-preline">@c.Mensagem</p>
 <form asp-action="StatusCandidatura" asp-route-id="@c.Id" method="post" asp-antiforgery="true" class="d-flex flex-wrap gap-2 align-items-center">
 <label for="status-@c.Id">Atualizar status</label><select id="status-@c.Id" name="status" class="form-select lv-select-inline">
-@foreach(var status in new[]{"Recebida","Em análise","Aprovada","Recusada"}){ if(c.Status==status){<option selected value="@status">@status</option>} else {<option value="@status">@status</option>} }
+@foreach(var status in new[]{"Recebida","Em análise","Aprovada","Recusada"}.Where(s => LG_Vagas.Data.PortalStatus.PodeAlterarCandidatura(c.Status, s))){ if(c.Status==status){<option selected value="@status">@status</option>} else {<option value="@status">@status</option>} }
 </select><button type="submit" class="btn btn-primary btn-sm">Salvar</button>
 </form></article>
 }</div>}

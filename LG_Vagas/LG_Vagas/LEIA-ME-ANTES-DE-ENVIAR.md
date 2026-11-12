@@ -1,18 +1,11 @@
-# LG Vagas — pacote de compartilhamento
+# Compartilhamento e publicação
 
-Este ZIP foi limpo para compartilhamento entre desenvolvedores. Contém projeto ASP.NET Core MVC .NET 10, código, vistas, CSS, JavaScript e imagens do próprio site.
+Compartilhe somente o código versionado. Não inclua User Secrets, variáveis de ambiente com valores reais, cookies de teste, App_Data, bancos SQLite, bin, obj ou output.
 
-## Removido do pacote
-- Diretório `.git` inteiro e histórico do Git;
-- `bin`, `obj` e chaves temporárias de ferramentas;
-- Arquivos de banco local, backups e possíveis segredos da máquina;
-- Nenhum usuário/cadastro do Supabase é exportado.
+As configurações necessárias estão em [SUPABASE-SETUP.md](SUPABASE-SETUP.md). A aplicação usa Supabase Auth e o schema public existente. Ela não cria tabelas automaticamente e não utiliza o antigo bootstrap de ASP.NET Identity.
 
-## Como iniciar
-1. Instale o SDK .NET 10.
-2. Abra `SUPABASE-SETUP.md`.
-3. Configure **em segredo no ambiente** a conexão `ConnectionStrings__SupabasePostgres` do Supabase da equipe.
-4. Execute `dotnet restore`, `dotnet build` e `dotnet run`.
-5. Valide criação das tabelas e os fluxos do site no banco de destino.
+As duas novas migrações foram testadas e aplicadas no projeto identificado no relatório. Outro ambiente precisa de inspeção e aplicação controlada das migrações; não suponha que seu esquema seja idêntico.
 
-**Importante:** o pacote está preparado para Supabase PostgreSQL, porém não foi executado contra o projeto Supabase dos destinatários. Antes de publicar, testem as funções de admin, vagas, currículos e permissões. Os currículos são armazenados no próprio PostgreSQL (`bytea`), não no Supabase Storage.
+PDFs privados ficam em PostgreSQL (bytea), protegidos por titular. Os buckets Storage existentes não foram removidos nem substituídos.
+
+Antes de publicar, configure HTTPS, domínio/Redirect URLs do Auth, SMTP, política de senha, backup e chaveiro persistente. Consulte as evidências e pendências em [RELATORIO_INTEGRACAO_SUPABASE.md](../../RELATORIO_INTEGRACAO_SUPABASE.md).
