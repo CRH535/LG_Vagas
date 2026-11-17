@@ -1,13 +1,14 @@
 // Opt-in HTTP checks against the real configured project using the explicitly authorized test account.
-// Credentials and short-lived cookies are read/written only in ASP.NET User Secrets, never in test output.
+// Credentials come from .env; temporary state stays in ignored output/, never in test output.
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const secretsFile = path.join(process.env.APPDATA, 'Microsoft', 'UserSecrets', 'LG_Vagas-Unificacao-LinkedIn-Local', 'secrets.json');
-const secrets = JSON.parse(fs.readFileSync(secretsFile, 'utf8').replace(/^\uFEFF/, ''));
+const config = require('./load-dotenv.cjs').loadDotEnv();
+const stateFile = path.join(__dirname, '../../output/live-smoke-state.json');
+const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
 const base = 'http://localhost:5087';
-const cookies = new Map(secrets['IntegrationTest:Cookies'] || []);
-function persist() { fs.writeFileSync(secretsFile, JSON.stringify(secrets, null, 2)); }
+const cookies = new Map(state['IntegrationTest:Cookies'] || []);
+function persist() { fs.mkdirSync(path.dirname(stateFile), { recursive: true }); fs.writeFileSync(stateFile, JSON.stringify(state, null, 2)); }
 function decode(value) { return value.replace(/&#x([0-9a-f]+);/gi, (_, v) => String.fromCodePoint(parseInt(v, 16))).replace(/&#([0-9]+);/g, (_, v) => String.fromCodePoint(+v)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'); }
 async function request(route, form) {
   const response = await fetch(base + route, { redirect: 'manual', method: form ? 'POST' : 'GET',
@@ -31,13 +32,13 @@ async function main() {
   const mode = process.argv[2] || 'write';
   if (mode === 'write') {
     const login = await request('/Account/Login');
-    const result = await request('/Account/Login', { Email: secrets['IntegrationTest:Email'], Senha: secrets['IntegrationTest:Password'], LembrarMe: 'true', __RequestVerificationToken: csrf(login.html) });
+    const result = await request('/Account/Login', { Email: config['IntegrationTest:Email'], Senha: config['IntegrationTest:Password'], LembrarMe: 'true', __RequestVerificationToken: csrf(login.html) });
     assert.equal(result.status, 302, 'real Supabase login must succeed');
     assert(result.setCookies.some(v => v.includes('LGVagas.Supabase') && /httponly/i.test(v)), 'auth cookie must be HttpOnly');
     console.log('PASS: confirmed account logs in through real Supabase Auth; HttpOnly cookie issued');
     const profile = await request('/Portal/Perfil'); assert.equal(profile.status, 200);
-    secrets['IntegrationTest:OriginalProfile'] = profileForm(profile.html);
-    const form = { ...secrets['IntegrationTest:OriginalProfile'], Experiencias: 'Verificação técnica de persistência\nDados temporários de teste', Certificacoes: 'Validação JSONB LG Vagas', Publico: 'false' };
+    state['IntegrationTest:OriginalProfile'] = profileForm(profile.html);
+    const form = { ...state['IntegrationTest:OriginalProfile'], Experiencias: 'Verificação técnica de persistência\nDados temporários de teste', Certificacoes: 'Validação JSONB LG Vagas', Publico: 'false' };
     const saved = await request('/Portal/Perfil', { ...form, __RequestVerificationToken: csrf(profile.html) });
     assert.equal(saved.status, 302, 'profile update must commit');
     const loaded = await request('/Portal/Perfil'); assert.equal(loaded.status, 200); assert(loaded.html.includes('persist') && loaded.html.includes('JSONB LG Vagas'));
@@ -45,11 +46,11 @@ async function main() {
     const denied = await request('/Portal/PublicarVaga', { Titulo: 'Unauthorized' }); assert.equal(denied.status, 400, 'missing antiforgery token is rejected');
     const deniedRole = await request('/Portal/PublicarVaga', { __RequestVerificationToken: csrf(loaded.html) }); assert.equal(deniedRole.status, 403, 'candidate cannot publish job');
     console.log('PASS: antiforgery and employer authorization enforced by HTTP endpoints');
-    const id = (await request('/Account/MinhaConta')).html; assert(id.includes(secrets['IntegrationTest:Email']));
-    secrets['IntegrationTest:Cookies'] = [...cookies]; persist();
+    const id = (await request('/Account/MinhaConta')).html; assert(id.includes(config['IntegrationTest:Email']));
+    state['IntegrationTest:Cookies'] = [...cookies]; persist();
   } else if (mode === 'admin') {
     const login = await request('/Account/Login');
-    const signed = await request('/Account/Login', { Email: secrets['IntegrationTest:Email'], Senha: secrets['IntegrationTest:Password'], __RequestVerificationToken: csrf(login.html) });
+    const signed = await request('/Account/Login', { Email: config['IntegrationTest:Email'], Senha: config['IntegrationTest:Password'], __RequestVerificationToken: csrf(login.html) });
     assert.equal(signed.status, 302);
     for (const route of ['/Admin','/Admin/Usuarios','/Admin/Moderacao','/Portal/PublicarVaga','/Portal/PublicarServico','/api/database/status','/api/supabase/status']) {
       const result = await request(route); assert.equal(result.status, 200, route);
@@ -61,15 +62,15 @@ async function main() {
   } else if (mode === 'verify-restart') {
     const profile = await request('/Portal/Perfil'); assert.equal(profile.status, 200); assert(profile.html.includes('JSONB LG Vagas'));
     console.log('PASS: encrypted login cookie and PostgreSQL profile survive application restart');
-    secrets['IntegrationTest:Cookies'] = [...cookies]; persist();
+    state['IntegrationTest:Cookies'] = [...cookies]; persist();
   } else if (mode === 'restore-logout') {
     const profile = await request('/Portal/Perfil'); assert.equal(profile.status, 200);
-    const result = await request('/Portal/Perfil', { ...secrets['IntegrationTest:OriginalProfile'], __RequestVerificationToken: csrf(profile.html) }); assert.equal(result.status, 302);
+    const result = await request('/Portal/Perfil', { ...state['IntegrationTest:OriginalProfile'], __RequestVerificationToken: csrf(profile.html) }); assert.equal(result.status, 302);
     const after = await request('/Portal/Perfil'); assert.equal(after.status, 200);
     assert(!after.html.includes('JSONB LG Vagas'));
     const loggedOut = await request('/Account/Logout', { __RequestVerificationToken: csrf(after.html) }); assert.equal(loggedOut.status, 302);
     const denied = await request('/Portal/Perfil'); assert.equal(denied.status, 302);
-    delete secrets['IntegrationTest:Cookies']; delete secrets['IntegrationTest:OriginalProfile']; persist();
+    delete state['IntegrationTest:Cookies']; delete state['IntegrationTest:OriginalProfile']; persist();
     console.log('PASS: original profile restored; logout revokes session and authenticated access');
   } else throw new Error('Unknown mode');
 }

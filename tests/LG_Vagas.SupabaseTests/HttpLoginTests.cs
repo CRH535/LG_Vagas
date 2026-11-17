@@ -32,17 +32,24 @@ public static class HttpLoginTests
         var queries = new QueryMeasurements();
         var deletionHandler = new DeletionFixtureHandler(connectionString, users);
         var dataDirectory = Path.Combine(Path.GetTempPath(), "lgvagas-http-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dataDirectory);
+        File.WriteAllText(Path.Combine(dataDirectory, ".env"), """
+            Supabase__Url=https://fixture.supabase.invalid
+            Supabase__PublishableKey=sb_publishable_fixture
+            ConnectionStrings__SupabasePostgres='Host=127.0.0.1;Username=lgvagas_runtime;Database=postgres'
+            Integracoes__SupabaseHabilitado=true
+            Integracoes__PostgresHabilitado=true
+            """);
         Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_LG_VAGAS",
             Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../LG_Vagas/LG_Vagas")));
         using var factory = new WebApplicationFactory<SupabaseAuth>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
+            builder.UseContentRoot(dataDirectory);
+            builder.UseWebRoot(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../LG_Vagas/LG_Vagas/wwwroot")));
             if (serve) builder.UseUrls("http://localhost:5088");
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Supabase:Url"] = "https://fixture.supabase.invalid",
-                ["Supabase:PublishableKey"] = "sb_publishable_fixture",
-                ["ConnectionStrings:SupabasePostgres"] = "Host=127.0.0.1;Username=lgvagas_runtime;Database=postgres",
                 ["Storage:DataDirectory"] = dataDirectory,
                 ["Logging:LogLevel:Default"] = "Warning"
             }));

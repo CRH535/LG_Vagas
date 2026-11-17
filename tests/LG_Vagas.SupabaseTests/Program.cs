@@ -6,6 +6,12 @@ using Npgsql;
 using Microsoft.Extensions.Configuration;
 using LG_Vagas.Services;
 
+if (args.Contains("--env"))
+{
+    DotEnvTests.Run();
+    return;
+}
+
 if (args.Contains("--lifecycle"))
 {
     await AccountLifecycleTests.RunAsync();
@@ -26,7 +32,7 @@ if (args.Contains("--http") || args.Contains("--ui-server"))
 
 if (args.Contains("--auth"))
 {
-    var config = new ConfigurationBuilder().AddUserSecrets("LG_Vagas-Unificacao-LinkedIn-Local").Build();
+    using var config = LiveConfiguration.Load();
     using var http = new HttpClient { BaseAddress = new Uri(config["Supabase:Url"]!.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(15) };
     http.DefaultRequestHeaders.Add("apikey", config["Supabase:PublishableKey"]!);
     var auth = new SupabaseAuth(http);
@@ -44,7 +50,7 @@ if (args.Contains("--auth"))
 
 if (args.Contains("--probe"))
 {
-    var config = new ConfigurationBuilder().AddUserSecrets("LG_Vagas-Unificacao-LinkedIn-Local").Build();
+    using var config = LiveConfiguration.Load();
     var raw = config.GetConnectionString("SupabasePostgres")!;
     var settings = new NpgsqlConnectionStringBuilder(raw) { Timeout = 8, SslMode = SslMode.VerifyFull };
     await using var probe = new NpgsqlConnection(settings.ConnectionString);

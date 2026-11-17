@@ -6,7 +6,7 @@ O projeto verificado é **LG_Vagas**, referência `xvkowermbihkqslcgwzo`, Postgr
 
 ## Configuração local
 
-Nesta máquina, URL, chave publicável e conexão restrita já estão em **ASP.NET User Secrets**, ID `LG_Vagas-Unificacao-LinkedIn-Local`. Nada disso deve ser copiado para arquivos versionados.
+URL, chave publicável e conexão restrita são lidas **exclusivamente do `.env`**. Copie `.env.example` para `.env` na raiz do repositório e preencha as três credenciais antes de executar. Veja [onde obter cada valor](../../README.md#onde-pegar-cada-valor-do-env). Nada disso deve ser copiado para arquivos versionados.
 
 ```powershell
 dotnet restore .\LG_Vagas\LG_Vagas\LG_Vagas.csproj --locked-mode
@@ -19,12 +19,18 @@ Abra https://localhost:7023. Para o endereço HTTP usado nos testes:
 dotnet run --project .\LG_Vagas\LG_Vagas\LG_Vagas.csproj --no-launch-profile -- --environment Development --urls http://localhost:5087
 ```
 
-As variáveis para outro ambiente estão em [`.env.example`](../../.env.example). O ASP.NET **não lê esse arquivo automaticamente**; configure variáveis de ambiente ou User Secrets:
+Para outro computador, copie [`.env.example`](../../.env.example) para `.env` na raiz do repositório e preencha os dados do mesmo projeto Supabase. O aplicativo carrega esse arquivo automaticamente. Também aceita um `.env` ao lado do `.csproj` (ou na pasta da aplicação publicada), que tem preferência sobre o da raiz. Não procura arquivos em outros diretórios ancestrais.
+
+O `.env` é obrigatório, e as três credenciais precisam estar presentes e preenchidas nele. User Secrets, `appsettings`, variáveis do processo e argumentos não fornecem nem substituem essas credenciais. Reinicie o site depois de editar. O perfil de execução `https` seleciona `Development`; `ASPNETCORE_ENVIRONMENT` não deve ser definido no `.env`, pois o ambiente do host é selecionado antes da leitura do arquivo.
+
+Use as seguintes chaves no `.env`:
 
 - `Supabase__Url`: URL HTTPS do projeto.
 - `Supabase__PublishableKey`: chave `sb_publishable_...`.
 - `ConnectionStrings__SupabasePostgres`: login restrito `lgvagas_runtime.<referência>` pelo session pooler, porta 5432.
 - `Storage__DataDirectory`: volume privado persistente para o chaveiro de proteção dos cookies.
+
+O `.env` é ignorado pelo Git e não acompanha o artefato publicado. Na hospedagem, crie-o separadamente ao lado de `LG_Vagas.dll`, com acesso restrito à identidade do site e aos administradores responsáveis. Nunca o copie para `wwwroot`. Para executar localmente, siga os comandos do [README](../../README.md#configurar-outro-computador-com-env).
 
 No [painel Auth → URL Configuration](https://supabase.com/dashboard/project/xvkowermbihkqslcgwzo/auth/url-configuration), salve **Site URL** como `http://localhost:5087/Account/Login` para este ambiente local. Em **Redirect URLs**, autorize `http://localhost:5087/**`, `https://localhost:7023/**` e `http://localhost:5165/**`. Cada bloco tem seu próprio botão de salvar. Em produção, use o domínio HTTPS definitivo e os caminhos exatos necessários, conforme a [documentação oficial](https://supabase.com/docs/guides/auth/redirect-urls).
 
@@ -32,13 +38,11 @@ O aplicativo envia o endereço de `/Account/Login` no cadastro. Após confirmar 
 
 A senha do banco é exclusiva do servidor. O navegador não recebe conexão PostgreSQL, chave administrativa, access token ou refresh token em JavaScript. Os tokens ficam no cookie criptografado e HttpOnly, com Secure em produção, SameSite=Lax e duração máxima de oito horas.
 
-Os User Secrets são configuração de desenvolvimento fora do repositório; não são um cofre criptografado para produção. Use o gerenciador de segredos da hospedagem. No Windows, as chaves de Data Protection são protegidas por DPAPI; em outras plataformas, proteja o volume/chaveiro com o mecanismo da hospedagem.
+O `.env` contém credenciais em texto e deve permanecer privado e fora do Git. No Windows, as chaves de Data Protection são protegidas por DPAPI; em outras plataformas, proteja o volume/chaveiro com o mecanismo da hospedagem.
 
 ## TLS e credencial do backend
 
-Use `SSL Mode=VerifyFull;Root Certificate=<caminho da CA>`. Nesta máquina, a CA pública está em:
-
-`%LOCALAPPDATA%\LGVagas\Certificates\prod-ca-2021.crt`
+Use `SSL Mode=VerifyFull;Root Certificate=<caminho da CA>`. O repositório inclui a CA pública em `certs/supabase-ca.crt`, utilizada pelo `.env.example`. Caminhos relativos de certificado são resolvidos a partir da pasta do `.env` carregado. Esse certificado não contém credenciais. Se o projeto usar outra CA, obtenha o certificado correspondente no painel do Supabase.
 
 CA obtida do [download oficial](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt), SHA-256 `700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7`. Veja a [documentação de TLS](https://supabase.com/docs/guides/platform/ssl-enforcement).
 
@@ -74,7 +78,7 @@ A política bloqueia exclusões que afetem candidaturas recebidas, atendimentos,
 
 ## Contas, publicação e privacidade
 
-A conta confirmada fornecida pelo usuário foi configurada como administradora inicial. A credencial atual de validação está na propriedade `IntegrationTest:Password` dos User Secrets locais; ela não está no repositório nem no relatório.
+A conta confirmada fornecida pelo usuário foi configurada como administradora inicial. Testes remotos opt-in leem `IntegrationTest__Email` e `IntegrationTest__Password` do `.env` privado. O script de ciclo de contas também utiliza `AuditTest__Candidate__Email` e `AuditTest__Candidate__Password`, da conta de teste autorizada. Essas credenciais não estão no repositório nem no relatório.
 
 Outros usuários começam sem permissão de publicação. Eles enviam solicitações em `/Portal/SolicitarPermissao`; a administração decide em `/Admin`. Aprovação para vaga e para serviço são independentes. A semântica de “empregador” é preservada por essa aprovação protegida no banco. O booleano do protótipo foi retirado com a tabela legada vazia; não houve perda de permissões atuais.
 
@@ -108,7 +112,7 @@ pg_ctl -D $testDataPath -l (Join-Path $testDataPath 'server.log') -o '-p 55439 -
 
 `tests/supabase/remote-rls.sql` testa o PostgreSQL hospedado com usuários e sessões sintéticos dentro de uma transação revertida. Não substitui o teste real de cadastro/login.
 
-`tests/supabase/live-smoke.cjs` é opt-in e usa apenas a conta de teste autorizada. O modo `write` é para uma conta candidata: guarda o perfil original, grava dados temporários e mantém cookies nos User Secrets até `restore-logout`. Não execute `write` na conta promovida a administradora; use `admin` para verificar as telas e diagnósticos sem alterar dados de negócio.
+`tests/supabase/live-smoke.cjs` é opt-in e usa apenas a conta de teste autorizada configurada no `.env`. Os scripts `.cjs` usam o leitor dotenv nativo do Node.js e requerem Node.js 22.16 ou superior. O modo `write` é para uma conta candidata: guarda o perfil original, grava dados temporários e mantém cookies no arquivo privado e ignorado `output/live-smoke-state.json` até `restore-logout`. Não execute `write` na conta promovida a administradora; use `admin` para verificar as telas e diagnósticos sem alterar dados de negócio.
 
 ## Antes de publicação
 

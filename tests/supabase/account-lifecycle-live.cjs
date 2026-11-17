@@ -1,9 +1,6 @@
 // Non-destructive hosted checks. Never passes an existing deletable target.
-const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
-const config = JSON.parse(fs.readFileSync(path.join(process.env.APPDATA,
-  'Microsoft/UserSecrets/LG_Vagas-Unificacao-LinkedIn-Local/secrets.json'), 'utf8').replace(/^\uFEFF/, ''));
+const config = require('./load-dotenv.cjs').loadDotEnv();
 const sessions = [];
 let checks = 0;
 async function api(route, token, body) {

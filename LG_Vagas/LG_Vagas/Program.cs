@@ -1,3 +1,4 @@
+using LG_Vagas.Configuration;
 using LG_Vagas.Data;
 using LG_Vagas.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -6,14 +7,15 @@ using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddLocalDotEnv(builder.Environment.ContentRootPath);
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 var url = builder.Configuration["Supabase:Url"];
 var key = builder.Configuration["Supabase:PublishableKey"];
 if (!Uri.TryCreate(url, UriKind.Absolute, out var supabaseUrl) || supabaseUrl.Scheme != "https" || string.IsNullOrWhiteSpace(key) || !key.StartsWith("sb_publishable_", StringComparison.Ordinal))
-    throw new InvalidOperationException("Configure Supabase:Url (HTTPS) e Supabase:PublishableKey nos User Secrets ou no ambiente.");
+    throw new InvalidOperationException("Configure Supabase__Url (HTTPS) e Supabase__PublishableKey no .env.");
 var raw = builder.Configuration.GetConnectionString("SupabasePostgres");
-if (string.IsNullOrWhiteSpace(raw)) throw new InvalidOperationException("Configure ConnectionStrings:SupabasePostgres com o login restrito do backend.");
+if (string.IsNullOrWhiteSpace(raw)) throw new InvalidOperationException("Configure ConnectionStrings__SupabasePostgres no .env com o login restrito do backend.");
 var settings = new NpgsqlConnectionStringBuilder(raw)
 {
     SslMode = SslMode.VerifyFull, Timeout = 10, CommandTimeout = 20,

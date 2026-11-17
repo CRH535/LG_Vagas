@@ -9,7 +9,7 @@ public static class SchemaMappingAudit
 {
     public static async Task RunAsync()
     {
-        var config = new ConfigurationBuilder().AddUserSecrets("LG_Vagas-Unificacao-LinkedIn-Local").Build();
+        using var config = LiveConfiguration.Load();
         var connectionString = config.GetConnectionString("SupabasePostgres")!;
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync();
