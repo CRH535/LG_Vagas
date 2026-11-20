@@ -27,8 +27,16 @@ Frontend e API são servidos na mesma origem e publicados juntos no IIS.
 
 ## Executar localmente
 
-Requer o SDK .NET 10 e acesso a um projeto Supabase configurado. Execute os comandos na
-raiz do checkout da branch `feat/frontend-api`.
+Requer Git, o SDK .NET 10, Node.js e acesso a um projeto Supabase configurado. Para baixar
+a branch em outro computador, execute:
+
+```powershell
+git clone --branch feat/frontend-api https://github.com/CRH535/LG_Vagas.git
+cd LG_Vagas
+```
+
+Configure o `.env` e siga os comandos de [execução do frontend](#executar-e-compilar-o-frontend)
+na raiz do repositório.
 
 ### Configurar outro computador com .env
 
