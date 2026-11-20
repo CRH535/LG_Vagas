@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Vagas de emprego";
+    var legado = Url.Action("Vagas", new { busca = Context.Request.Query["busca"].ToString(), modalidade = Context.Request.Query["modalidade"].ToString() });
+}
+@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+<div id="lista-vagas"
+     data-api="@Url.Content("~/api/v1/vagas")"
+     data-detalhe="@Url.Content("~/novo/vagas/")"
+     data-preview="@Url.Action("VagasPreview")"
+     data-publicar="@Url.Content("~/novo/gestao/PublicarVaga")"
+     data-legado="@legado">
+    <a href="@legado">Abrir listagem de vagas</a>
+</div>
+@section Scripts {
+    <script type="module" src="~/frontend/vagas.js" asp-append-version="true"></script>
+}

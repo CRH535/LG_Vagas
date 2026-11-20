@@ -5,11 +5,15 @@ using Npgsql;
 
 namespace LG_Vagas.Data;
 
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, Inherited = true)]
+public sealed class UsaTransacaoPortalAttribute : Attribute;
+
 public sealed class SupabaseRequestTransaction(RequestDelegate next)
 {
     public async Task InvokeAsync(HttpContext context, PortalDbContext db)
     {
-        if (!context.Request.Path.StartsWithSegments("/Portal") && !context.Request.Path.StartsWithSegments("/Admin"))
+        if (context.GetEndpoint()?.Metadata.GetMetadata<UsaTransacaoPortalAttribute>() is null &&
+            !context.Request.Path.StartsWithSegments("/Portal") && !context.Request.Path.StartsWithSegments("/Admin"))
         { await next(context); return; }
         var token = context.Items["SupabaseAccessToken"] as string;
         var authenticated = context.User.Identity?.IsAuthenticated == true && token is not null;

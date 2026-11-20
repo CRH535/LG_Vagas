@@ -1,306 +1,201 @@
+using LG_Vagas.Aplicacao;
 using LG_Vagas.Models.Portal;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace LG_Vagas.Controllers;
 
 public sealed partial class PortalController
 {
-    private async Task<bool> PodePublicarAsync(string tipo)
-    {
-        if (User.IsInRole("Administrador")) return true;
-        var uid = CurrentUserId;
-        return uid is not null && await db.Permissoes.AnyAsync(x => x.UsuarioId == uid && x.Tipo == tipo && x.Status == "Aprovada");
-    }
-
     [Authorize]
-    [HttpGet("SolicitarPermissao")]
-    public async Task<IActionResult> SolicitarPermissao(string tipo = "Vaga")
+    [HttpGet("SolicitarPermissao"), HttpGet("/novo/gestao/SolicitarPermissao", Order = 1)]
+    public async Task<IActionResult> SolicitarPermissao([FromServices] GestaoPortal gestao, string tipo = "Vaga")
     {
         if (tipo is not ("Vaga" or "Servico")) return BadRequest();
+        var model = new SolicitarPermissaoForm { Tipo = tipo };
+        if (PreviaGestao) return GestaoPorApi("permissao", "me/permissoes" + QueryString.Create("tipo", tipo), model);
         ViewBag.Tipo = tipo;
-        ViewBag.Pedido = await db.Permissoes.AsNoTracking().FirstOrDefaultAsync(x=>x.UsuarioId==CurrentUserId && x.Tipo==tipo);
-        return View(new SolicitarPermissaoForm { Tipo = tipo });
+        ViewBag.Pedido = await gestao.PermissaoAsync(tipo);
+        return View(model);
     }
 
     [Authorize]
     [HttpPost("SolicitarPermissao")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SolicitarPermissao(SolicitarPermissaoForm model)
+    public async Task<IActionResult> SolicitarPermissao(SolicitarPermissaoForm model, [FromServices] GestaoPortal gestao)
     {
         if (model.Tipo is not ("Vaga" or "Servico")) ModelState.AddModelError(nameof(model.Tipo), "Tipo inválido.");
         if (!ModelState.IsValid)
         {
             ViewBag.Tipo = model.Tipo;
-            ViewBag.Pedido = await db.Permissoes.AsNoTracking().FirstOrDefaultAsync(x=>x.UsuarioId==CurrentUserId && x.Tipo==model.Tipo);
+            ViewBag.Pedido = await gestao.PermissaoAsync(model.Tipo);
             return View(model);
         }
-        var uid = CurrentUserId!;
-        var pedido = await db.Permissoes.FirstOrDefaultAsync(x=>x.UsuarioId==uid && x.Tipo==model.Tipo);
-        if (pedido is not null && (pedido.Status is "Pendente" or "Aprovada"))
-        {
-            TempData["Info"] = "Sua solicitação já está registrada.";
-            return RedirectToAction(nameof(SolicitarPermissao),new { tipo=model.Tipo });
-        }
-        if (pedido is null)
-        {
-            pedido = new PermissaoPublicacao { UsuarioId=uid, Tipo=model.Tipo };
-            db.Permissoes.Add(pedido);
-        }
-        pedido.Justificativa = Clean(model.Justificativa);
-        pedido.Status = "Pendente";
-        pedido.CriadaEmUtc = DateTime.UtcNow;
-        pedido.AvaliadaEmUtc = null;
-        pedido.AvaliadorId = null;
-        pedido.Observacao = null;
-        await db.SaveChangesAsync();
-        TempData["Sucesso"] = "Pedido enviado à administração. Você poderá publicar após a aprovação.";
-        return RedirectToAction(nameof(SolicitarPermissao),new { tipo=model.Tipo });
+        if (await gestao.SolicitarPermissaoAsync(model) is null) TempData["Info"] = "Sua solicitação já está registrada.";
+        else TempData["Sucesso"] = "Pedido enviado à administração. Você poderá publicar após a aprovação.";
+        return RedirectToAction(nameof(SolicitarPermissao), new { tipo = model.Tipo });
     }
 
     [Authorize]
-    [HttpGet("EditarVaga/{id:guid}")]
-    public async Task<IActionResult> EditarVaga(Guid id)
+    [HttpGet("EditarVaga/{id:guid}"), HttpGet("/novo/gestao/EditarVaga/{id:guid}", Order = 1)]
+    public async Task<IActionResult> EditarVaga(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var vaga = await db.Vagas.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (vaga is null) return NotFound();
-        if (!PodeGerenciarAnuncio(vaga.AutorId)) return Forbid();
-        ViewBag.Id = vaga.Id;
-        return View(new PublicarVagaForm { Titulo=vaga.Titulo, Empresa=vaga.Empresa, Cidade=vaga.Cidade ?? "", Modalidade=vaga.Modalidade,
-            TipoContrato=vaga.TipoContrato, FaixaSalarial=vaga.FaixaSalarial, Descricao=vaga.Descricao, Requisitos=vaga.Requisitos });
+        ViewBag.Id = id;
+        return PreviaGestao ? GestaoPorApi("edicao", $"vagas/{id}/edicao", new PublicarVagaForm()) :
+            View(await gestao.EdicaoVagaAsync(id));
     }
 
     [Authorize]
     [HttpPost("EditarVaga/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarVaga(Guid id, PublicarVagaForm model)
+    public async Task<IActionResult> EditarVaga(Guid id, PublicarVagaForm model, [FromServices] GestaoPortal gestao)
     {
-        var vaga = await db.Vagas.FirstOrDefaultAsync(x=>x.Id==id);
-        if (vaga is null) return NotFound();
-        if (!PodeGerenciarAnuncio(vaga.AutorId)) return Forbid();
-        if (!JobOptions.Modalidades.Contains(model.Modalidade)) ModelState.AddModelError(nameof(model.Modalidade),"Modalidade inválida.");
-        if (!JobOptions.Contratos.Contains(model.TipoContrato)) ModelState.AddModelError(nameof(model.TipoContrato),"Contrato inválido.");
-        if (!ModelState.IsValid) { ViewBag.Id=id; return View(model); }
-        vaga.Titulo=Clean(model.Titulo); vaga.Empresa=Clean(model.Empresa); vaga.Cidade=Clean(model.Cidade);
-        vaga.Modalidade=model.Modalidade; vaga.TipoContrato=model.TipoContrato; vaga.FaixaSalarial=Clean(model.FaixaSalarial);
-        vaga.Descricao=Clean(model.Descricao); vaga.Requisitos=Clean(model.Requisitos);
-        var empresa = await db.Empresas.SingleAsync(x => x.Id == vaga.EmpresaId);
-        empresa.Nome = vaga.Empresa;
-        empresa.NomeFantasia = vaga.Empresa;
-        await db.SaveChangesAsync();
-        TempData["Sucesso"]="Vaga atualizada no banco.";
+        ValidarVaga(model, "Modalidade inválida.", "Contrato inválido.");
+        if (!ModelState.IsValid)
+        {
+            await gestao.EdicaoVagaAsync(id);
+            ViewBag.Id = id;
+            return View(model);
+        }
+        await gestao.EditarVagaAsync(id, model);
+        TempData["Sucesso"] = "Vaga atualizada no banco.";
         return RedirectToAction(nameof(MeusAnuncios));
     }
 
     [Authorize]
     [HttpPost("AlterarVaga/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AlterarVaga(Guid id)
+    public async Task<IActionResult> AlterarVaga(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var vaga=await db.Vagas.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (vaga is null) return NotFound();
-        if (!PodeGerenciarAnuncio(vaga.AutorId)) return Forbid();
-        if (vaga.Status is "closed" or "cancelled") return Conflict("Esta vaga foi encerrada definitivamente.");
-        var query = db.Vagas.Where(x => x.Id == id && x.Status == vaga.Status);
-        if (!User.IsInRole("Administrador"))
-            query = query.Where(x => !x.BloqueadaPelaModeracao && (x.Status == "published" ||
-                db.Permissoes.Any(p => p.UsuarioId == CurrentUserId && p.Tipo == "Vaga" && p.Status == "Aprovada")));
-        // A condição de moderação/permissão faz parte do UPDATE, inclusive sob concorrência.
-        if (await query.ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, vaga.Ativa ? "paused" : "published")
-            .SetProperty(x => x.BloqueadaPelaModeracao, false)) == 0) return Forbid();
-        vaga.Ativa=!vaga.Ativa;
-        TempData["Sucesso"]=vaga.Ativa ? "Vaga reativada." : "Vaga pausada; os dados de candidatura foram preservados.";
+        TempData["Sucesso"] = await gestao.DefinirStatusVagaAsync(id, null)
+            ? "Vaga reativada." : "Vaga pausada; os dados de candidatura foram preservados.";
         return RedirectToAction(nameof(MeusAnuncios));
     }
 
     [Authorize]
-    [HttpGet("GerenciarVaga/{id:guid}")]
-    public async Task<IActionResult> GerenciarVaga(Guid id)
-    {
-        var vaga = await db.Vagas.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (vaga is null) return NotFound();
-        if (!PodeGerenciarAnuncio(vaga.AutorId)) return Forbid();
-        var candidaturas=await db.Candidaturas.AsNoTracking().Where(x=>x.VagaId==id).OrderByDescending(x=>x.CriadaEmUtc).ToListAsync();
-        var contas = await users.FindByIdsAsync(candidaturas.Select(x => x.CandidatoId));
-        var nomes = new Dictionary<string,string>();
-        foreach (var userId in candidaturas.Select(x=>x.CandidatoId).Distinct())
-        {
-            contas.TryGetValue(userId, out var user);
-            nomes[userId] = user is null ? "Conta indisponível" : $"{user.NomeCompleto} · {user.Email}";
-        }
-        return View(new GerenciarVagaViewModel { Vaga=vaga, Candidaturas=candidaturas, Candidatos=nomes });
-    }
+    [HttpGet("GerenciarVaga/{id:guid}"), HttpGet("/novo/gestao/GerenciarVaga/{id:guid}", Order = 1)]
+    public async Task<IActionResult> GerenciarVaga(Guid id, [FromServices] GestaoPortal gestao) =>
+        PreviaGestao ? GestaoPorApi("gerenciar", $"vagas/{id}/candidaturas",
+            new GerenciarVagaViewModel { Vaga = new Vaga { Id = id } }) : View(await gestao.GerenciarVagaAsync(id));
 
     [Authorize]
     [HttpPost("StatusCandidatura/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> StatusCandidatura(Guid id, string status)
+    public async Task<IActionResult> StatusCandidatura(Guid id, string status, [FromServices] GestaoPortal gestao)
     {
-        if (status is not ("Recebida" or "Em análise" or "Aprovada" or "Recusada")) return BadRequest();
-        var candidatura = await db.Candidaturas.Include(x=>x.Vaga).FirstOrDefaultAsync(x=>x.Id==id);
-        if (candidatura is null) return NotFound();
-        if (!PodeGerenciarAnuncio(candidatura.Vaga.AutorId)) return Forbid();
-        if (!LG_Vagas.Data.PortalStatus.PodeAlterarCandidatura(candidatura.Status, status)) return BadRequest("Transição de status inválida.");
-        candidatura.Status=status;
-        await db.SaveChangesAsync();
-        TempData["Sucesso"]="Status salvo e disponível para o candidato.";
-        return RedirectToAction(nameof(GerenciarVaga),new { id=candidatura.VagaId });
+        var vagaId = await gestao.AtualizarCandidaturaAsync(id, status);
+        TempData["Sucesso"] = "Status salvo e disponível para o candidato.";
+        return RedirectToAction(nameof(GerenciarVaga), new { id = vagaId });
     }
 
     [Authorize]
     [HttpPost("CancelarCandidatura/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CancelarCandidatura(Guid id)
+    public async Task<IActionResult> CancelarCandidatura(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var candidatura = await db.Candidaturas.SingleOrDefaultAsync(x => x.Id == id && x.CandidatoId == CurrentUserId);
-        if (candidatura is null) return NotFound();
-        if (!LG_Vagas.Data.PortalStatus.PodeAlterarCandidatura(candidatura.Status, "Cancelada"))
-            return BadRequest("Esta candidatura já foi finalizada.");
-        candidatura.Status = "Cancelada";
-        await db.SaveChangesAsync();
+        await gestao.CancelarCandidaturaAsync(id);
         TempData["Sucesso"] = "Candidatura cancelada. O registro permanece no seu histórico.";
         return RedirectToAction(nameof(Candidaturas));
     }
 
     [Authorize]
-    [HttpGet("EditarServico/{id:guid}")]
-    public async Task<IActionResult> EditarServico(Guid id)
+    [HttpGet("EditarServico/{id:guid}"), HttpGet("/novo/gestao/EditarServico/{id:guid}", Order = 1)]
+    public async Task<IActionResult> EditarServico(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var servico=await db.Servicos.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (servico is null) return NotFound();
-        if (!PodeGerenciarAnuncio(servico.AutorId)) return Forbid();
-        ViewBag.Id=servico.Id;
-        return View(new PublicarServicoForm { Titulo=servico.Titulo, Categoria=servico.Categoria,
-            Cidade=servico.Cidade ?? "", Descricao=servico.Descricao, PrecoIndicativo=servico.PrecoIndicativo });
+        ViewBag.Id = id;
+        return PreviaGestao ? GestaoPorApi("edicao", $"servicos/{id}/edicao", new PublicarServicoForm()) :
+            View(await gestao.EdicaoServicoAsync(id));
     }
 
     [Authorize]
     [HttpPost("EditarServico/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditarServico(Guid id, PublicarServicoForm model)
+    public async Task<IActionResult> EditarServico(Guid id, PublicarServicoForm model, [FromServices] GestaoPortal gestao)
     {
-        var servico=await db.Servicos.FirstOrDefaultAsync(x=>x.Id==id);
-        if (servico is null) return NotFound();
-        if (!PodeGerenciarAnuncio(servico.AutorId)) return Forbid();
-        if (!ModelState.IsValid) { ViewBag.Id=id; return View(model); }
-        servico.Titulo=Clean(model.Titulo); servico.Categoria=Clean(model.Categoria);
-        servico.Cidade=Clean(model.Cidade); servico.Descricao=Clean(model.Descricao);
-        servico.PrecoIndicativo=Clean(model.PrecoIndicativo);
-        await db.SaveChangesAsync();
-        TempData["Sucesso"]="Serviço atualizado.";
+        if (!ModelState.IsValid)
+        {
+            await gestao.EdicaoServicoAsync(id);
+            ViewBag.Id = id;
+            return View(model);
+        }
+        await gestao.EditarServicoAsync(id, model);
+        TempData["Sucesso"] = "Serviço atualizado.";
         return RedirectToAction(nameof(MeusAnuncios));
     }
 
     [Authorize]
     [HttpPost("AlterarServico/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AlterarServico(Guid id)
+    public async Task<IActionResult> AlterarServico(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var servico=await db.Servicos.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (servico is null) return NotFound();
-        if (!PodeGerenciarAnuncio(servico.AutorId)) return Forbid();
-        if (servico.Status == "closed") return Conflict("Este serviço foi encerrado definitivamente.");
-        var query = db.Servicos.Where(x => x.Id == id && x.Status == servico.Status);
-        if (!User.IsInRole("Administrador"))
-            query = query.Where(x => !x.BloqueadoPelaModeracao && (x.Status == "published" ||
-                db.Permissoes.Any(p => p.UsuarioId == CurrentUserId && p.Tipo == "Servico" && p.Status == "Aprovada")));
-        if (await query.ExecuteUpdateAsync(setters => setters.SetProperty(x => x.Status, servico.Ativo ? "paused" : "published")
-            .SetProperty(x => x.BloqueadoPelaModeracao, false)) == 0) return Forbid();
-        servico.Ativo=!servico.Ativo;
-        TempData["Sucesso"]=servico.Ativo ? "Serviço reativado." : "Serviço pausado, mantendo solicitações existentes.";
+        TempData["Sucesso"] = await gestao.DefinirStatusServicoAsync(id, null)
+            ? "Serviço reativado." : "Serviço pausado, mantendo solicitações existentes.";
         return RedirectToAction(nameof(MeusAnuncios));
     }
 
     [Authorize]
-    [HttpGet("SolicitarServico/{id:guid}")]
-    public async Task<IActionResult> SolicitarServico(Guid id)
+    [HttpGet("SolicitarServico/{id:guid}"), HttpGet("/novo/gestao/SolicitarServico/{id:guid}", Order = 1)]
+    public async Task<IActionResult> SolicitarServico(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var servico = await db.Servicos.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (servico is null) return NotFound();
-        if (!servico.Ativo || servico.Demonstracao || servico.AutorId==CurrentUserId) return RedirectToAction(nameof(Servico), new { id });
-        ViewBag.Servico=servico;
+        if (PreviaGestao)
+        {
+            ViewBag.Servico = new Servico { Id = id };
+            return GestaoPorApi("solicitar", $"servicos/{id}/formulario-solicitacao", new SolicitarServicoForm());
+        }
+        try { ViewBag.Servico = await gestao.ServicoParaSolicitacaoAsync(id); }
+        catch (FalhaPortal ex) when (ex.Status == 400) { return RedirectToAction(nameof(Servico), new { id }); }
         return View(new SolicitarServicoForm());
     }
 
     [Authorize]
     [HttpPost("SolicitarServico/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SolicitarServico(Guid id, SolicitarServicoForm model)
+    public async Task<IActionResult> SolicitarServico(Guid id, SolicitarServicoForm model, [FromServices] GestaoPortal gestao)
     {
-        var servico = await db.Servicos.AsNoTracking().FirstOrDefaultAsync(x=>x.Id==id);
-        if (servico is null) return NotFound();
-        if (!servico.Ativo || servico.Demonstracao || servico.AutorId==CurrentUserId) return BadRequest("Serviço indisponível.");
-        if (!ModelState.IsValid) { ViewBag.Servico=servico; return View(model); }
-        if (await db.SolicitacoesServicos.AnyAsync(x=>x.ServicoId==id && x.SolicitanteId==CurrentUserId))
+        if (!ModelState.IsValid)
         {
-            TempData["Info"]="Você já solicitou este serviço.";
+            ViewBag.Servico = await gestao.ServicoParaSolicitacaoAsync(id);
+            return View(model);
+        }
+        try { await gestao.SolicitarServicoAsync(id, model); }
+        catch (FalhaPortal ex) when (ex.Status == 409)
+        {
+            TempData["Info"] = ex.Message;
             return RedirectToAction(nameof(MinhasSolicitacoes));
         }
-        db.SolicitacoesServicos.Add(new SolicitacaoServico { ServicoId=id, PrestadorId=servico.AutorId!, SolicitanteId=CurrentUserId!, Mensagem=Clean(model.Mensagem) });
-        try { await db.SaveChangesAsync(); }
-        catch (DbUpdateException ex) when ((ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }))
+        catch (DbUpdateException)
         {
-            TempData["Info"]="Solicitação já registrada.";
-            return RedirectToAction(nameof(MinhasSolicitacoes));
+            logger.LogError("Falha ao registrar solicitação para o serviço {ServicoId}.", id);
+            TempData["Erro"] = "Não foi possível registrar sua solicitação. Tente novamente.";
+            return RedirectToAction(nameof(SolicitarServico), new { id });
         }
-        catch (DbUpdateException ex)
-        {
-            logger.LogError(ex, "Falha ao registrar solicitação para o serviço {ServicoId}", id);
-            TempData["Erro"]="Não foi possível registrar sua solicitação. Tente novamente.";
-            return RedirectToAction(nameof(SolicitarServico),new { id });
-        }
-        TempData["Sucesso"]="Solicitação enviada ao prestador pelo portal.";
+        TempData["Sucesso"] = "Solicitação enviada ao prestador pelo portal.";
         return RedirectToAction(nameof(MinhasSolicitacoes));
     }
 
     [Authorize]
-    [HttpGet("MinhasSolicitacoes")]
-    public async Task<IActionResult> MinhasSolicitacoes()
-    {
-        var uid=CurrentUserId!;
-        var enviadas=await db.SolicitacoesServicos.IgnoreQueryFilters().AsNoTracking().Include(x=>x.Servico).Where(x=>x.SolicitanteId==uid).OrderByDescending(x=>x.Id).ToListAsync();
-        var recebidas=await db.SolicitacoesServicos.IgnoreQueryFilters().AsNoTracking().Include(x=>x.Servico).Where(x=>x.Servico.AutorId==uid).OrderByDescending(x=>x.Id).ToListAsync();
-        var contas = await users.FindByIdsAsync(recebidas.Select(x => x.SolicitanteId));
-        var clientes=new Dictionary<string,string>();
-        foreach(var id in recebidas.Select(x=>x.SolicitanteId).Distinct())
-        {
-            contas.TryGetValue(id, out var user);
-            clientes[id]=user is null ? "Conta indisponível" : $"{user.NomeCompleto} · {user.Email}";
-        }
-        return View(new MinhasSolicitacoesViewModel { Enviadas=enviadas, Recebidas=recebidas, Clientes=clientes });
-    }
+    [HttpGet("MinhasSolicitacoes"), HttpGet("/novo/gestao/MinhasSolicitacoes", Order = 1)]
+    public async Task<IActionResult> MinhasSolicitacoes([FromServices] GestaoPortal gestao) =>
+        PreviaGestao ? GestaoPorApi("solicitacoes", "me/solicitacoes", new MinhasSolicitacoesViewModel()) :
+            View(await gestao.SolicitacoesAsync());
 
     [Authorize]
     [HttpPost("StatusServico/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> StatusServico(Guid id, string status)
+    public async Task<IActionResult> StatusServico(Guid id, string status, [FromServices] GestaoPortal gestao)
     {
-        if (status is not ("Recebida" or "Em atendimento" or "Concluída" or "Recusada")) return BadRequest();
-        var pedido=await db.SolicitacoesServicos.Include(x=>x.Servico).FirstOrDefaultAsync(x=>x.Id==id);
-        if (pedido is null) return NotFound();
-        if (!PodeGerenciarAnuncio(pedido.Servico.AutorId)) return Forbid();
-        if (!LG_Vagas.Data.PortalStatus.PodeAlterarServico(pedido.Status, status)) return BadRequest("Transição de status inválida.");
-        pedido.Status=status;
-        await db.SaveChangesAsync();
-        TempData["Sucesso"]="Solicitação atualizada.";
+        await gestao.AtualizarSolicitacaoAsync(id, status);
+        TempData["Sucesso"] = "Solicitação atualizada.";
         return RedirectToAction(nameof(MinhasSolicitacoes));
     }
-}
 
-// Retirada de circulação só pelo autor ou administrador, sempre via POST com antifalsificação.
-public sealed partial class PortalController
-{
     [Authorize]
     [HttpPost("ExcluirVaga/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ExcluirVaga(Guid id)
+    public async Task<IActionResult> ExcluirVaga(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var vaga = await db.Vagas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
-        if (vaga is null) return NotFound();
-        if (!PodeGerenciarAnuncio(vaga.AutorId)) return Forbid();
-        await LG_Vagas.Data.PortalDeletionService.ExcluirVagaAsync(db, id);
+        await gestao.RetirarVagaAsync(id);
         TempData["Sucesso"] = "Vaga retirada de circulação. O histórico de candidaturas foi preservado.";
         return RedirectToAction(nameof(MeusAnuncios));
     }
@@ -308,12 +203,9 @@ public sealed partial class PortalController
     [Authorize]
     [HttpPost("ExcluirServico/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ExcluirServico(Guid id)
+    public async Task<IActionResult> ExcluirServico(Guid id, [FromServices] GestaoPortal gestao)
     {
-        var servico = await db.Servicos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
-        if (servico is null) return NotFound();
-        if (!PodeGerenciarAnuncio(servico.AutorId)) return Forbid();
-        await LG_Vagas.Data.PortalDeletionService.ExcluirServicoAsync(db, id);
+        await gestao.RetirarServicoAsync(id);
         TempData["Sucesso"] = "Serviço retirado de circulação. O histórico foi preservado.";
         return RedirectToAction(nameof(MeusAnuncios));
     }

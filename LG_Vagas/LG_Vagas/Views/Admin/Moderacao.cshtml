@@ -70,8 +70,12 @@
         }
     </section>
 
-    <div class="lv-section-head mt-4"><h2>Vagas dos usuários (@vagas.Count)</h2></div>
-    @if (vagas.Count == 0)
+    <div class="lv-section-head mt-4"><h2 data-previa-contagem="vagas">Vagas dos usuários (@vagas.Count)</h2></div>
+    @if (ViewData["PreviaAdmin"] is true)
+    {
+        <div data-previa-lista="vagas"></div>
+    }
+    else if (vagas.Count == 0)
     {
         <div class="lv-empty lv-empty-compact">Nenhuma vaga real cadastrada.</div>
     }
@@ -86,11 +90,12 @@
                         <div class="lv-quiet">@vaga.Empresa · @LG_Vagas.Data.PortalStatus.VagaTela(vaga.Status)</div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <form asp-controller="Admin" asp-action="ModeracaoVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true">
+                        <form asp-controller="Admin" asp-action="ModeracaoVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true"
+                              data-admin-status="@(vaga.Ativa ? "paused" : "published")">
                             <button type="submit" class="btn btn-outline-secondary btn-sm" disabled="@(vaga.Status is "closed" or "cancelled")">@(vaga.Ativa ? "Pausar" : vaga.Status=="draft" ? "Publicar" : "Reativar")</button>
                         </form>
                         <form asp-controller="Admin" asp-action="ExcluirVaga" asp-route-id="@vaga.Id" method="post" asp-antiforgery="true"
-                              onsubmit="return confirm('Excluir esta vaga e todas as candidaturas relacionadas?');">
+                              onsubmit="return confirm('Retirar esta vaga de circulação? O histórico de candidaturas será preservado.');">
                             <button type="submit" class="btn btn-outline-danger btn-sm">Excluir vaga</button>
                         </form>
                     </div>
@@ -99,8 +104,12 @@
         </div>
     }
 
-    <div class="lv-section-head mt-4"><h2>Serviços dos usuários (@servicos.Count)</h2></div>
-    @if (servicos.Count == 0)
+    <div class="lv-section-head mt-4"><h2 data-previa-contagem="servicos">Serviços dos usuários (@servicos.Count)</h2></div>
+    @if (ViewData["PreviaAdmin"] is true)
+    {
+        <div data-previa-lista="servicos"></div>
+    }
+    else if (servicos.Count == 0)
     {
         <div class="lv-empty lv-empty-compact">Nenhum serviço real cadastrado.</div>
     }
@@ -115,11 +124,12 @@
                         <div class="lv-quiet">@servico.Profissional · @LG_Vagas.Data.PortalStatus.AnuncioTela(servico.Status)</div>
                     </div>
                     <div class="d-flex flex-wrap align-items-center gap-2">
-                        <form asp-controller="Admin" asp-action="ModeracaoServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true">
+                        <form asp-controller="Admin" asp-action="ModeracaoServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true"
+                              data-admin-status="@(servico.Ativo ? "paused" : "published")">
                             <button type="submit" class="btn btn-outline-secondary btn-sm" disabled="@(servico.Status == "closed")">@(servico.Ativo ? "Pausar" : servico.Status=="draft" ? "Publicar" : "Reativar")</button>
                         </form>
                         <form asp-controller="Admin" asp-action="ExcluirServico" asp-route-id="@servico.Id" method="post" asp-antiforgery="true"
-                              onsubmit="return confirm('Excluir este serviço e suas solicitações?');">
+                              onsubmit="return confirm('Retirar este serviço de circulação? O histórico de solicitações será preservado.');">
                             <button type="submit" class="btn btn-outline-danger btn-sm">Excluir serviço</button>
                         </form>
                     </div>

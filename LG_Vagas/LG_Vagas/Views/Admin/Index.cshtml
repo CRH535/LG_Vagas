@@ -14,12 +14,16 @@
     </div>
     <partial name="_AdminNav" />
     <section aria-label="Indicadores do portal" class="adm-stat-grid">
-        <div class="adm-stat"><strong>@Model.Usuarios</strong><span>Contas cadastradas</span></div>
-        <div class="adm-stat"><strong>@Model.Vagas</strong><span>Vagas ativas</span></div>
-        <div class="adm-stat"><strong>@Model.Servicos</strong><span>Serviços ativos</span></div>
+        <div class="adm-stat"><strong data-previa-total="usuarios">@Model.Usuarios</strong><span>Contas cadastradas</span></div>
+        <div class="adm-stat"><strong data-previa-total="vagas">@Model.Vagas</strong><span>Vagas ativas</span></div>
+        <div class="adm-stat"><strong data-previa-total="servicos">@Model.Servicos</strong><span>Serviços ativos</span></div>
     </section>
     <div class="lv-section-head"><h2>Solicitações para publicar anúncios</h2></div>
-    @if (Model.Solicitacoes.Count == 0)
+    @if (ViewData["PreviaAdmin"] is true)
+    {
+        <div data-previa-lista="permissoes"></div>
+    }
+    else if (Model.Solicitacoes.Count == 0)
     {
         <div class="lv-empty">Nenhuma solicitação encontrada.</div>
     }
