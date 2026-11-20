@@ -223,8 +223,14 @@ public sealed class SupabaseCookieEvents(SupabaseAuth auth, ILogger<SupabaseCook
 
     public override Task RedirectToLogin(RedirectContext<CookieAuthenticationOptions> context)
     {
-        if (context.Request.Path.StartsWithSegments("/api")) context.Response.StatusCode = 401;
-        else context.Response.Redirect(context.Request.Path.StartsWithSegments("/Admin") ? "/Admin/Acesso" : context.RedirectUri);
+        var request = context.Request;
+        if (request.Path.StartsWithSegments("/api")) context.Response.StatusCode = 401;
+        else if (request.Path.StartsWithSegments("/novo/admin"))
+            context.Response.Redirect(request.PathBase + "/novo/admin/acesso");
+        else if (request.Path.StartsWithSegments("/novo/gestao"))
+            context.Response.Redirect(request.PathBase + "/novo/entrar" +
+                QueryString.Create("returnUrl", request.PathBase + request.Path + request.QueryString));
+        else context.Response.Redirect(request.Path.StartsWithSegments("/Admin") ? request.PathBase + "/Admin/Acesso" : context.RedirectUri);
         return Task.CompletedTask;
     }
     public override Task RedirectToAccessDenied(RedirectContext<CookieAuthenticationOptions> context)

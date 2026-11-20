@@ -15,3 +15,5 @@ output/
 graphify-out/
 supabase/.temp/
 supabase/.branches/
+/frontend/node_modules/
+/LG_Vagas/LG_Vagas/wwwroot/frontend/

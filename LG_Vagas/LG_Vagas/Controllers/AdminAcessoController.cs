@@ -1,10 +1,11 @@
+using LG_Vagas.Aplicacao;
 using LG_Vagas.Models.Account;
 using LG_Vagas.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 namespace LG_Vagas.Controllers;
 [AllowAnonymous, Route("Admin/Acesso")]
-public sealed class AdminAcessoController(SupabaseAuth auth) : Controller
+public sealed class AdminAcessoController(ContaSessao sessao) : Controller
 {
     private const string ViewPath = "~/Views/Admin/Acesso.cshtml";
     [HttpGet]
@@ -15,8 +16,7 @@ public sealed class AdminAcessoController(SupabaseAuth auth) : Controller
         if (!ModelState.IsValid) return View(ViewPath, form);
         try
         {
-            var session = await auth.LoginAsync(form.Email.Trim(), form.Senha, HttpContext.RequestAborted);
-            if (await auth.SignInAdministratorAsync(HttpContext, session)) return RedirectToAction("Index", "Admin");
+            if (await sessao.EntrarComoAdministradorAsync(HttpContext, form)) return RedirectToAction("Index", "Admin");
         }
         catch (SupabaseProfileException ex)
         {

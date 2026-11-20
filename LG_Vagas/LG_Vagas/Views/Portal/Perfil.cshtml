@@ -1,15 +1,15 @@
 @model LG_Vagas.Models.Portal.EditarPerfilForm
-@{ ViewData["Title"] = "Meu perfil profissional"; }
+@{ ViewData["Title"] = "Meu perfil profissional"; var previa = ViewData["PreviaConta"] is not null; }
 @section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
 <div class="portal-page lv-narrow">
     <div class="lv-page-header">
         <div><div class="lv-overline">SUA TRAJETÓRIA</div><h1>Perfil profissional</h1><p>Seu LinkedIn como referência para apresentar quem você é e o que faz.</p></div>
-        <a class="btn btn-outline-primary" asp-action="Index">Voltar ao painel</a>
+        <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Index" data-conta-link="novo/portal">Voltar ao painel</a>
     </div>
     <div class="lv-panel lv-form-panel">
-        <h2>@ViewBag.Nome</h2><p class="lv-quiet">@ViewBag.Email</p>
+        <h2 data-conta-nome>@ViewBag.Nome</h2><p class="lv-quiet" data-conta-email>@ViewBag.Email</p>
         <div class="lv-info-note mb-4">Revise os dados a partir do seu próprio LinkedIn. Você mantém estas informações manualmente; não há importação ou sincronização automática.</div>
-        <form asp-action="Perfil" method="post" asp-antiforgery="true">
+        <form asp-controller="Portal" asp-action="Perfil" method="post" asp-antiforgery="true" id="editar-perfil" hidden="@previa">
             <div asp-validation-summary="All" class="text-danger" role="alert"></div>
             <div class="mb-3"><label asp-for="TituloProfissional" class="form-label"></label><input asp-for="TituloProfissional" class="form-control" maxlength="200" /><span asp-validation-for="TituloProfissional" class="text-danger"></span></div>
             <div class="mb-3"><label asp-for="LinkedInUrl" class="form-label"></label><input asp-for="LinkedInUrl" class="form-control" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/seu-perfil" /><span asp-validation-for="LinkedInUrl" class="text-danger"></span></div>
@@ -28,21 +28,23 @@
             <p id="publicacao-ajuda" class="lv-fineprint">Ao publicar, nome e seções profissionais ficam visíveis a qualquer pessoa com o link. Seu e-mail de acesso e o PDF continuam privados. Desmarque e salve para retirar o portfólio do ar.</p>
             <div class="d-flex flex-wrap gap-2">
                 <button type="submit" class="btn btn-primary">Salvar meu perfil</button>
-                @if (ViewBag.TemPerfil == true) { <a class="btn btn-outline-primary" asp-action="Portfolio" asp-route-id="@ViewBag.UsuarioId">Ver meu portfólio</a> }
+                @if (previa) { <a class="btn btn-outline-primary d-none" data-meu-portfolio>Ver meu portfólio</a> }
+                else if (ViewBag.TemPerfil == true) { <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Portfolio" asp-route-id="@ViewBag.UsuarioId">Ver meu portfólio</a> }
             </div>
-            @if (ViewBag.TemPerfil != true) { <p class="lv-fineprint mt-2">Salve seu perfil para visualizar o portfólio.</p> }
+            @if (previa || ViewBag.TemPerfil != true) { <p class="lv-fineprint mt-2" data-perfil-ausente>Salve seu perfil para visualizar o portfólio.</p> }
         </form>
     </div>
     <section class="lv-panel lv-form-panel" aria-labelledby="curriculo-title">
         <h2 id="curriculo-title">Meu currículo PDF</h2>
         <p>Um documento privado para você guardar e baixar. Ele não é publicado no portfólio nem enviado nas candidaturas.</p>
-        <form asp-action="EnviarCurriculo" method="post" enctype="multipart/form-data" asp-antiforgery="true" data-upload-form>
+        <form asp-controller="Portal" asp-action="EnviarCurriculo" method="post" enctype="multipart/form-data" asp-antiforgery="true" data-upload-form hidden="@previa">
             <label for="arquivo" class="form-label">PDF de até 2 MiB</label>
             <input id="arquivo" name="arquivo" type="file" class="form-control mb-3" accept="application/pdf,.pdf" required aria-describedby="arquivo-ajuda" />
             <p id="arquivo-ajuda" class="lv-fineprint">O novo envio substitui o currículo anterior. Envie apenas documentos próprios e confiáveis.</p>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <button type="submit" class="btn btn-primary" data-upload-submit>Salvar currículo</button>
-                @if (ViewBag.TemCurriculo == true) { <a class="btn btn-outline-primary" asp-action="BaixarCurriculo">Baixar meu currículo</a> }
+                @if (previa) { <a class="btn btn-outline-primary d-none" data-meu-curriculo>Baixar meu currículo</a> }
+                else if (ViewBag.TemCurriculo == true) { <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="BaixarCurriculo">Baixar meu currículo</a> }
                 <span role="status" aria-live="polite" data-upload-status></span>
             </div>
         </form>

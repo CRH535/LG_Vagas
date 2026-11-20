@@ -1,4 +1,11 @@
-@{ ViewData["Title"] = "Início"; }
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    ViewData["Title"] = "Início";
+    var usarApi = Configuration.GetValue("Frontend:UsarApiNaNavegacao", true);
+    var perfil = usarApi ? Url.Content("~/novo/perfil") : Url.Action("Perfil", "Portal");
+    var vagas = usarApi ? Url.Content("~/novo/vagas") : Url.Action("Vagas", "Portal");
+    var servicos = usarApi ? Url.Content("~/novo/servicos") : Url.Action("Servicos", "Portal");
+}
 @section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
 <div class="portal-page">
     <section class="lv-landing" aria-labelledby="lv-landing-title">
@@ -8,15 +15,15 @@
             <h1 id="lv-landing-title">Sua trajetória conecta novas oportunidades.</h1>
             <p>Apresente seu portfólio a partir do seu LinkedIn e encontre vagas, profissionais e serviços na sua comunidade.</p>
             <div class="d-flex flex-wrap gap-3 mt-4">
-                <a class="btn btn-light btn-lg" asp-controller="Portal" asp-action="Perfil">Construir meu portfólio</a>
-                <a class="btn btn-outline-light btn-lg" asp-controller="Portal" asp-action="Vagas">Buscar vagas</a>
+                <a class="btn btn-light btn-lg" href="@perfil">Construir meu portfólio</a>
+                <a class="btn btn-outline-light btn-lg" href="@vagas">Buscar vagas</a>
             </div>
         </div>
         <img class="lv-landing-brand" src="~/images/logo-banner.png" asp-append-version="true" alt="LG Vagas" />
     </section>
     <div class="lv-landing-tiles">
-        <a asp-controller="Portal" asp-action="Vagas"><div class="lv-feature-icon">01</div><h2>Encontre vagas</h2><p>Pesquise oportunidades e conheça empresas e cargos.</p><span>Explorar vagas →</span></a>
-        <a asp-controller="Portal" asp-action="Servicos"><div class="lv-feature-icon">02</div><h2>Serviços profissionais</h2><p>Explore o trabalho de profissionais da sua região.</p><span>Ver serviços →</span></a>
-        <a asp-controller="Portal" asp-action="Perfil"><div class="lv-feature-icon">03</div><h2>Seu portfólio</h2><p>Organize experiências, formação e projetos com seu LinkedIn como referência.</p><span>Meu perfil →</span></a>
+        <a href="@vagas"><div class="lv-feature-icon">01</div><h2>Encontre vagas</h2><p>Pesquise oportunidades e conheça empresas e cargos.</p><span>Explorar vagas →</span></a>
+        <a href="@servicos"><div class="lv-feature-icon">02</div><h2>Serviços profissionais</h2><p>Explore o trabalho de profissionais da sua região.</p><span>Ver serviços →</span></a>
+        <a href="@perfil"><div class="lv-feature-icon">03</div><h2>Seu portfólio</h2><p>Organize experiências, formação e projetos com seu LinkedIn como referência.</p><span>Meu perfil →</span></a>
     </div>
 </div>

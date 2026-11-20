@@ -1,6 +1,6 @@
 @model LG_Vagas.Models.Portal.Vaga
 <article class="lv-list-card">
-    <div class="lv-brand-icon">@Model.Empresa.Substring(0, 1).ToUpperInvariant()</div>
+    <div class="lv-brand-icon">@(Model.Empresa.Length > 0 ? Model.Empresa[..1].ToUpperInvariant() : "")</div>
     <div class="lv-list-body">
         <div class="lv-list-top"><h3><a asp-controller="Portal" asp-action="Vaga" asp-route-id="@Model.Id">@Model.Titulo</a></h3>@if(Model.Demonstracao){<span class="lv-demo-tag">Exemplo</span>}</div>
         <p class="lv-quiet mb-2">@Model.Empresa · @Model.Cidade</p>

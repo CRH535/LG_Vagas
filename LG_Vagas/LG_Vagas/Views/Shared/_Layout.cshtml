@@ -1,3 +1,9 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var usarApi = Configuration.GetValue("Frontend:UsarApiNaNavegacao", true);
+    string Destino(string previa, string controller, string action) =>
+        usarApi ? Url.Content("~/novo/" + previa) : Url.Action(action, controller)!;
+}
 <!DOCTYPE html>
 <html lang="pt-BR" data-bs-theme="dark">
 <head>
@@ -34,41 +40,42 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
                         </li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Index">Painel</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Vagas">Vagas</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Servicos">Serviços</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Destino("portal", "Portal", "Index")">Painel</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Destino("vagas", "Portal", "Vagas")">Vagas</a></li>
+                        <li class="nav-item"><a class="nav-link" href="@Destino("servicos", "Portal", "Servicos")">Serviços</a></li>
                         @if (User.IsInRole("Administrador"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link fw-semibold" asp-controller="Admin" asp-action="Index">Administração</a>
+                                <a class="nav-link fw-semibold" href="@Destino("admin", "Admin", "Index")">Administração</a>
                             </li>
                         }
                         else if (User.Identity?.IsAuthenticated != true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-controller="AdminAcesso" asp-action="Index">Administração</a>
+                                <a class="nav-link" href="@Destino("admin/acesso", "AdminAcesso", "Index")">Administração</a>
                             </li>
                         }
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="Candidaturas">Candidaturas</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="MinhasSolicitacoes">Solicitações</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Portal" asp-action="MeusAnuncios">Meus anúncios</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Destino("gestao/Candidaturas", "Portal", "Candidaturas")">Candidaturas</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Destino("gestao/MinhasSolicitacoes", "Portal", "MinhasSolicitacoes")">Solicitações</a></li>
+                            <li class="nav-item"><a class="nav-link" href="@Destino("gestao/MeusAnuncios", "Portal", "MeusAnuncios")">Meus anúncios</a></li>
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2">
                         <button id="theme-toggle" type="button" class="btn btn-outline-secondary btn-sm" aria-label="Alternar entre tema claro e escuro" title="Alternar tema">Tema claro</button>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <a class="btn btn-outline-primary btn-sm" asp-controller="Portal" asp-action="Perfil">Meu perfil</a>
-                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0">
+                            <a class="btn btn-outline-primary btn-sm" href="@Destino("perfil", "Portal", "Perfil")">Meu perfil</a>
+                            <form asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true" class="mb-0"
+                                  data-sair-api="@(usarApi ? Url.Content("~/") : null)">
                                 <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
                             </form>
                         }
                         else
                         {
-                            <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">Entrar</a>
-                            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Criar conta</a>
+                            <a class="btn btn-outline-primary btn-sm" href="@Destino("entrar", "Account", "Login")">Entrar</a>
+                            <a class="btn btn-primary btn-sm" href="@Destino("cadastro", "Account", "Register")">Criar conta</a>
                         }
                     </div>
                 </div>
@@ -76,11 +83,43 @@
         </nav>
     </header>
     <div class="container lv-main-container">
-        <main id="conteudo-principal" role="main" class="pb-3">
+        <main id="conteudo-principal" role="main" class="pb-3"
+              data-conta-previa="@ViewData["PreviaConta"]" data-conta-base="@(ViewData["PreviaConta"] is null ? null : Url.Content("~/"))"
+              data-gestao-previa="@(ViewData["PreviaGestao"] is true ? "true" : null)"
+              data-gestao-base="@(ViewData["PreviaGestao"] is true ? Url.Content("~/") : null)"
+              data-admin-base="@(ViewData["PreviaAdmin"] is true ? Url.Content("~/") : null)"
+              data-previa-tela="@ViewData["PreviaTela"]" data-previa-api="@ViewData["PreviaApi"]">
+            @if (usarApi && User.Identity?.IsAuthenticated == true)
+            {
+                <p class="alert alert-danger" role="alert" tabindex="-1" data-sair-erro hidden></p>
+            }
             @if (TempData["Sucesso"] is string sucesso) { <div class="alert alert-success" role="status">@sucesso</div> }
             @if (TempData["Info"] is string aviso) { <div class="alert alert-info" role="status">@aviso</div> }
             @if (TempData["Erro"] is string erro) { <div class="alert alert-danger" role="alert">@erro</div> }
-            @RenderBody()
+            @if (ViewData["PreviaConta"] is not null)
+            {
+                <p><a href="@ViewData["PreviaLegado"]">Abrir a tela original</a></p>
+                <p id="conta-previa-aviso" class="alert" role="status" hidden></p>
+            }
+            @if (ViewData["PreviaGestao"] is true)
+            {
+                <p><a href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a></p>
+                <p class="alert" role="status" tabindex="-1" data-gestao-aviso hidden></p>
+            }
+            @if (ViewData["PreviaAdmin"] is true)
+            {
+                <p><a href="@ViewData["PreviaLegado"]" data-admin-legado>Abrir a tela original</a></p>
+                <p class="alert" role="status" tabindex="-1" data-admin-aviso hidden></p>
+            }
+            @if (ViewData["PreviaTela"] is not null)
+            {
+                <p role="status" data-previa-carregando>Carregando…</p>
+                <div data-previa-conteudo hidden>@RenderBody()</div>
+            }
+            else
+            {
+                @RenderBody()
+            }
         </main>
     </div>
 
@@ -93,6 +132,22 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/auth-return.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (usarApi && User.Identity?.IsAuthenticated == true)
+    {
+        <script type="module" src="~/frontend/sair.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
+    @if (ViewData["PreviaConta"] is not null)
+    {
+        <script type="module" src="~/frontend/conta.js" asp-append-version="true"></script>
+    }
+    @if (ViewData["PreviaGestao"] is true)
+    {
+        <script type="module" src="~/frontend/gestao.js" asp-append-version="true"></script>
+    }
+    @if (ViewData["PreviaAdmin"] is true)
+    {
+        <script type="module" src="~/frontend/admin.js" asp-append-version="true"></script>
+    }
 </body>
 </html>

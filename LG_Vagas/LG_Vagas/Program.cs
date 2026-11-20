@@ -9,6 +9,18 @@ using Npgsql;
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddLocalDotEnv(builder.Environment.ContentRootPath);
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.ConsultaVagas>();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.ConsultaPortal>();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.ContaSessao>();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.AreaPessoal>();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.GestaoPortal>();
+builder.Services.AddScoped<LG_Vagas.Aplicacao.Administracao>();
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "RequestVerificationToken";
+    if (!builder.Environment.IsDevelopment())
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
 builder.Services.AddHttpContextAccessor();
 var url = builder.Configuration["Supabase:Url"];
 var key = builder.Configuration["Supabase:PublishableKey"];
@@ -66,13 +78,28 @@ if (!app.Environment.IsDevelopment()) { app.UseHsts(); }
 app.Use(async (context, next) =>
 {
     try { await next(context); }
+    catch (LG_Vagas.Aplicacao.FalhaPortal ex)
+    {
+        if (context.Response.HasStarted) throw;
+        context.Response.Headers.CacheControl = "no-store";
+        if (context.Request.Path.StartsWithSegments("/api/v1"))
+            await Results.Problem(detail: ex.Message, statusCode: ex.Status).ExecuteAsync(context);
+        else
+        {
+            context.Response.StatusCode = ex.StatusMvc;
+            if (ex.StatusMvc is not (403 or 404)) await context.Response.WriteAsync(ex.Message);
+        }
+    }
     catch (SupabaseProfileException ex)
     {
         app.Logger.LogWarning("Falha de perfil {Failure}; TraceId {TraceId}.", ex.Failure, context.TraceIdentifier);
         if (context.Response.HasStarted) throw;
         context.Response.StatusCode = ex.StatusCode;
         context.Response.Headers.CacheControl = "no-store";
-        await context.Response.WriteAsync(ex.UserMessage);
+        if (context.Request.Path.StartsWithSegments("/api/v1"))
+            await Results.Problem(detail: ex.UserMessage, statusCode: context.Response.StatusCode).ExecuteAsync(context);
+        else
+            await context.Response.WriteAsync(ex.UserMessage);
     }
     catch (Exception ex) when (ex is NpgsqlException or DbUpdateException or SupabaseUnavailableException or SupabaseAuthException or HttpRequestException)
     {
@@ -83,7 +110,11 @@ app.Use(async (context, next) =>
         context.Response.Clear();
         context.Response.StatusCode = code == "42501" ? 403 : code is "23514" or "23505" ? 409 : 503;
         context.Response.Headers.CacheControl = "no-store";
-        await context.Response.WriteAsync("Não foi possível concluir a operação. Seus dados não foram confirmados. Tente novamente. Referência: " + context.TraceIdentifier);
+        var mensagem = "Não foi possível concluir a operação. Seus dados não foram confirmados. Tente novamente. Referência: " + context.TraceIdentifier;
+        if (context.Request.Path.StartsWithSegments("/api/v1"))
+            await Results.Problem(detail: mensagem, statusCode: context.Response.StatusCode).ExecuteAsync(context);
+        else
+            await context.Response.WriteAsync(mensagem);
     }
 });
 app.UseHttpsRedirection();

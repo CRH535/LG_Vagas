@@ -17,6 +17,7 @@
 })();
 
 document.querySelectorAll('[data-upload-form]').forEach(form => {
+    if (form.closest('[data-conta-previa]')) return;
     form.addEventListener('submit', () => {
         form.querySelector('[data-upload-submit]').disabled = true;
         form.querySelector('[data-upload-status]').textContent = 'Enviando currículo…';
@@ -24,19 +25,19 @@ document.querySelectorAll('[data-upload-form]').forEach(form => {
     });
 });
 
-document.querySelectorAll('form[method="post"]:not([data-upload-form])').forEach(form => {
-    form.addEventListener('submit', event => {
-        if (event.defaultPrevented || !form.checkValidity()) return;
-        // Let validation/confirmation handlers finish before changing the controls.
-        queueMicrotask(() => {
-            if (event.defaultPrevented) return;
-            form.setAttribute('aria-busy', 'true');
-            const button = event.submitter;
-            if (button && !button.name) {
-                button.disabled = true;
-                button.textContent = 'Aguarde…';
-            }
-        });
+document.addEventListener('submit', event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('form[method="post"]:not([data-upload-form])') ||
+        event.defaultPrevented || !form.checkValidity()) return;
+    // Let validation/confirmation handlers finish before changing the controls.
+    queueMicrotask(() => {
+        if (event.defaultPrevented) return;
+        form.setAttribute('aria-busy', 'true');
+        const button = event.submitter;
+        if (button && !button.name) {
+            button.disabled = true;
+            button.textContent = 'Aguarde…';
+        }
     });
 });
 window.addEventListener('pageshow', event => {

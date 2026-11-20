@@ -6,14 +6,14 @@
     <partial name="_AdminNav" />
     <a class="lv-back" asp-action="Index">← Administração</a>
     <div class="lv-page-header"><div><div class="lv-overline">ADMINISTRAÇÃO</div>
-        <h1>Gerenciar usuários</h1><p>@Model.Total conta(s) cadastrada(s). A desativação preserva os registros e impede novos acessos.</p></div></div>
+        <h1>Gerenciar usuários</h1><p><span data-previa-total-contas>@Model.Total</span> conta(s) cadastrada(s). A desativação preserva os registros e impede novos acessos.</p></div></div>
     <form asp-action="Usuarios" method="get" class="lv-panel d-flex gap-2 flex-wrap">
         <label for="busca" class="visually-hidden">Pesquisar por nome</label>
         <input id="busca" name="busca" value="@Model.Busca" class="form-control lv-flex-input" maxlength="100" placeholder="Pesquisar nome" />
         <button class="btn btn-primary" type="submit">Pesquisar</button>
         <a class="btn btn-outline-secondary" asp-action="Usuarios">Limpar</a>
     </form>
-    <div class="lv-list-stack">
+    <div class="lv-list-stack" data-previa-lista="usuarios">
         @if (Model.Itens.Count == 0) { <div class="lv-empty">Nenhuma conta encontrada.</div> }
         @foreach (var item in Model.Itens)
         {
@@ -43,7 +43,11 @@
             </article>
         }
     </div>
-    @if (Model.TotalPaginas > 1)
+    @if (ViewData["PreviaAdmin"] is true)
+    {
+        <nav class="d-flex gap-2 justify-content-center mt-4" data-previa-paginacao aria-label="Páginas de usuários" hidden></nav>
+    }
+    else if (Model.TotalPaginas > 1)
     {
         <nav class="d-flex gap-2 justify-content-center mt-4" aria-label="Páginas de usuários">
             @if (Model.Pagina > 1) { <a class="btn btn-outline-secondary" asp-action="Usuarios" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina-1)">Anterior</a> }
@@ -54,7 +58,8 @@
 </div>
 <div class="modal fade" id="delete-account-modal" tabindex="-1" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-        <form id="delete-account-form" method="post" asp-antiforgery="true" data-list-url="@Url.Action("Usuarios")">
+        <form id="delete-account-form" method="post" asp-antiforgery="true"
+              data-list-url="@(ViewData["PreviaAdmin"] is true ? Url.Content("~/novo/admin/Usuarios") : Url.Action("Usuarios"))">
             <div class="modal-header"><h2 class="modal-title fs-5" id="delete-account-title">Excluir conta permanentemente</h2>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cancelar"></button></div>
             <div class="modal-body">

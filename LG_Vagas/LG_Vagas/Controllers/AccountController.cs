@@ -1,11 +1,11 @@
+using LG_Vagas.Aplicacao;
 using LG_Vagas.Models.Account;
 using LG_Vagas.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LG_Vagas.Controllers;
-public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accounts) : Controller
+public sealed class AccountController(ContaSessao sessao, SupabaseAccounts accounts) : Controller
 {
     [AllowAnonymous, HttpGet]
     public IActionResult Register() => User.Identity?.IsAuthenticated == true ? RedirectToAction(nameof(MinhaConta)) : View(new RegisterViewModel());
@@ -14,14 +14,12 @@ public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accoun
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        if (!SenhaValida(model.Senha))
-        { ModelState.AddModelError(nameof(model.Senha), "Use 12 caracteres ou mais, com maiúscula, minúscula e número."); return View(model); }
+        if (!ContaSessao.SenhaValida(model.Senha))
+        { ModelState.AddModelError(nameof(model.Senha), ContaSessao.MensagemSenha); return View(model); }
         try
         {
-            var session = await auth.RegisterAsync(model.Email.Trim(), model.Senha, model.NomeCompleto.Trim(),
-                Url.Action(nameof(Login), "Account", null, Request.Scheme)!, HttpContext.RequestAborted);
-            if (!string.IsNullOrEmpty(session.AccessToken))
-            { await auth.SignInAsync(HttpContext, session, false); return RedirectToAction(nameof(MinhaConta)); }
+            if (await sessao.CadastrarAsync(HttpContext, model, Url.Action(nameof(Login), "Account", null, Request.Scheme)!))
+                return RedirectToAction(nameof(MinhaConta));
             TempData["Info"] = "Confira seu e-mail para confirmar o cadastro. Depois, entre com seu e-mail e senha.";
             return RedirectToAction(nameof(Login));
         }
@@ -41,8 +39,7 @@ public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accoun
         if (!ModelState.IsValid) return View(model);
         try
         {
-            var session = await auth.LoginAsync(model.Email.Trim(), model.Senha, HttpContext.RequestAborted);
-            await auth.SignInAsync(HttpContext, session, model.LembrarMe);
+            await sessao.EntrarAsync(HttpContext, model);
             if (!string.IsNullOrWhiteSpace(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl)) return LocalRedirect(model.ReturnUrl);
             return RedirectToAction(nameof(MinhaConta));
         }
@@ -58,9 +55,7 @@ public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accoun
     [Authorize, HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        var access = HttpContext.Items["SupabaseAccessToken"] as string;
-        try { if (access is not null) await auth.LogoutAsync(access, HttpContext.RequestAborted); }
-        finally { await HttpContext.SignOutAsync(); }
+        await sessao.SairAsync(HttpContext);
         return RedirectToAction("Index", "Home");
     }
 
@@ -71,18 +66,15 @@ public sealed class AccountController(SupabaseAuth auth, SupabaseAccounts accoun
     public async Task<IActionResult> TrocarSenha(TrocarSenhaForm model)
     {
         if (!ModelState.IsValid) return View(model);
-        if (!SenhaValida(model.NovaSenha))
-        { ModelState.AddModelError(nameof(model.NovaSenha), "Use 12 caracteres ou mais, com maiúscula, minúscula e número."); return View(model); }
+        if (!ContaSessao.SenhaValida(model.NovaSenha))
+        { ModelState.AddModelError(nameof(model.NovaSenha), ContaSessao.MensagemSenha); return View(model); }
         try
         {
-            var session = await auth.LoginAsync(User.Identity!.Name!, model.SenhaAtual, HttpContext.RequestAborted);
-            await auth.ChangePasswordAsync(session.AccessToken!, model.SenhaAtual, model.NovaSenha, HttpContext.RequestAborted);
-            await auth.SignInAsync(HttpContext, session, false);
+            await sessao.TrocarSenhaAsync(HttpContext, model);
             TempData["Sucesso"] = "Sua senha foi alterada.";
             return RedirectToAction(nameof(MinhaConta));
         }
         catch (SupabaseAuthException ex) when ((int)ex.Status < 500)
         { ModelState.AddModelError(string.Empty, "Não foi possível trocar a senha. Confira a senha atual e a política da nova senha."); return View(model); }
     }
-    private static bool SenhaValida(string value) => value.Length >= 12 && value.Any(char.IsUpper) && value.Any(char.IsLower) && value.Any(char.IsDigit);
 }
