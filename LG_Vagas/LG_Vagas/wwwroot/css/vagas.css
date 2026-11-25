@@ -1,0 +1,174 @@
+.portal-page.vagas-catalogo {
+    padding: clamp(1rem, 2.5vw, 1.9rem) 0 2rem;
+}
+
+.vagas-cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .8rem;
+    margin-bottom: 1rem;
+}
+
+.vagas-cabecalho h1 {
+    margin: 0 0 .3rem;
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+.vagas-cabecalho p { margin: 0; color: var(--painel-auxiliar); font-size: .9375rem; }
+.vagas-cabecalho .btn { flex-shrink: 0; padding-inline: 1rem; }
+
+.vagas-busca {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .7rem;
+}
+
+.vagas-busca-campo { position: relative; }
+.vagas-busca-campo svg {
+    position: absolute;
+    top: 50%;
+    left: .9rem;
+    transform: translateY(-50%);
+    color: var(--painel-auxiliar);
+    pointer-events: none;
+}
+
+.vagas-busca-campo .form-control {
+    padding-inline-start: 2.65rem;
+    border-radius: .55rem;
+}
+
+.vagas-busca .btn { min-width: 7.75rem; }
+.vagas-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: .75rem;
+}
+
+html[data-bs-theme="dark"] .vagas-filtros .form-select {
+    width: auto;
+    max-width: 100%;
+    background-image: var(--bs-form-select-bg-img);
+    background-repeat: no-repeat;
+    background-position: right .65rem center;
+    background-size: 14px 10px;
+    min-height: 38px;
+    border-radius: .5rem;
+    font-size: .875rem;
+}
+
+.vagas-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .35rem .7rem;
+    margin: 1rem 0 .6rem;
+    font-size: .875rem;
+    color: var(--painel-auxiliar);
+}
+
+.vagas-status p { margin: 0; }
+.vagas-status a { color: var(--painel-link); font-weight: 650; }
+
+.vagas-lista:empty { display: none; }
+
+.vagas-lista {
+    overflow: hidden;
+    border: 1px solid var(--painel-linha);
+    border-radius: .75rem;
+    background: var(--painel-fundo);
+}
+
+.vagas-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1.8fr) minmax(0, .9fr) minmax(5.5rem, auto) auto;
+    align-items: center;
+    gap: clamp(.7rem, 1.7vw, 1.4rem);
+    min-width: 0;
+    padding: .85rem clamp(.9rem, 1.8vw, 1.4rem);
+}
+
+.vagas-item + .vagas-item { border-top: 1px solid var(--painel-linha); }
+.vagas-item:hover { background: #192638; }
+
+.vagas-item-marca {
+    display: grid;
+    width: 3.2rem;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: .8rem;
+    background: #854252;
+    color: #fff0f2;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.vagas-item:nth-child(4n + 2) .vagas-item-marca { background: #275bb0; color: #e6f0ff; }
+.vagas-item:nth-child(4n + 3) .vagas-item-marca { background: #664d2f; color: #ffe5ba; }
+.vagas-item:nth-child(4n + 4) .vagas-item-marca { background: #235c50; color: #d9fff0; }
+
+.vagas-item-titulo, .vagas-item-etiquetas {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .3rem .45rem;
+}
+
+.vagas-item-titulo h2 { margin: 0; font-size: 1.03rem; }
+.vagas-item-titulo a { color: var(--painel-texto); }
+.vagas-item-descricao p { margin: .12rem 0 0; line-height: 1.35; font-size: .875rem; color: #d1def1; }
+.vagas-item-descricao .vagas-item-local { color: var(--painel-auxiliar); }
+.vagas-item-descricao .vagas-item-salario { color: #a0e6c4; }
+
+.vagas-item-etiquetas span {
+    padding: .2rem .5rem;
+    border: 1px solid #416078;
+    border-radius: .4rem;
+    background: #263d56;
+    color: #c8e0fc;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.vagas-item-etiquetas span:first-child {
+    border-color: #356959;
+    background: #22453f;
+    color: #b3edce;
+}
+
+.vagas-item-data {
+    color: var(--painel-auxiliar);
+    text-align: end;
+    white-space: nowrap;
+    font-size: .8125rem;
+}
+
+.vagas-item-detalhe {
+    min-width: 5.25rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+    .vagas-item { grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem .75rem; }
+    .vagas-item-marca { grid-row: 1 / 3; }
+    .vagas-item-descricao { grid-column: 2; }
+    .vagas-item-etiquetas { grid-column: 2; }
+    .vagas-item-data { grid-column: 3; grid-row: 1; }
+    .vagas-item-detalhe { grid-column: 3; grid-row: 2; justify-self: end; }
+}
+
+@media (max-width: 500px) {
+    .vagas-cabecalho { align-items: start; }
+    .vagas-cabecalho .btn { min-height: 38px; padding-inline: .65rem; font-size: .8125rem; }
+    .vagas-busca { gap: .5rem; }
+    .vagas-busca .btn { min-width: 0; padding-inline: .8rem; }
+    .vagas-item { grid-template-columns: auto minmax(0, 1fr) auto; padding: .8rem; }
+    .vagas-item-marca { width: 2.6rem; align-self: start; grid-row: 1; }
+    .vagas-item-descricao { grid-column: 2 / -1; }
+    .vagas-item-etiquetas { grid-column: 2 / -1; }
+    .vagas-item-data { grid-column: 2; grid-row: 3; text-align: start; }
+    .vagas-item-detalhe { grid-column: 3; grid-row: 3; }
+}

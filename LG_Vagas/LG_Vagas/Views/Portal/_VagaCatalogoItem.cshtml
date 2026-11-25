@@ -1,0 +1,23 @@
+@model LG_Vagas.Models.Portal.Vaga
+@{
+    var detalhe = Url.Action("Vaga", "Portal", new { id = Model.Id });
+    var local = string.Join(" · ", new[] { Model.Modalidade, Model.Cidade }.Where(valor => !string.IsNullOrWhiteSpace(valor)));
+}
+<article class="vagas-item">
+    <span class="vagas-item-marca" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.Empresa) ? "V" : Model.Empresa.Trim()[..1].ToUpperInvariant())</span>
+    <div class="vagas-item-descricao">
+        <div class="vagas-item-titulo">
+            <h2><a href="@detalhe" data-vaga-titulo>@Model.Titulo</a></h2>
+            <span class="lv-demo-tag" hidden="@(!Model.Demonstracao)">Exemplo</span>
+        </div>
+        <p data-vaga-empresa>@Model.Empresa</p>
+        <p class="vagas-item-local" hidden="@(local.Length == 0)">@local</p>
+        <p class="vagas-item-salario" hidden="@string.IsNullOrWhiteSpace(Model.FaixaSalarial)">@Model.FaixaSalarial</p>
+    </div>
+    <div class="vagas-item-etiquetas">
+        @if (!string.IsNullOrWhiteSpace(Model.TipoContrato)) { <span>@Model.TipoContrato</span> }
+        @if (!string.IsNullOrWhiteSpace(Model.Modalidade)) { <span>@Model.Modalidade</span> }
+    </div>
+    <time class="vagas-item-data" datetime="@Model.CriadaEmUtc.ToString("O")">@Model.CriadaEmUtc.ToString("dd/MM/yyyy")</time>
+    <a class="btn btn-primary btn-sm vagas-item-detalhe" href="@detalhe">Ver vaga</a>
+</article>

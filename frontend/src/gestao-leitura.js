@@ -1,4 +1,5 @@
 import { dataLocal, elemento, formularioPost, link, preencherLista } from './previa.js';
+import { renderizarCandidaturas } from './candidaturas.js';
 
 export function renderizarGestao(pagina, base, dados) {
     const busca = seletor => pagina.querySelector(seletor);
@@ -38,14 +39,9 @@ export function renderizarGestao(pagina, base, dados) {
         case 'solicitar':
             busca('[data-previa-titulo]').textContent = dados.titulo;
             break;
-        case 'candidaturas': {
-            const vazio = elemento('div');
-            vazio.append(elemento('h2', '', 'Você ainda não enviou candidaturas'),
-                elemento('p', '', 'Explore as vagas disponíveis para começar.'),
-                link(base + 'novo/vagas', 'btn btn-primary', 'Explorar vagas'));
-            preencherLista(lista('candidaturas'), dados.itens, item => candidatura(item, portal), vazio);
+        case 'candidaturas':
+            renderizarCandidaturas(pagina, base, dados.itens);
             break;
-        }
         case 'anuncios':
             contagem('vagas', `Vagas publicadas (${dados.vagas.length})`);
             contagem('servicos', `Serviços publicados (${dados.servicos.length})`);
@@ -67,23 +63,6 @@ export function renderizarGestao(pagina, base, dados) {
             preencherLista(lista('recebidas'), dados.recebidas, item => solicitacao(item, portal, true), 'Nenhuma solicitação recebida.');
             break;
     }
-}
-
-function candidatura(item, portal) {
-    const vaga = item.vaga;
-    const href = portal + 'Vaga/' + vaga.id;
-    const cartao = elemento('div', 'lv-list-card');
-    const corpo = elemento('div', 'lv-list-body');
-    const titulo = elemento('h3');
-    titulo.append(link(href, '', vaga.titulo));
-    const tags = elemento('div', 'lv-tags');
-    tags.append(elemento('span', '', item.status));
-    corpo.append(titulo, elemento('p', 'lv-quiet', `${vaga.empresa} · Inscrita em ${dataLocal(item.criadaEmUtc)}`), tags);
-    cartao.append(elemento('div', 'lv-brand-icon', vaga.empresa.charAt(0).toUpperCase() || 'E'),
-        corpo, link(href, 'btn btn-sm btn-outline-primary', 'Ver vaga'));
-    if (item.podeCancelar) cartao.append(formularioPost(portal + 'CancelarCandidatura/' + item.id, 'Cancelar candidatura',
-        { classe: 'btn-outline-danger btn-sm' }));
-    return cartao;
 }
 
 function anuncio(item, portal, tipo) {

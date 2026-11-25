@@ -47,15 +47,12 @@ public sealed partial class PortalController : Controller
         View(await consulta.ResumoAsync(User, HttpContext.RequestAborted));
 
     [HttpGet("Vagas")]
-    public async Task<IActionResult> Vagas(string? busca, string? modalidade, [FromServices] ConsultaVagas consulta)
-    {
-        var vagas = await consulta.ListarAsync(busca, modalidade, HttpContext.RequestAborted);
-        return View(new VagasViewModel { Itens = vagas, Busca = busca, Modalidade = modalidade });
-    }
+    public async Task<IActionResult> Vagas([FromQuery] VagaFiltros filtros, [FromServices] ConsultaVagas consulta) =>
+        View(await consulta.ListarAsync(filtros, HttpContext.RequestAborted));
 
     [HttpGet("/novo/vagas")]
     [AllowAnonymous]
-    public IActionResult VagasPreview() => View();
+    public IActionResult VagasPreview([FromQuery] VagaFiltros filtros) => View(new VagasViewModel { Filtros = filtros });
 
     [HttpGet("Vaga/{id:guid}")]
     public async Task<IActionResult> Vaga(Guid id, [FromServices] ConsultaPortal consulta)
@@ -113,6 +110,7 @@ public sealed partial class PortalController : Controller
         ViewBag.Email = perfil.Email;
         ViewBag.UsuarioId = perfil.UsuarioId;
         ViewBag.TemCurriculo = perfil.TemCurriculo;
+        ViewBag.PerfilSalvo = perfil.Perfil;
         ViewBag.TemPerfil = perfil.TemPerfil;
         return View(nameof(Perfil), model);
     }

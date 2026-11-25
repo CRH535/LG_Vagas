@@ -13,18 +13,19 @@ public sealed class VagasController(ConsultaVagas consulta) : ControllerBase
 {
     [HttpGet]
     [AllowAnonymous]
-    public async Task<ActionResult<VagasResposta>> Listar(string? busca, string? modalidade, CancellationToken cancellationToken)
+    public async Task<ActionResult<CatalogoVagasResposta>> Listar([FromQuery] VagaFiltros filtros, CancellationToken cancellationToken)
     {
-        var vagas = await consulta.ListarAsync(busca, modalidade, cancellationToken);
-        return new VagasResposta(vagas.Select(VagaResumo.De).ToArray());
+        var catalogo = await consulta.ListarAsync(filtros, cancellationToken);
+        return new CatalogoVagasResposta(catalogo.Itens.Select(VagaResumo.De).ToArray(), catalogo.Areas, JobOptions.Contratos.Concat(catalogo.Contratos).Distinct().ToArray(), catalogo.Experiencias);
     }
 }
 
 public sealed record VagasResposta(IReadOnlyList<VagaResumo> Itens);
+public sealed record CatalogoVagasResposta(IReadOnlyList<VagaResumo> Itens, IReadOnlyList<string> Areas, IReadOnlyList<string> Contratos, IReadOnlyList<string> Experiencias);
 
 public sealed record VagaResumo(Guid Id, string Titulo, string Empresa, string? Cidade,
-    string Modalidade, string TipoContrato, string? FaixaSalarial, bool Demonstracao)
+    string Modalidade, string TipoContrato, string? FaixaSalarial, bool Demonstracao, DateTime CriadaEmUtc)
 {
     internal static VagaResumo De(Vaga vaga) => new(vaga.Id, vaga.Titulo, vaga.Empresa, vaga.Cidade,
-        vaga.Modalidade, vaga.TipoContrato, vaga.FaixaSalarial, vaga.Demonstracao);
+        vaga.Modalidade, vaga.TipoContrato, vaga.FaixaSalarial, vaga.Demonstracao, vaga.CriadaEmUtc);
 }

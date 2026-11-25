@@ -8,8 +8,8 @@ export default defineConfig({
         emptyOutDir: false,
         lib: {
             entry: {
-                vagas: 'src/vagas.js', portal: 'src/portal.js', conta: 'src/conta.js',
-                gestao: 'src/gestao.js', admin: 'src/admin.js', sair: 'src/sair.js',
+                vagas: 'src/vagas.js', portal: 'src/portal.js', conta: 'src/conta.js', painel: 'src/painel.js',
+                gestao: 'src/gestao.js', admin: 'src/admin.js', sair: 'src/sair.js', candidaturas: 'src/candidaturas.js',
             },
             formats: ['es'],
             fileName: (_, nome) => nome + '.js',

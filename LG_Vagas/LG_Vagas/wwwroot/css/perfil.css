@@ -1,0 +1,206 @@
+.portal-page.perfil-pagina {
+    padding-top: 1.15rem;
+    padding-bottom: 2rem;
+}
+
+.perfil-cartao {
+    --bs-danger-rgb: 255, 155, 168;
+    background: var(--painel-fundo);
+    border: 1px solid var(--painel-linha);
+    border-radius: .85rem;
+    overflow: hidden;
+}
+
+.perfil-capa {
+    min-height: clamp(8.5rem, 20vw, 17rem);
+    background:
+        linear-gradient(180deg, #0c17282b, #0b14289c),
+        url("../images/cidade-lago.webp") center 37% / cover no-repeat #223d5b;
+}
+
+.perfil-cabecalho {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
+    padding: 0 clamp(1rem, 2.5vw, 2rem) 1rem;
+}
+
+.perfil-avatar {
+    z-index: 0;
+    display: grid;
+    width: clamp(5.5rem, 11vw, 8.75rem);
+    aspect-ratio: 1;
+    place-items: center;
+    align-self: start;
+    margin-top: -2.75rem;
+    border: .35rem solid var(--painel-fundo);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #2f698f, #243c61 78%);
+    color: #f1f7ff;
+    font-size: clamp(1.7rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.perfil-identidade { padding-top: .9rem; }
+.perfil-identidade-nome, .perfil-acoes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem .65rem;
+}
+
+.perfil-identidade h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.perfil-visibilidade {
+    padding: .22rem .6rem;
+    border: 1px solid #415575;
+    border-radius: 100vw;
+    background: #263951;
+    color: #c4d9f7;
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.perfil-visibilidade[data-publico="true"] {
+    background: #1c433c;
+    border-color: #356859;
+    color: #a5f0d1;
+}
+
+.perfil-identidade p { margin: .22rem 0 0; }
+.perfil-cargo { color: #d2e0f5; }
+.perfil-local { color: var(--painel-auxiliar); font-size: .875rem; }
+.perfil-acoes { justify-content: flex-end; }
+.perfil-acoes .btn { padding-inline: .8rem; font-size: .875rem; }
+
+.perfil-compartilhar { max-width: 37rem; margin: 0 2rem .75rem; }
+.perfil-copia-status { color: #a5f0d1; font-size: .875rem; }
+
+.perfil-abas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-inline: clamp(.65rem, 2.5vw, 2rem);
+    border-block: 1px solid var(--painel-linha);
+    gap: .35rem;
+    scrollbar-width: thin;
+}
+
+.perfil-abas button {
+    min-height: 44px;
+    padding: .65rem .75rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--painel-auxiliar);
+    white-space: nowrap;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.perfil-abas button:hover, .perfil-abas button.active { color: var(--painel-link); }
+.perfil-abas button.active { border-bottom-color: #5498f4; }
+.perfil-abas button:focus-visible { outline-offset: -3px; }
+
+.perfil-conteudo { padding: clamp(1rem, 2.5vw, 2rem); }
+.perfil-conteudo p { color: var(--painel-auxiliar); }
+
+.perfil-visao {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+    align-items: start;
+    gap: clamp(1rem, 4vw, 3rem);
+}
+
+.perfil-informacoes {
+    padding: .85rem 1rem;
+    border: 1px solid #30465f;
+    border-radius: .7rem;
+    background: #1b2a3e;
+}
+
+.perfil-informacoes dl { display: grid; gap: .7rem; }
+.perfil-informacoes dt { color: var(--painel-texto); font-size: .875rem; }
+.perfil-informacoes dt span {
+    margin-inline-start: .2rem;
+    padding: .12rem .4rem;
+    border-radius: .3rem;
+    background: #2c415b;
+    color: #c4d9f7;
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.perfil-informacoes dd {
+    margin: .1rem 0 0;
+    color: var(--painel-auxiliar);
+    font-size: .875rem;
+}
+
+.perfil-habilidades-resumo {
+    margin-top: 1.4rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--painel-linha);
+}
+
+.perfil-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.perfil-etiquetas li {
+    min-width: 0;
+    max-width: 100%;
+    padding: .35rem .7rem;
+    border: 1px solid #3d5778;
+    border-radius: 1.1rem;
+    background: #223751;
+    color: #c6defe;
+    font-size: .875rem;
+}
+
+.perfil-edicao {
+    margin-top: 1rem;
+    scroll-margin-top: 1rem;
+}
+
+.perfil-edicao summary {
+    padding: .85rem clamp(1rem, 2.5vw, 2rem);
+    color: var(--painel-link);
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.perfil-edicao summary:focus-visible { outline-offset: -4px; }
+.perfil-edicao[open] summary { border-bottom: 1px solid var(--painel-linha); }
+.perfil-edicao-conteudo { padding: 1.1rem clamp(1rem, 2.5vw, 2rem); }
+.perfil-edicao-conteudo form, .perfil-painel-curriculo { max-width: 49rem; }
+.perfil-edicao .validation-summary-valid { display: none; }
+.perfil-link-legado {
+    display: inline-block;
+    margin-top: .75rem;
+    color: var(--painel-link);
+    font-size: .875rem;
+}
+
+@media (max-width: 860px) {
+    .perfil-cabecalho { grid-template-columns: auto minmax(0, 1fr); }
+    .perfil-acoes { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+@media (max-width: 610px) {
+    .perfil-cabecalho { gap: .7rem; }
+    .perfil-acoes { gap: .4rem; }
+    .perfil-compartilhar { margin-inline: 1rem; }
+    .perfil-abas { flex-wrap: wrap; gap: 0 .2rem; }
+    .perfil-abas button { padding-inline: .6rem; }
+    .perfil-visao { grid-template-columns: 1fr; }
+}

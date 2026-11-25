@@ -1,0 +1,115 @@
+@model LG_Vagas.Models.Portal.PortalHomeViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@{
+    var carregar = ViewData["CarregarPainel"] is true;
+    var usarApi = ViewData["PainelApi"] is true || (carregar && Configuration.GetValue("Frontend:UsarApiNaNavegacao", true));
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var paginaInicial = ViewData["LayoutPainel"] as string == "inicio";
+    var nome = carregar && autenticado ? "Minha conta" : Model.Nome;
+    var inicial = string.IsNullOrWhiteSpace(nome) ? "V" : nome.Trim()[..1].ToUpperInvariant();
+    string? Destino(string rota, string acao, string controlador = "Portal") =>
+        usarApi ? Url.Content("~/novo/" + rota) : Url.Action(acao, controlador);
+}
+<div class="portal-page painel" data-painel data-carregar="@(carregar ? Url.Content("~/") : null)"
+     data-vaga-url="@(usarApi ? Url.Content("~/novo/vagas/") : Url.Content("~/Portal/Vaga/"))"
+     data-servico-url="@(usarApi ? Url.Content("~/novo/servicos/") : Url.Content("~/Portal/Servico/"))"
+     data-perfil-url="@(usarApi ? Url.Content("~/novo/portfolio/") : Url.Content("~/Portal/Portfolio/"))">
+    <aside class="painel-lateral" aria-label="Área pessoal">
+        <section class="painel-caixa painel-perfil">
+            <div class="painel-capa"></div>
+            <div class="painel-perfil-conteudo">
+                <span class="painel-avatar painel-avatar-perfil" data-avatar aria-hidden="true">@inicial</span>
+                <h2 data-nome>@nome</h2>
+                @if (autenticado)
+                {
+                    <p>Perfil profissional</p>
+                }
+                <a class="btn btn-outline-primary btn-sm w-100 painel-perfil-link" href="@Destino("perfil", "Perfil")">@(autenticado ? "Ver meu perfil" : "Criar meu perfil")</a>
+            </div>
+        </section>
+        <nav class="painel-atalhos" aria-label="Atalhos pessoais">
+            <a asp-controller="Home" asp-action="Index" aria-current="@(paginaInicial ? "page" : null)"><svg aria-hidden="true"><use href="#painel-inicio"/></svg>Início</a>
+            <a href="@Destino("perfil", "Perfil")"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Perfil</a>
+            <a href="@Destino("gestao/Candidaturas", "Candidaturas")"><svg aria-hidden="true"><use href="#painel-lista"/></svg>Minhas candidaturas</a>
+            <a href="@Destino("gestao/MeusAnuncios", "MeusAnuncios")"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Meus anúncios</a>
+            <a href="@Destino("favoritos", "Salvas")"><svg aria-hidden="true"><use href="#painel-salvo"/></svg>Vagas salvas</a>
+            <a href="@Destino("gestao/MinhasSolicitacoes", "MinhasSolicitacoes")"><svg aria-hidden="true"><use href="#painel-servico"/></svg>Serviços solicitados</a>
+            @if (User.IsInRole("Administrador"))
+            {
+                <a href="@Destino("admin", "Index", "Admin")"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Administração</a>
+            }
+            else if (!autenticado)
+            {
+                <a href="@Destino("admin/acesso", "Index", "AdminAcesso")"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Administração</a>
+            }
+        </nav>
+    </aside>
+    <div class="painel-centro">
+        <section class="painel-caixa painel-publicar" aria-labelledby="painel-publicar-titulo">
+            <div class="painel-publicar-cabecalho">
+                <span class="painel-avatar" data-avatar aria-hidden="true">@inicial</span>
+                <h2 id="painel-publicar-titulo">O que você quer divulgar?</h2>
+            </div>
+            <div class="painel-publicar-acoes">
+                <a href="@Destino("gestao/PublicarVaga", "PublicarVaga")"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Publicar vaga</a>
+                <a href="@Destino("gestao/PublicarServico", "PublicarServico")"><svg aria-hidden="true"><use href="#painel-servico"/></svg>Anunciar serviço</a>
+            </div>
+        </section>
+        <section class="painel-caixa painel-feed" aria-labelledby="painel-titulo">
+            <h1 id="painel-titulo">Novas oportunidades para você</h1>
+            <div class="painel-feed-nav">
+                <div class="painel-filtros" role="group" aria-label="Filtrar oportunidades recentes" hidden>
+                    <button type="button" data-filtro="todos" aria-pressed="true">Todas</button>
+                    <button type="button" data-filtro="vagas" aria-pressed="false">Vagas</button>
+                    <button type="button" data-filtro="servicos" aria-pressed="false">Serviços</button>
+                </div>
+                <a data-ver-catalogo href="@Destino("vagas", "Vagas")" data-vagas-url="@Destino("vagas", "Vagas")"
+                   data-servicos-url="@Destino("servicos", "Servicos")">Ver todas as vagas</a>
+            </div>
+            @if (carregar)
+            {
+                <noscript><p class="painel-estado">Acesse Vagas ou Serviços pelo menu para consultar os anúncios.</p></noscript>
+            }
+            <p class="painel-estado" data-painel-estado role="status" hidden="@(!carregar)">Carregando oportunidades…</p>
+            <div class="painel-feed-lista" data-feed hidden="@carregar">
+                @foreach (var vaga in Model.Vagas)
+                {
+                    <div data-tipo="vagas"><partial name="_VagaCard" model="vaga" /></div>
+                }
+                @foreach (var servico in Model.Servicos)
+                {
+                    <div data-tipo="servicos"><partial name="_ServicoCard" model="servico" /></div>
+                }
+                <p class="painel-estado" data-feed-vazio hidden="@(Model.Vagas.Count + Model.Servicos.Count > 0)">Ainda não há oportunidades para exibir.</p>
+            </div>
+        </section>
+    </div>
+    <aside class="painel-direita" aria-label="Atividade da comunidade">
+        <section class="painel-caixa painel-resumo" aria-labelledby="painel-resumo-titulo">
+            <h2 id="painel-resumo-titulo">Visão geral</h2>
+            <ul class="painel-metricas">
+                <li><svg aria-hidden="true"><use href="#painel-vaga"/></svg><span>Vagas disponíveis</span><strong data-total-vagas>@(carregar ? "—" : Model.TotalVagas.ToString())</strong></li>
+                <li><svg aria-hidden="true"><use href="#painel-servico"/></svg><span>Serviços publicados</span><strong data-total-servicos>@(carregar ? "—" : Model.TotalServicos.ToString())</strong></li>
+                <li><svg aria-hidden="true"><use href="#painel-perfil"/></svg><span>Perfis públicos</span><strong data-total-perfis>@(carregar ? "—" : Model.TotalProfissionais.ToString())</strong></li>
+                @if (autenticado)
+                {
+                    <li><svg aria-hidden="true"><use href="#painel-lista"/></svg><span>Minhas candidaturas</span><strong data-total-candidaturas>@(carregar ? "—" : Model.MinhasCandidaturas.ToString())</strong></li>
+                }
+            </ul>
+        </section>
+        <section class="painel-caixa painel-profissionais" aria-labelledby="painel-profissionais-titulo">
+            <h2 id="painel-profissionais-titulo">Profissionais em destaque</h2>
+            <ul data-profissionais>
+                @foreach (var perfil in Model.Profissionais)
+                {
+                    <li>
+                        <span class="painel-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(perfil.Nome) ? "P" : perfil.Nome.Trim()[..1].ToUpperInvariant())</span>
+                        <div><strong>@perfil.Nome</strong><span>@(perfil.Titulo ?? perfil.Cidade)</span></div>
+                        <a class="btn btn-outline-primary btn-sm" asp-controller="Portal" asp-action="Portfolio" asp-route-id="@perfil.Id" aria-label="Ver perfil de @perfil.Nome">Ver perfil</a>
+                    </li>
+                }
+            </ul>
+            <p class="painel-estado" data-profissionais-estado hidden="@(Model.Profissionais.Count > 0)">@(carregar ? "Carregando perfis…" : "Ainda não há perfis públicos em destaque.")</p>
+        </section>
+    </aside>
+</div>

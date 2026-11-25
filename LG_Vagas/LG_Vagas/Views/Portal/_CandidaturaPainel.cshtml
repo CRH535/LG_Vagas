@@ -1,0 +1,54 @@
+@using LG_Vagas.Data
+@using LG_Vagas.Models.Portal
+@model Candidatura
+@{
+    var vaga = Model.Vaga;
+    var apresentacao = CandidaturaApresentacao.De(Model.Status);
+    var resultado = apresentacao.Grupo is "aprovadas" or "recusadas";
+    var previa = ViewData["PreviaGestao"] is true;
+    var podeCancelar = !previa && Model.Status != "Cancelada" && PortalStatus.PodeAlterarCandidatura(Model.Status, "Cancelada");
+    var descricao = string.Join(" · ", new[] { vaga.Cidade, vaga.Modalidade, vaga.TipoContrato }
+        .Where(valor => !string.IsNullOrWhiteSpace(valor)));
+    var verVaga = vaga.ExcluidaEmUtc is null;
+}
+<article class="candidatura" data-candidatura-grupo="@apresentacao.Grupo">
+    <header class="candidatura-cabecalho">
+        <div class="candidatura-vaga">
+            <span class="candidatura-marca" aria-hidden="true">@(string.IsNullOrWhiteSpace(vaga.Empresa) ? "V" : vaga.Empresa.Trim()[..1].ToUpperInvariant())</span>
+            <div>
+                <h2 data-candidatura-titulo>@vaga.Titulo</h2>
+                <p data-candidatura-empresa>@vaga.Empresa</p>
+                <p class="candidatura-meta" data-candidatura-descricao>@descricao</p>
+                <p class="candidatura-meta">Enviada em <time data-candidatura-enviada datetime="@Model.CriadaEmUtc.ToString("O")">@Model.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</time></p>
+            </div>
+        </div>
+        <div class="candidatura-status">
+            <span class="candidatura-etiqueta" data-candidatura-status>@apresentacao.Rotulo</span>
+            <span class="candidatura-meta" data-candidatura-atualizacao hidden="@(Model.AtualizadaEmUtc == default)">
+                Atualizada em <time datetime="@Model.AtualizadaEmUtc.ToString("O")">@Model.AtualizadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</time>
+            </span>
+        </div>
+    </header>
+    <details class="candidatura-detalhes">
+        <summary>
+            <span class="candidatura-nota" data-candidatura-nota>@apresentacao.Nota</span>
+            <span class="btn btn-sm btn-outline-primary candidatura-acao">
+                <span data-candidatura-acao>@(resultado ? "Ver resultado" : "Ver candidatura")</span>
+                <span>Ocultar detalhes</span>
+            </span>
+        </summary>
+        <div class="candidatura-conteudo">
+            <h3>Mensagem enviada</h3>
+            <p class="lv-preline" data-candidatura-mensagem>@(string.IsNullOrWhiteSpace(Model.Mensagem) ? "Você não enviou uma mensagem." : Model.Mensagem)</p>
+            <div class="candidatura-acoes">
+                <a asp-controller="Portal" asp-action="Vaga" asp-route-id="@vaga.Id" class="btn btn-sm btn-outline-primary" data-candidatura-ver-vaga hidden="@(!verVaga)">Ver vaga</a>
+                @if (podeCancelar)
+                {
+                    <form asp-controller="Portal" asp-action="CancelarCandidatura" asp-route-id="@Model.Id" method="post" asp-antiforgery="true">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancelar candidatura</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </details>
+</article>

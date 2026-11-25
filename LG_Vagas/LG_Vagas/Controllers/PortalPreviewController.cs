@@ -9,7 +9,7 @@ namespace LG_Vagas.Controllers;
 public sealed class PortalPreviewController : Controller
 {
     [HttpGet("portal")]
-    public IActionResult Resumo() => Pagina("resumo", "Painel de oportunidades", "portal/resumo", "Index");
+    public IActionResult Resumo() => View("Painel");
 
     [HttpGet("vagas/{id:guid}")]
     public IActionResult Vaga(Guid id) => Pagina("vaga", "Detalhes da vaga", $"vagas/{id}", "Vaga", id);

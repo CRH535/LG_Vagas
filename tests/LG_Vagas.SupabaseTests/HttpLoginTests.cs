@@ -105,7 +105,7 @@ public static class HttpLoginTests
 
         using var apiAnon = Client();
         var home = await apiAnon.GetStringAsync("/");
-        Check(new[] { "/novo/portal", "/novo/vagas", "/novo/servicos", "/novo/perfil",
+        Check(new[] { "/novo/vagas", "/novo/servicos", "/novo/perfil",
             "/novo/entrar", "/novo/cadastro", "/novo/admin/acesso" }.All(url => home.Contains($"href=\"{url}\"")),
             "home and primary navigation lead to the API-backed pages by default");
         var configuracao = factory.Services.GetRequiredService<IConfiguration>();

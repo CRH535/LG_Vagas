@@ -50,6 +50,7 @@ function ligarFormulario(form, enviar) {
         botao.textContent = 'Aguarde…';
         form.setAttribute('aria-busy', 'true');
         aviso.hidden = true;
+        if (tela === 'perfil') form.after(aviso);
         try { await enviar(form); }
         catch (erro) { tratarErro(erro); }
         finally {
@@ -62,7 +63,39 @@ function ligarFormulario(form, enviar) {
 
 function mostrarPerfil(dados) {
     procurar('[data-conta-nome]').textContent = dados.nome;
-    procurar('[data-conta-email]').textContent = dados.email ?? '';
+    procurar('[data-conta-email]').textContent = dados.email || '—';
+    procurar('[data-perfil-iniciais]').textContent = dados.nome.trim().split(/\s+/u)
+        .slice(0, 2).map(palavra => palavra.charAt(0)).join('').toUpperCase();
+    for (const campo of pagina.querySelectorAll('[data-perfil-texto]')) {
+        const texto = dados.perfil[campo.dataset.perfilTexto]?.trim();
+        campo.textContent = texto || campo.dataset.vazio || '';
+        campo.hidden = !texto && campo.dataset.vazio === undefined;
+    }
+
+    const habilidades = (dados.perfil.competencias ?? '').split(/[,;\r\n]/u)
+        .map(habilidade => habilidade.trim()).filter(Boolean);
+    for (const lista of pagina.querySelectorAll('[data-perfil-habilidades]')) {
+        lista.replaceChildren(...habilidades.map(habilidade => {
+            const item = document.createElement('li');
+            item.textContent = habilidade;
+            return item;
+        }));
+    }
+    for (const mensagem of pagina.querySelectorAll('[data-perfil-habilidades-vazio]')) {
+        mensagem.hidden = habilidades.length > 0;
+    }
+
+    const publico = dados.temPerfil && dados.perfil.publico;
+    const visibilidade = procurar('[data-perfil-visibilidade]');
+    visibilidade.dataset.publico = String(publico);
+    visibilidade.textContent = publico ? 'Portfólio público' : 'Portfólio privado';
+    visibilidade.hidden = false;
+    procurar('[data-perfil-compartilhar]').hidden = !publico;
+    if (!publico) {
+        procurar('[data-perfil-compartilhar-opcoes]').hidden = true;
+        procurar('[data-perfil-copia-status]').hidden = true;
+    }
+
     const form = procurar('#editar-perfil');
     for (const campo of form.querySelectorAll('input[name]:not([type=hidden]), textarea[name]')) {
         const nome = campo.name.charAt(0).toLowerCase() + campo.name.slice(1);

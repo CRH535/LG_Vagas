@@ -1,0 +1,15 @@
+@using LG_Vagas.Models.Portal
+@{
+    ViewData["Title"] = "Painel de oportunidades";
+    ViewData["LayoutPainel"] = "portal";
+    ViewData["CarregarPainel"] = true;
+    ViewData["PainelApi"] = true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+}
+<partial name="~/Views/Portal/_Painel.cshtml" model="new PortalHomeViewModel()" />
+@section Scripts {
+    <script type="module" src="~/frontend/painel.js" asp-append-version="true"></script>
+}

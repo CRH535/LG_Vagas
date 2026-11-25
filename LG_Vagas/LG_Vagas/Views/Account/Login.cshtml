@@ -1,44 +1,78 @@
 @model LG_Vagas.Models.Account.LoginViewModel
 @{
     ViewData["Title"] = "Entrar";
+    ViewData["LayoutLogin"] = true;
 }
 @section Styles {
-    <link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 }
 
-<section class="auth-wrap" aria-labelledby="auth-heading">
-    <div class="auth-intro">
-        <span class="auth-kicker"><partial name="_SiteLogo" /></span>
-        <h1 id="auth-heading">Boas oportunidades começam com conexões.</h1>
-        <p>Acesse sua conta e acompanhe as próximas etapas da sua jornada profissional.</p>
-        <div class="auth-points">Uma plataforma feita para conectar sua cidade.</div>
+<section class="login-card" aria-labelledby="auth-heading">
+    <header class="login-brand">
+        <a asp-controller="Home" asp-action="Index" aria-label="LG Vagas, início">
+            <span class="login-brand-symbol" aria-hidden="true">
+                <img src="~/images/logo-banner.png" asp-append-version="true" alt="" />
+            </span>
+            LG <span>Vagas</span>
+        </a>
+        <p>Pessoas · Oportunidades · Serviços</p>
+    </header>
+
+    <div class="login-heading">
+        <h1 id="auth-heading">Bem-vindo de volta</h1>
+        <p>Faça login para continuar</p>
     </div>
-    <div class="auth-card">
-        <h2>Bem-vindo de volta</h2>
-        <p class="auth-subtitle">Entre com seu e-mail e sua senha.</p>
-        <p id="auth-return-message" class="alert alert-info" role="status" hidden></p>
-        <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" autocomplete="on">
-            <input asp-for="ReturnUrl" type="hidden" />
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2" role="alert"></div>
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
+
+    <p id="auth-return-message" class="alert alert-info" role="status" hidden></p>
+    @if (ViewData["PreviaConta"] is not null)
+    {
+        <p id="conta-previa-aviso" class="alert" role="status" hidden></p>
+    }
+
+    <form asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true" autocomplete="on">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger login-validation" role="alert"></div>
+
+        <div class="login-field">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" placeholder="seu@email.com" autocomplete="email" inputmode="email" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="login-field">
+            <label asp-for="Senha" class="form-label"></label>
+            <div class="login-password">
+                <input asp-for="Senha" class="form-control" placeholder="Sua senha" autocomplete="current-password" />
+                <button class="login-password-toggle" type="button" aria-controls="Senha" aria-label="Mostrar senha" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                        <path class="login-password-slash" d="m4 3 16 18" />
+                    </svg>
+                </button>
             </div>
-            <div class="mb-3">
-                <label asp-for="Senha" class="form-label"></label>
-                <input asp-for="Senha" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="Senha" class="text-danger small"></span>
-            </div>
-            <div class="form-check mb-4">
-                <input asp-for="LembrarMe" class="form-check-input" />
-                <label asp-for="LembrarMe" class="form-check-label"></label>
-            </div>
-            <button class="btn btn-primary w-100 auth-submit" type="submit">Entrar</button>
-        </form>
-        <p class="auth-switch">Ainda não tem conta? <a asp-controller="Account" asp-action="Register" data-conta-link="novo/cadastro">Cadastre-se</a></p>
+            <span asp-validation-for="Senha" class="text-danger small"></span>
+        </div>
+
+        <div class="form-check login-remember">
+            <input asp-for="LembrarMe" class="form-check-input" />
+            <label asp-for="LembrarMe" class="form-check-label">Lembrar de mim</label>
+        </div>
+
+        <button class="btn btn-primary login-submit" type="submit">Entrar</button>
+    </form>
+
+    <p class="login-register">Não tem uma conta? <a asp-controller="Account" asp-action="Register" data-conta-link="novo/cadastro">Criar conta</a></p>
+    <div class="login-card-links">
+        <a asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>
+        @if (ViewData["PreviaConta"] is not null)
+        {
+            <a href="@ViewData["PreviaLegado"]">Abrir a tela original</a>
+        }
     </div>
 </section>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/login.js" asp-append-version="true"></script>
 }

@@ -52,6 +52,7 @@ public abstract class LGVagasDbContext(DbContextOptions options) : DbContext(opt
         vaga.Property(x => x.EmpresaId).HasColumnName("company_id");
         vaga.HasOne<Empresa>().WithMany().HasForeignKey(x => x.EmpresaId).OnDelete(DeleteBehavior.NoAction);
         vaga.Property(x => x.Categoria).HasColumnName("category");
+        vaga.Property(x => x.NivelExperiencia).HasColumnName("experience_level");
         vaga.Property(x => x.Titulo).HasColumnName("title");
         vaga.Property(x => x.Empresa).HasColumnName("company_name");
         vaga.Property(x => x.Cidade).HasColumnName("city");
@@ -98,6 +99,7 @@ public abstract class LGVagasDbContext(DbContextOptions options) : DbContext(opt
         candidatura.Property(x => x.Mensagem).HasColumnName("cover_message");
         candidatura.Property(x => x.Status).HasColumnName("status").HasConversion(v => PortalStatus.CandidaturaBanco(v), v => PortalStatus.CandidaturaTela(v));
         candidatura.Property(x => x.CriadaEmUtc).HasColumnName("applied_at");
+        candidatura.Property(x => x.AtualizadaEmUtc).HasColumnName("updated_at").ValueGeneratedOnAddOrUpdate();
 
         var salva = modelBuilder.Entity<VagaSalva>(); salva.ToTable("saved_jobs");
         salva.HasKey(x => new { x.UsuarioId, x.VagaId });

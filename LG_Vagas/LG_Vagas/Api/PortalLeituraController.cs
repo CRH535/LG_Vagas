@@ -20,7 +20,7 @@ public sealed class PortalLeituraController(ConsultaPortal consulta, SupabaseAcc
         var resumo = await consulta.ResumoAsync(User, ct);
         return new(resumo.Nome, User.Identity?.IsAuthenticated == true, resumo.TotalVagas, resumo.TotalServicos,
             resumo.MinhasCandidaturas, resumo.Vagas.Select(VagaResumo.De).ToArray(),
-            resumo.Servicos.Select(ServicoResumo.De).ToArray());
+            resumo.Servicos.Select(ServicoResumo.De).ToArray(), resumo.TotalProfissionais, resumo.Profissionais);
     }
 
     [HttpGet("vagas/{id:guid}")]
@@ -65,7 +65,8 @@ public sealed class PortalLeituraController(ConsultaPortal consulta, SupabaseAcc
 }
 
 public sealed record ResumoPortalResposta(string Nome, bool Autenticado, int TotalVagas, int TotalServicos,
-    int MinhasCandidaturas, IReadOnlyList<VagaResumo> Vagas, IReadOnlyList<ServicoResumo> Servicos);
+    int MinhasCandidaturas, IReadOnlyList<VagaResumo> Vagas, IReadOnlyList<ServicoResumo> Servicos,
+    int TotalProfissionais, IReadOnlyList<ProfissionalDestaque> Profissionais);
 public sealed record DetalheVagaResposta(VagaResumo Vaga, string Descricao, string? Requisitos, bool Ativa,
     bool Autenticado, bool Titular, bool JaCandidatou, bool Salva);
 public sealed record ServicosResposta(IReadOnlyList<ServicoResumo> Itens);

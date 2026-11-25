@@ -5,6 +5,7 @@ public sealed class Vaga
     public Guid Id { get; set; } = Guid.NewGuid();
     public Guid EmpresaId { get; set; }
     public string Categoria { get; set; } = "Geral";
+    public string? NivelExperiencia { get; set; }
     public DateTime? ExcluidaEmUtc { get; set; }
     [Required, StringLength(100, MinimumLength = 5)] public string Titulo { get; set; } = "";
     [Required, StringLength(100)] public string Empresa { get; set; } = "";

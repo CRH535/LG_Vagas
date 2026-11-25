@@ -1,6 +1,8 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
-    var usarApi = Configuration.GetValue("Frontend:UsarApiNaNavegacao", true);
+    var layoutLogin = ViewData["LayoutLogin"] is true;
+    var layoutPainel = ViewData["LayoutPainel"] is string;
+    var usarApi = ViewData["PainelApi"] is true || Configuration.GetValue("Frontend:UsarApiNaNavegacao", true);
     string Destino(string previa, string controller, string action) =>
         usarApi ? Url.Content("~/novo/" + previa) : Url.Action(action, controller)!;
 }
@@ -12,6 +14,8 @@
     <meta name="description" content="LG Vagas: encontre oportunidades de emprego, divulgue serviços e apresente seu perfil profissional." />
     <meta name="theme-color" content="#0c111a" />
     <title>@ViewData["Title"] - LG Vagas</title>
+    @if (!layoutLogin && !layoutPainel)
+    {
     <script>
         // Padrão escuro. A preferência é guardada somente neste navegador.
         try {
@@ -19,14 +23,21 @@
                 localStorage.getItem('lgvagas-theme') === 'light' ? 'light' : 'dark');
         } catch (_) { document.documentElement.setAttribute('data-bs-theme', 'dark'); }
     </script>
+    }
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LG_Vagas.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
+<body class="@(layoutLogin ? "login-page" : layoutPainel ? "painel-pagina" : null)">
     <a class="lv-skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    @if (layoutPainel)
+    {
+        <partial name="_PainelCabecalho" />
+    }
+    else if (!layoutLogin)
+    {
     <header>
         <nav class="navbar navbar-expand-xl border-bottom box-shadow mb-3 lv-navbar">
             <div class="container-fluid">
@@ -82,8 +93,9 @@
             </div>
         </nav>
     </header>
-    <div class="container lv-main-container">
-        <main id="conteudo-principal" role="main" class="pb-3"
+    }
+    <div class="@(layoutLogin ? "login-shell" : "container lv-main-container")">
+        <main id="conteudo-principal" role="main" class="@(layoutLogin ? null : "pb-3")"
               data-conta-previa="@ViewData["PreviaConta"]" data-conta-base="@(ViewData["PreviaConta"] is null ? null : Url.Content("~/"))"
               data-gestao-previa="@(ViewData["PreviaGestao"] is true ? "true" : null)"
               data-gestao-base="@(ViewData["PreviaGestao"] is true ? Url.Content("~/") : null)"
@@ -96,14 +108,20 @@
             @if (TempData["Sucesso"] is string sucesso) { <div class="alert alert-success" role="status">@sucesso</div> }
             @if (TempData["Info"] is string aviso) { <div class="alert alert-info" role="status">@aviso</div> }
             @if (TempData["Erro"] is string erro) { <div class="alert alert-danger" role="alert">@erro</div> }
-            @if (ViewData["PreviaConta"] is not null)
+            @if (!layoutLogin && ViewData["PreviaConta"] is not null)
             {
-                <p><a href="@ViewData["PreviaLegado"]">Abrir a tela original</a></p>
+                @if (ViewData["PreviaConta"] as string != "perfil")
+                {
+                    <p><a href="@ViewData["PreviaLegado"]">Abrir a tela original</a></p>
+                }
                 <p id="conta-previa-aviso" class="alert" role="status" hidden></p>
             }
             @if (ViewData["PreviaGestao"] is true)
             {
-                <p><a href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a></p>
+                @if (ViewData["PreviaTela"] as string != "candidaturas")
+                {
+                    <p><a href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a></p>
+                }
                 <p class="alert" role="status" tabindex="-1" data-gestao-aviso hidden></p>
             }
             @if (ViewData["PreviaAdmin"] is true)
@@ -120,14 +138,32 @@
             {
                 @RenderBody()
             }
+            @if (ViewData["PreviaTela"] as string == "candidaturas")
+            {
+                <a class="candidaturas-legado" href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a>
+            }
         </main>
     </div>
 
+    @if (layoutLogin)
+    {
+        <footer class="login-footer">
+            <span>&copy; 2026 LG Vagas</span>
+            <nav aria-label="Links do rodapé">
+                <a asp-controller="Home" asp-action="Index">Início</a>
+                <a href="@Destino("vagas", "Portal", "Vagas")">Vagas</a>
+                <a href="@Destino("servicos", "Portal", "Servicos")">Serviços</a>
+            </nav>
+        </footer>
+    }
+    else
+    {
     <footer class="border-top footer text-muted lv-footer">
         <div class="container">
             &copy; 2026 - LG Vagas - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
         </div>
     </footer>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/auth-return.js" asp-append-version="true"></script>

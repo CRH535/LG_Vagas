@@ -1,53 +1,168 @@
 @model LG_Vagas.Models.Portal.EditarPerfilForm
-@{ ViewData["Title"] = "Meu perfil profissional"; var previa = ViewData["PreviaConta"] is not null; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page lv-narrow">
-    <div class="lv-page-header">
-        <div><div class="lv-overline">SUA TRAJETÓRIA</div><h1>Perfil profissional</h1><p>Seu LinkedIn como referência para apresentar quem você é e o que faz.</p></div>
-        <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Index" data-conta-link="novo/portal">Voltar ao painel</a>
-    </div>
-    <div class="lv-panel lv-form-panel">
-        <h2 data-conta-nome>@ViewBag.Nome</h2><p class="lv-quiet" data-conta-email>@ViewBag.Email</p>
-        <div class="lv-info-note mb-4">Revise os dados a partir do seu próprio LinkedIn. Você mantém estas informações manualmente; não há importação ou sincronização automática.</div>
-        <form asp-controller="Portal" asp-action="Perfil" method="post" asp-antiforgery="true" id="editar-perfil" hidden="@previa">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            <div class="mb-3"><label asp-for="TituloProfissional" class="form-label"></label><input asp-for="TituloProfissional" class="form-control" maxlength="200" /><span asp-validation-for="TituloProfissional" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="LinkedInUrl" class="form-label"></label><input asp-for="LinkedInUrl" class="form-control" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/seu-perfil" /><span asp-validation-for="LinkedInUrl" class="text-danger"></span></div>
-            <div class="lv-two-col">
-                <div class="mb-3"><label asp-for="Area" class="form-label"></label><input asp-for="Area" class="form-control" maxlength="90" /><span asp-validation-for="Area" class="text-danger"></span></div>
-                <div class="mb-3"><label asp-for="Cidade" class="form-label"></label><input asp-for="Cidade" class="form-control" maxlength="80" /><span asp-validation-for="Cidade" class="text-danger"></span></div>
+@using LG_Vagas.Models.Portal
+@{
+    ViewData["Title"] = "Meu perfil profissional";
+    ViewData["LayoutPainel"] = "perfil";
+    var previa = ViewData["PreviaConta"] is not null;
+    ViewData["PainelApi"] = previa;
+
+    var resumo = (ViewBag.PerfilSalvo as EditarPerfilForm) ?? Model;
+    string nome = ViewBag.Nome as string ?? "Meu perfil";
+    string email = ViewBag.Email as string ?? "";
+    var iniciais = string.Concat(nome.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Take(2).Select(palavra => palavra[..1])).ToUpperInvariant();
+    var habilidades = (resumo.Competencias ?? "").Split(new[] { ',', ';', '\r', '\n' },
+        StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    var compartilhar = !previa && ViewBag.TemPerfil == true && resumo.Publico;
+    string Texto(string? valor, string vazio) => !string.IsNullOrWhiteSpace(valor) ? valor : vazio;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+}
+<div class="portal-page perfil-pagina">
+    <article class="perfil-cartao" aria-labelledby="perfil-nome">
+        <div class="perfil-capa"></div>
+        <div class="perfil-cabecalho">
+            <div class="perfil-avatar" aria-hidden="true" data-perfil-iniciais>@iniciais</div>
+            <div class="perfil-identidade">
+                <div class="perfil-identidade-nome">
+                    <h1 id="perfil-nome" data-conta-nome>@nome</h1>
+                    <span class="perfil-visibilidade" data-perfil-visibilidade data-publico="@(resumo.Publico ? "true" : "false")" hidden="@previa">@(resumo.Publico ? "Portfólio público" : "Portfólio privado")</span>
+                </div>
+                <p class="perfil-cargo" data-perfil-texto="tituloProfissional" data-vazio="Título profissional não informado">@Texto(resumo.TituloProfissional, "Título profissional não informado")</p>
+                <p class="perfil-local" data-perfil-texto="cidade" hidden="@string.IsNullOrWhiteSpace(resumo.Cidade)">@resumo.Cidade</p>
             </div>
-            <div class="mb-3"><label asp-for="Apresentacao" class="form-label"></label><textarea asp-for="Apresentacao" class="form-control" rows="4" maxlength="600"></textarea><span asp-validation-for="Apresentacao" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="Experiencias" class="form-label"></label><textarea asp-for="Experiencias" class="form-control" rows="5" maxlength="4000" placeholder="Cargo, organização, período e atividades. Use uma linha por informação."></textarea><span asp-validation-for="Experiencias" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="Formacao" class="form-label"></label><textarea asp-for="Formacao" class="form-control" rows="4" maxlength="3000" placeholder="Curso, instituição e período."></textarea><span asp-validation-for="Formacao" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="Competencias" class="form-label"></label><textarea asp-for="Competencias" class="form-control" rows="3" maxlength="1500"></textarea><span asp-validation-for="Competencias" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="Certificacoes" class="form-label"></label><textarea asp-for="Certificacoes" class="form-control" rows="3" maxlength="3000"></textarea><span asp-validation-for="Certificacoes" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="Projetos" class="form-label"></label><textarea asp-for="Projetos" class="form-control" rows="5" maxlength="4000" placeholder="Nome, sua contribuição e resultados dos projetos."></textarea><span asp-validation-for="Projetos" class="text-danger"></span></div>
-            <div class="mb-3"><label asp-for="SiteProfissional" class="form-label"></label><input asp-for="SiteProfissional" class="form-control" type="url" maxlength="500" /><span asp-validation-for="SiteProfissional" class="text-danger"></span></div>
-            <div class="form-check mb-3"><input asp-for="Publico" class="form-check-input" aria-describedby="publicacao-ajuda" /><label asp-for="Publico" class="form-check-label"></label></div>
-            <p id="publicacao-ajuda" class="lv-fineprint">Ao publicar, nome e seções profissionais ficam visíveis a qualquer pessoa com o link. Seu e-mail de acesso e o PDF continuam privados. Desmarque e salve para retirar o portfólio do ar.</p>
-            <div class="d-flex flex-wrap gap-2">
-                <button type="submit" class="btn btn-primary">Salvar meu perfil</button>
-                @if (previa) { <a class="btn btn-outline-primary d-none" data-meu-portfolio>Ver meu portfólio</a> }
-                else if (ViewBag.TemPerfil == true) { <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Portfolio" asp-route-id="@ViewBag.UsuarioId">Ver meu portfólio</a> }
+            <div class="perfil-acoes">
+                <a class="btn btn-primary" href="#perfil-edicao" data-perfil-editar>Editar perfil</a>
+                @if (previa)
+                {
+                    <a class="btn btn-outline-primary d-none" data-meu-portfolio>Ver portfólio</a>
+                }
+                else if (ViewBag.TemPerfil == true)
+                {
+                    <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Portfolio" asp-route-id="@ViewBag.UsuarioId" data-meu-portfolio>Ver portfólio</a>
+                }
+                <button class="btn btn-outline-primary" type="button" data-perfil-compartilhar hidden="@(!compartilhar)">Compartilhar</button>
             </div>
-            @if (previa || ViewBag.TemPerfil != true) { <p class="lv-fineprint mt-2" data-perfil-ausente>Salve seu perfil para visualizar o portfólio.</p> }
-        </form>
-    </div>
-    <section class="lv-panel lv-form-panel" aria-labelledby="curriculo-title">
-        <h2 id="curriculo-title">Meu currículo PDF</h2>
-        <p>Um documento privado para você guardar e baixar. Ele não é publicado no portfólio nem enviado nas candidaturas.</p>
-        <form asp-controller="Portal" asp-action="EnviarCurriculo" method="post" enctype="multipart/form-data" asp-antiforgery="true" data-upload-form hidden="@previa">
-            <label for="arquivo" class="form-label">PDF de até 2 MiB</label>
-            <input id="arquivo" name="arquivo" type="file" class="form-control mb-3" accept="application/pdf,.pdf" required aria-describedby="arquivo-ajuda" />
-            <p id="arquivo-ajuda" class="lv-fineprint">O novo envio substitui o currículo anterior. Envie apenas documentos próprios e confiáveis.</p>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <button type="submit" class="btn btn-primary" data-upload-submit>Salvar currículo</button>
-                @if (previa) { <a class="btn btn-outline-primary d-none" data-meu-curriculo>Baixar meu currículo</a> }
-                else if (ViewBag.TemCurriculo == true) { <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="BaixarCurriculo">Baixar meu currículo</a> }
-                <span role="status" aria-live="polite" data-upload-status></span>
+        </div>
+        <div class="perfil-compartilhar" data-perfil-compartilhar-opcoes hidden>
+            <label for="perfil-endereco" class="form-label">Link do portfólio</label>
+            <input class="form-control" id="perfil-endereco" type="url" readonly />
+        </div>
+        <p class="perfil-compartilhar perfil-copia-status mb-0" data-perfil-copia-status role="status" hidden></p>
+        <div class="nav perfil-abas" id="perfil-abas" role="tablist" aria-label="Seções do perfil">
+            <button class="active" type="button" id="perfil-sobre-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-sobre" aria-controls="perfil-sobre" aria-selected="true">Sobre</button>
+            <button type="button" id="perfil-experiencia-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-experiencia" aria-controls="perfil-experiencia" aria-selected="false">Experiência</button>
+            <button type="button" id="perfil-formacao-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-formacao" aria-controls="perfil-formacao" aria-selected="false">Formação</button>
+            <button type="button" id="perfil-habilidades-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-habilidades" aria-controls="perfil-habilidades" aria-selected="false">Habilidades</button>
+            <button type="button" id="perfil-projetos-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-projetos" aria-controls="perfil-projetos" aria-selected="false">Projetos</button>
+            <button type="button" id="perfil-curriculo-aba" role="tab" data-bs-toggle="tab" data-bs-target="#perfil-curriculo" aria-controls="perfil-curriculo" aria-selected="false">Currículo</button>
+        </div>
+        <div class="tab-content perfil-conteudo">
+            <section class="tab-pane active" id="perfil-sobre" role="tabpanel" aria-labelledby="perfil-sobre-aba" tabindex="0">
+                <div class="perfil-visao">
+                    <div>
+                        <h2>Sobre mim</h2>
+                        <p class="lv-preline" data-perfil-texto="apresentacao" data-vazio="Você ainda não adicionou uma apresentação.">@Texto(resumo.Apresentacao, "Você ainda não adicionou uma apresentação.")</p>
+                    </div>
+                    <aside class="perfil-informacoes" aria-label="Dados da conta">
+                        <dl class="mb-0">
+                            <div><dt>E-mail da conta <span>Privado</span></dt><dd data-conta-email>@Texto(email, "—")</dd></div>
+                            <div><dt>Localização</dt><dd data-perfil-texto="cidade" data-vazio="Não informada">@Texto(resumo.Cidade, "Não informada")</dd></div>
+                            <div><dt>Área de atuação</dt><dd data-perfil-texto="area" data-vazio="Não informada">@Texto(resumo.Area, "Não informada")</dd></div>
+                        </dl>
+                    </aside>
+                </div>
+                <div class="perfil-habilidades-resumo">
+                    <h2>Habilidades</h2>
+                    <ul class="perfil-etiquetas" data-perfil-habilidades>
+                        @foreach (var habilidade in habilidades)
+                        {
+                            <li>@habilidade</li>
+                        }
+                    </ul>
+                    <p data-perfil-habilidades-vazio hidden="@(habilidades.Length > 0)">Você ainda não adicionou habilidades.</p>
+                </div>
+            </section>
+            <section class="tab-pane" id="perfil-experiencia" role="tabpanel" aria-labelledby="perfil-experiencia-aba" tabindex="0">
+                <h2>Experiência profissional</h2>
+                <p class="lv-preline" data-perfil-texto="experiencias" data-vazio="Você ainda não adicionou experiências.">@Texto(resumo.Experiencias, "Você ainda não adicionou experiências.")</p>
+            </section>
+            <section class="tab-pane" id="perfil-formacao" role="tabpanel" aria-labelledby="perfil-formacao-aba" tabindex="0">
+                <h2>Formação acadêmica</h2>
+                <p class="lv-preline" data-perfil-texto="formacao" data-vazio="Você ainda não adicionou sua formação.">@Texto(resumo.Formacao, "Você ainda não adicionou sua formação.")</p>
+                <h2>Certificações</h2>
+                <p class="lv-preline" data-perfil-texto="certificacoes" data-vazio="Você ainda não adicionou certificações.">@Texto(resumo.Certificacoes, "Você ainda não adicionou certificações.")</p>
+            </section>
+            <section class="tab-pane" id="perfil-habilidades" role="tabpanel" aria-labelledby="perfil-habilidades-aba" tabindex="0">
+                <h2>Habilidades</h2>
+                <ul class="perfil-etiquetas" data-perfil-habilidades>
+                    @foreach (var habilidade in habilidades)
+                    {
+                        <li>@habilidade</li>
+                    }
+                </ul>
+                <p data-perfil-habilidades-vazio hidden="@(habilidades.Length > 0)">Você ainda não adicionou habilidades.</p>
+            </section>
+            <section class="tab-pane" id="perfil-projetos" role="tabpanel" aria-labelledby="perfil-projetos-aba" tabindex="0">
+                <h2>Projetos desenvolvidos</h2>
+                <p class="lv-preline" data-perfil-texto="projetos" data-vazio="Você ainda não adicionou projetos.">@Texto(resumo.Projetos, "Você ainda não adicionou projetos.")</p>
+            </section>
+            <div class="tab-pane" id="perfil-curriculo" role="tabpanel" aria-labelledby="perfil-curriculo-aba" tabindex="0">
+                <section class="perfil-painel-curriculo" aria-labelledby="curriculo-title">
+                    <h2 id="curriculo-title">Meu currículo PDF</h2>
+                    <p>Guarde e baixe seu currículo. O PDF fica disponível apenas para você.</p>
+                    <form asp-controller="Portal" asp-action="EnviarCurriculo" method="post" enctype="multipart/form-data" asp-antiforgery="true" data-upload-form hidden="@previa">
+                        <label for="arquivo" class="form-label">PDF de até 2 MiB</label>
+                        <input id="arquivo" name="arquivo" type="file" class="form-control mb-3" accept="application/pdf,.pdf" required aria-describedby="arquivo-ajuda" />
+                        <p id="arquivo-ajuda" class="lv-fineprint">O novo envio substitui o currículo anterior. Envie apenas documentos próprios e confiáveis.</p>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <button type="submit" class="btn btn-primary" data-upload-submit>Salvar currículo</button>
+                            @if (previa) { <a class="btn btn-outline-primary d-none" data-meu-curriculo>Baixar meu currículo</a> }
+                            else if (ViewBag.TemCurriculo == true) { <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="BaixarCurriculo">Baixar meu currículo</a> }
+                            <span role="status" aria-live="polite" data-upload-status></span>
+                        </div>
+                    </form>
+                </section>
             </div>
-        </form>
-    </section>
+        </div>
+    </article>
+
+    <details class="perfil-cartao perfil-edicao" id="perfil-edicao" open="@(!ViewData.ModelState.IsValid)">
+        <summary>Editar informações profissionais</summary>
+        <div class="perfil-edicao-conteudo">
+            <form asp-controller="Portal" asp-action="Perfil" method="post" asp-antiforgery="true" id="editar-perfil" hidden="@previa">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+                <div class="mb-3"><label asp-for="TituloProfissional" class="form-label"></label><input asp-for="TituloProfissional" class="form-control" maxlength="200" /><span asp-validation-for="TituloProfissional" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="LinkedInUrl" class="form-label"></label><input asp-for="LinkedInUrl" class="form-control" type="url" maxlength="300" placeholder="https://www.linkedin.com/in/seu-perfil" /><span asp-validation-for="LinkedInUrl" class="text-danger"></span></div>
+                <div class="lv-two-col">
+                    <div class="mb-3"><label asp-for="Area" class="form-label"></label><input asp-for="Area" class="form-control" maxlength="90" /><span asp-validation-for="Area" class="text-danger"></span></div>
+                    <div class="mb-3"><label asp-for="Cidade" class="form-label"></label><input asp-for="Cidade" class="form-control" maxlength="80" /><span asp-validation-for="Cidade" class="text-danger"></span></div>
+                </div>
+                <div class="mb-3"><label asp-for="Apresentacao" class="form-label"></label><textarea asp-for="Apresentacao" class="form-control" rows="4" maxlength="600"></textarea><span asp-validation-for="Apresentacao" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Experiencias" class="form-label"></label><textarea asp-for="Experiencias" class="form-control" rows="5" maxlength="4000" placeholder="Cargo, organização, período e atividades. Use uma linha por informação."></textarea><span asp-validation-for="Experiencias" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Formacao" class="form-label"></label><textarea asp-for="Formacao" class="form-control" rows="4" maxlength="3000" placeholder="Curso, instituição e período."></textarea><span asp-validation-for="Formacao" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Competencias" class="form-label"></label><textarea asp-for="Competencias" class="form-control" rows="3" maxlength="1500" placeholder="Separe as habilidades por vírgula ou por linha."></textarea><span asp-validation-for="Competencias" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Certificacoes" class="form-label"></label><textarea asp-for="Certificacoes" class="form-control" rows="3" maxlength="3000"></textarea><span asp-validation-for="Certificacoes" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="Projetos" class="form-label"></label><textarea asp-for="Projetos" class="form-control" rows="5" maxlength="4000" placeholder="Nome, sua contribuição e resultados dos projetos."></textarea><span asp-validation-for="Projetos" class="text-danger"></span></div>
+                <div class="mb-3"><label asp-for="SiteProfissional" class="form-label"></label><input asp-for="SiteProfissional" class="form-control" type="url" maxlength="500" /><span asp-validation-for="SiteProfissional" class="text-danger"></span></div>
+                <div class="form-check mb-3"><input asp-for="Publico" class="form-check-input" aria-describedby="publicacao-ajuda" /><label asp-for="Publico" class="form-check-label"></label></div>
+                <p id="publicacao-ajuda" class="lv-fineprint">Ao publicar, nome e seções profissionais ficam visíveis a qualquer pessoa com o link. Seu e-mail de acesso e o PDF continuam privados. Desmarque e salve para retirar o portfólio do ar.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Salvar meu perfil</button>
+                </div>
+                @if (previa || ViewBag.TemPerfil != true) { <p class="lv-fineprint mt-2" data-perfil-ausente>Salve seu perfil para visualizar o portfólio.</p> }
+            </form>
+        </div>
+    </details>
+    @if (previa)
+    {
+        <a class="perfil-link-legado" href="@ViewData["PreviaLegado"]">Abrir a tela original</a>
+    }
 </div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/perfil.js" asp-append-version="true"></script>
+}

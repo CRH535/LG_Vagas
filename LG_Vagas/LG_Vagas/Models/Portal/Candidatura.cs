@@ -9,6 +9,7 @@ public sealed class Candidatura
     [StringLength(1000)] public string? Mensagem { get; set; }
     public string Status { get; set; } = "Recebida";
     public DateTime CriadaEmUtc { get; set; } = DateTime.UtcNow;
+    public DateTime AtualizadaEmUtc { get; set; }
 }
 public sealed class VagaSalva
 {

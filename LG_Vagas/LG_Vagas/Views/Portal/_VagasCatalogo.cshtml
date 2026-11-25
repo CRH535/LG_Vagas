@@ -1,0 +1,113 @@
+@using LG_Vagas.Models.Portal
+@model VagasViewModel
+@{
+    var previa = ViewData["PainelApi"] is true;
+    var filtro = Model.Filtros;
+    var catalogo = Url.Action(previa ? "VagasPreview" : "Vagas", "Portal");
+    var publicar = previa ? Url.Content("~/novo/gestao/PublicarVaga") : Url.Action("PublicarVaga", "Portal");
+    var legado = Url.Action("Vagas", "Portal", new
+    {
+        busca = filtro.Busca, modalidade = filtro.Modalidade, area = filtro.Area, contrato = filtro.Contrato,
+        salario = filtro.Salario, experiencia = filtro.Experiencia, data = filtro.Data
+    });
+    IEnumerable<string> Opcoes(IEnumerable<string> valores, string? atual) =>
+        string.IsNullOrWhiteSpace(atual) || valores.Contains(atual) ? valores : valores.Append(atual);
+    var quantidade = Model.Itens.Count;
+}
+<div class="portal-page vagas-catalogo" id="lista-vagas"
+     data-api="@(previa ? Url.Content("~/api/v1/vagas") : null)"
+     data-detalhe="@(previa ? Url.Content("~/novo/vagas/") : null)">
+    <header class="vagas-cabecalho">
+        <div>
+            <h1>Vagas de emprego</h1>
+            <p>Encontre sua próxima oportunidade</p>
+        </div>
+        <a href="@publicar" class="btn btn-primary">Publicar vaga</a>
+    </header>
+
+    <form action="@catalogo" method="get" class="vagas-form" role="search" aria-label="Pesquisar e filtrar vagas">
+        <div class="vagas-busca">
+            <div class="vagas-busca-campo">
+                <label for="busca" class="visually-hidden">Pesquisar vagas</label>
+                <svg aria-hidden="true"><use href="#painel-busca"/></svg>
+                <input id="busca" name="busca" value="@filtro.Busca" class="form-control" type="search"
+                       placeholder="Buscar por cargo, empresa, cidade ou palavra-chave" maxlength="120" />
+            </div>
+            <button class="btn btn-primary" type="submit">Buscar</button>
+        </div>
+        <div class="vagas-filtros">
+            <label for="area" class="visually-hidden">Área</label>
+            <select id="area" name="area" class="form-select">
+                <option value="">Área</option>
+                @foreach (var area in Opcoes(Model.Areas, filtro.Area))
+                {
+                    <option value="@area" selected="@(filtro.Area == area)">@area</option>
+                }
+            </select>
+            <label for="contrato" class="visually-hidden">Tipo de contratação</label>
+            <select id="contrato" name="contrato" class="form-select">
+                <option value="">Tipo de contratação</option>
+                @foreach (var contrato in Opcoes(JobOptions.Contratos.Concat(Model.Contratos).Distinct(), filtro.Contrato))
+                {
+                    <option value="@contrato" selected="@(filtro.Contrato == contrato)">@contrato</option>
+                }
+            </select>
+            <label for="modalidade" class="visually-hidden">Modalidade</label>
+            <select id="modalidade" name="modalidade" class="form-select">
+                <option value="">Modalidade</option>
+                @foreach (var modalidade in Opcoes(JobOptions.Modalidades, filtro.Modalidade))
+                {
+                    <option value="@modalidade" selected="@(filtro.Modalidade == modalidade)">@modalidade</option>
+                }
+            </select>
+            <label for="salario" class="visually-hidden">Salário</label>
+            <select id="salario" name="salario" class="form-select">
+                <option value="">Salário</option>
+                <option value="informado" selected="@(filtro.Salario == "informado")">Com salário informado</option>
+                <option value="nao-informado" selected="@(filtro.Salario == "nao-informado")">Sem salário informado</option>
+            </select>
+            <label for="experiencia" class="visually-hidden">Experiência</label>
+            <select id="experiencia" name="experiencia" class="form-select">
+                <option value="">Experiência</option>
+                @foreach (var experiencia in Opcoes(Model.Experiencias, filtro.Experiencia))
+                {
+                    <option value="@experiencia" selected="@(filtro.Experiencia == experiencia)">@experiencia</option>
+                }
+            </select>
+            <label for="data" class="visually-hidden">Data</label>
+            <select id="data" name="data" class="form-select">
+                <option value="">Data</option>
+                <option value="1" selected="@(filtro.Data == "1")">Últimas 24 horas</option>
+                <option value="7" selected="@(filtro.Data == "7")">Últimos 7 dias</option>
+                <option value="30" selected="@(filtro.Data == "30")">Últimos 30 dias</option>
+            </select>
+        </div>
+    </form>
+
+    <div class="vagas-status">
+        <p id="total-vagas" role="status">@(previa ? "Carregando vagas…" : quantidade == 1 ? "1 vaga encontrada" : $"{quantidade} vagas encontradas")</p>
+        @if (filtro.Ativos)
+        {
+            <a href="@catalogo">Limpar filtros</a>
+        }
+    </div>
+    <div class="lv-empty lv-empty-compact" id="vagas-vazias" hidden="@(previa || quantidade > 0)">
+        <h2>Nenhuma vaga encontrada</h2>
+        <p>Experimente outra busca ou limpe os filtros.</p>
+        <a class="btn btn-outline-primary" href="@catalogo">Ver todas as vagas</a>
+    </div>
+    @if (previa)
+    {
+        <div id="erro-vagas" class="alert alert-danger" role="alert" hidden>
+            Não foi possível carregar as vagas. <a class="alert-link" href="@legado">Abrir a listagem original</a>.
+        </div>
+        <noscript><p><a href="@legado">Abrir a listagem original</a></p></noscript>
+        <template id="modelo-vaga"><partial name="_VagaCatalogoItem" model="@(new Vaga())" /></template>
+    }
+    <div class="vagas-lista" id="resultados-vagas">
+        @foreach (var vaga in Model.Itens)
+        {
+            <partial name="_VagaCatalogoItem" model="vaga" />
+        }
+    </div>
+</div>

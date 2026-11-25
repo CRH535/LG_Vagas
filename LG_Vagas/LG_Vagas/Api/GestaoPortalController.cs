@@ -132,7 +132,9 @@ public sealed class GestaoPortalController(GestaoPortal gestao) : ControllerBase
     {
         itens = (await gestao.CandidaturasAsync()).Select(item => new
         {
-            item.Id, item.CriadaEmUtc, item.Status, item.Mensagem, vaga = VagaResumo.De(item.Vaga),
+            item.Id, item.CriadaEmUtc, item.AtualizadaEmUtc, item.Status, item.Mensagem, vaga = VagaResumo.De(item.Vaga),
+            apresentacao = CandidaturaApresentacao.De(item.Status),
+            podeVerVaga = item.Vaga.ExcluidaEmUtc == null,
             podeCancelar = item.Status != "Cancelada" && PortalStatus.PodeAlterarCandidatura(item.Status, "Cancelada")
         })
     });

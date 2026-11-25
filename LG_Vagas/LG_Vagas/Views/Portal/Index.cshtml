@@ -1,27 +1,13 @@
 @model LG_Vagas.Models.Portal.PortalHomeViewModel
-@{ ViewData["Title"] = "Painel de oportunidades"; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page">
-    <div class="lv-page-header"><div><div class="lv-overline">PLATAFORMA LG VAGAS</div><h1>Bem-vindo, @Model.Nome!</h1><p>Encontre vagas, conheça serviços e acompanhe oportunidades na sua cidade.</p></div><a class="btn btn-primary" asp-controller="Portal" asp-action="PublicarVaga">+ Publicar vaga</a></div>
-    <div class="lv-layout">
-        <aside class="lv-side-panel">
-            <div class="lv-profile-tile"><div class="lv-avatar">@(string.IsNullOrWhiteSpace(Model.Nome) ? "V" : Model.Nome.Trim()[0].ToString().ToUpperInvariant())</div><h2>@Model.Nome</h2><div class="lv-quiet">@(User.Identity?.IsAuthenticated == true ? "Conta conectada" : "Visitante")</div><a class="btn btn-outline-primary btn-sm w-100 mt-3" asp-controller="Portal" asp-action="Perfil">Ver meu perfil</a></div>
-            <nav class="lv-side-nav" aria-label="Área pessoal">
-                <a class="active" asp-controller="Portal" asp-action="Index">⌂ &nbsp; Painel</a>
-                <a asp-controller="Portal" asp-action="Candidaturas">▤ &nbsp; Minhas candidaturas</a>
-                <a asp-controller="Portal" asp-action="Salvas">♡ &nbsp; Vagas salvas</a>
-                <a asp-controller="Portal" asp-action="MeusAnuncios">▣ &nbsp; Meus anúncios</a>
-                <a asp-controller="Portal" asp-action="Perfil">◉ &nbsp; Meu perfil</a>
-                <a asp-controller="Portal" asp-action="MinhasSolicitacoes">▤ &nbsp; Serviços solicitados</a>
-            </nav>
-        </aside>
-        <section class="lv-main-area" aria-label="Oportunidades recentes">
-            <div class="lv-welcome-banner"><span class="lv-overline">SUA PRÓXIMA OPORTUNIDADE</span><h2>Conexões que abrem caminhos.</h2><p>Pesquise vagas de emprego ou encontre profissionais da sua região.</p><div class="d-flex gap-2 flex-wrap"><a class="btn btn-light btn-sm" asp-controller="Portal" asp-action="Vagas">Buscar vagas</a><a class="btn btn-outline-light btn-sm" asp-controller="Portal" asp-action="Servicos">Explorar serviços</a></div></div>
-            <div class="lv-section-head"><h2>Oportunidades para você</h2><a asp-controller="Portal" asp-action="Vagas">Ver todas</a></div>
-            <div class="lv-list-stack">@foreach(var vaga in Model.Vagas){<partial name="_VagaCard" model="vaga" />}</div>
-            <div class="lv-section-head mt-4"><h2>Serviços em destaque</h2><a asp-controller="Portal" asp-action="Servicos">Ver todos</a></div>
-            <div class="lv-service-grid">@foreach(var servico in Model.Servicos){<partial name="_ServicoCard" model="servico" />}</div>
-        </section>
-        <aside class="lv-aside-area"><div class="lv-panel"><h2>Visão geral</h2><div class="lv-stat"><strong>@Model.TotalVagas</strong><span>vagas disponíveis</span></div><div class="lv-stat"><strong>@Model.TotalServicos</strong><span>serviços cadastrados</span></div><div class="lv-stat"><strong>@Model.MinhasCandidaturas</strong><span>minhas candidaturas</span></div></div><div class="lv-panel lv-panel-soft"><h2>Quer anunciar?</h2><p>Divulgue oportunidades ou serviços diretamente pelo portal.</p><a class="btn btn-outline-primary btn-sm w-100" asp-controller="Portal" asp-action="PublicarServico">Publicar serviço</a></div><div class="lv-info-note">Os itens marcados como <b>Exemplo</b> são ilustrativos, não ofertas reais.</div></aside>
-    </div>
-</div>
+@{
+    ViewData["Title"] = "Painel de oportunidades";
+    ViewData["LayoutPainel"] = "portal";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+}
+<partial name="_Painel" model="Model" />
+@section Scripts {
+    <script type="module" src="~/frontend/painel.js" asp-append-version="true"></script>
+}

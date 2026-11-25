@@ -16,6 +16,8 @@ public sealed class ConsultaPortal(PortalDbContext db, ConsultaVagas vagas, Supa
         var conta = await accounts.GetUserAsync(usuario);
         var vagasPublicadas = vagas.Publicadas();
         var servicos = ServicosPublicados();
+        var profissionais = db.Perfis.AsNoTracking().Where(perfil => perfil.Publico &&
+            perfil.EstadoConta == "active" && perfil.ExcluidoEmUtc == null);
         return new PortalHomeViewModel
         {
             Nome = conta?.NomeCompleto ?? "Visitante",
@@ -23,6 +25,11 @@ public sealed class ConsultaPortal(PortalDbContext db, ConsultaVagas vagas, Supa
             Servicos = await servicos.OrderByDescending(servico => servico.CriadoEmUtc).Take(3).ToListAsync(ct),
             TotalVagas = await vagasPublicadas.CountAsync(ct),
             TotalServicos = await servicos.CountAsync(ct),
+            TotalProfissionais = await profissionais.CountAsync(ct),
+            Profissionais = await profissionais.OrderByDescending(perfil => perfil.AtualizadoEmUtc != null)
+                .ThenByDescending(perfil => perfil.AtualizadoEmUtc).ThenBy(perfil => perfil.UsuarioId).Take(3)
+                .Select(perfil => new ProfissionalDestaque(perfil.UsuarioId, perfil.NomeCompleto,
+                    perfil.TituloProfissional, perfil.Cidade)).ToListAsync(ct),
             MinhasCandidaturas = conta is null ? 0 : await db.Candidaturas.CountAsync(item => item.CandidatoId == conta.Id, ct)
         };
     }

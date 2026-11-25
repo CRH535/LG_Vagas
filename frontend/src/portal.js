@@ -1,7 +1,7 @@
 import html from './portal.html?raw';
 import { chamarApi } from './api.js';
 import { mostrarAvisoGestao } from './gestao-aviso.js';
-import { cartaoServico, cartaoVaga, preencherEtiquetas, precoServico } from './cartoes.js';
+import { cartaoServico, preencherEtiquetas, precoServico } from './cartoes.js';
 
 const raiz = document.querySelector('#portal-preview');
 const { tela, api, base } = raiz.dataset;
@@ -26,18 +26,6 @@ function botao(titulo, caminho, classes = 'btn btn-primary w-100') {
     const item = elemento('a', titulo, classes);
     item.href = url(caminho);
     return item;
-}
-
-function renderizarResumo(dados) {
-    texto('[data-saudacao]', `Bem-vindo, ${dados.nome}!`);
-    texto('[data-nome]', dados.nome);
-    texto('[data-avatar]', dados.nome.trim().charAt(0).toUpperCase() || 'V');
-    texto('[data-conta]', dados.autenticado ? 'Conta conectada' : 'Visitante');
-    texto('[data-total-vagas]', dados.totalVagas);
-    texto('[data-total-servicos]', dados.totalServicos);
-    texto('[data-total-candidaturas]', dados.minhasCandidaturas);
-    buscar('[data-vagas]').append(...dados.vagas.map(vaga => cartaoVaga(vaga, url('novo/vagas/'))));
-    buscar('[data-servicos]').append(...dados.servicos.map(servico => cartaoServico(servico, url('novo/servicos/'))));
 }
 
 function renderizarServicos({ itens }) {
@@ -148,7 +136,6 @@ function renderizarPortfolio(dados) {
 }
 
 const renderizar = {
-    resumo: renderizarResumo,
     vaga: renderizarVaga,
     servicos: renderizarServicos,
     servico: renderizarServico,
