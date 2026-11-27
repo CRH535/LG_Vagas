@@ -13,7 +13,7 @@ public sealed class ContaPreviewController : Controller
     [AllowAnonymous, HttpGet("entrar")]
     public IActionResult Login(string? returnUrl) => User.Identity?.IsAuthenticated == true
         ? Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : RedirectToAction(nameof(Conta))
-        : Pagina("login", "Account", "Login", new LoginViewModel { ReturnUrl = returnUrl }, new { returnUrl });
+        : Pagina("login", "Account", "Login", new LoginViewModel { ReturnUrl = returnUrl });
 
     [AllowAnonymous, HttpGet("cadastro")]
     public IActionResult Cadastro() => User.Identity?.IsAuthenticated == true
@@ -42,11 +42,9 @@ public sealed class ContaPreviewController : Controller
             ? Pagina(tela, controller, action, model)
             : RedirectToAction(nameof(Login), new { returnUrl = Request.PathBase + Request.Path + Request.QueryString });
 
-    private ViewResult Pagina(string tela, string controller, string action, object model, object? valores = null,
-        string? arquivo = null)
+    private ViewResult Pagina(string tela, string controller, string action, object model, string? arquivo = null)
     {
         ViewData["PreviaConta"] = tela;
-        ViewData["PreviaLegado"] = Url.Action(action, controller, valores);
         return View($"~/Views/{arquivo ?? controller + "/" + action}.cshtml", model);
     }
 }

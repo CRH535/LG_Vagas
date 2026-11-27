@@ -12,8 +12,10 @@ public abstract class LGVagasDbContext(DbContextOptions options) : DbContext(opt
     public DbSet<Vaga> Vagas => Set<Vaga>();
     public DbSet<Servico> Servicos => Set<Servico>();
     public DbSet<Candidatura> Candidaturas => Set<Candidatura>();
+    public DbSet<CurriculoCandidatura> CurriculosCandidaturas => Set<CurriculoCandidatura>();
     public DbSet<VagaSalva> VagasSalvas => Set<VagaSalva>();
     public DbSet<PerfilProfissional> Perfis => Set<PerfilProfissional>();
+    public DbSet<FotoProfissional> FotosProfissionais => Set<FotoProfissional>();
     public DbSet<CurriculoProfissional> Curriculos => Set<CurriculoProfissional>();
     public DbSet<PermissaoPublicacao> Permissoes => Set<PermissaoPublicacao>();
     public DbSet<SolicitacaoServico> SolicitacoesServicos => Set<SolicitacaoServico>();
@@ -46,6 +48,14 @@ public abstract class LGVagasDbContext(DbContextOptions options) : DbContext(opt
         perfil.Property(x => x.Projetos).HasColumnName("projects").HasConversion(json).HasColumnType("jsonb").IsRequired();
         perfil.Property(x => x.Publico).HasColumnName("profile_visibility").HasConversion(v => v ? "public" : "restricted", v => v == "public");
         perfil.Property(x => x.AtualizadoEmUtc).HasColumnName("updated_at").IsRequired();
+
+        var foto = modelBuilder.Entity<FotoProfissional>();
+        foto.ToTable("profile_photos"); foto.HasKey(x => new { x.UsuarioId, x.Tipo });
+        foto.Property(x => x.UsuarioId).HasColumnName("user_id").HasConversion(uuid);
+        foto.Property(x => x.Tipo).HasColumnName("kind");
+        foto.Property(x => x.Conteudo).HasColumnName("content");
+        foto.Property(x => x.ContentType).HasColumnName("content_type");
+        foto.Property(x => x.AtualizadoEmUtc).HasColumnName("updated_at");
 
         var vaga = modelBuilder.Entity<Vaga>(); vaga.ToTable("jobs");
         vaga.Property(x => x.Id).HasColumnName("id");
@@ -100,6 +110,13 @@ public abstract class LGVagasDbContext(DbContextOptions options) : DbContext(opt
         candidatura.Property(x => x.Status).HasColumnName("status").HasConversion(v => PortalStatus.CandidaturaBanco(v), v => PortalStatus.CandidaturaTela(v));
         candidatura.Property(x => x.CriadaEmUtc).HasColumnName("applied_at");
         candidatura.Property(x => x.AtualizadaEmUtc).HasColumnName("updated_at").ValueGeneratedOnAddOrUpdate();
+        var curriculoCandidatura = modelBuilder.Entity<CurriculoCandidatura>();
+        curriculoCandidatura.ToTable("application_resumes");
+        curriculoCandidatura.HasKey(x => x.CandidaturaId);
+        curriculoCandidatura.Property(x => x.CandidaturaId).HasColumnName("application_id");
+        curriculoCandidatura.Property(x => x.Conteudo).HasColumnName("content");
+        curriculoCandidatura.HasOne(x => x.Candidatura).WithOne()
+            .HasForeignKey<CurriculoCandidatura>(x => x.CandidaturaId).OnDelete(DeleteBehavior.Cascade);
 
         var salva = modelBuilder.Entity<VagaSalva>(); salva.ToTable("saved_jobs");
         salva.HasKey(x => new { x.UsuarioId, x.VagaId });

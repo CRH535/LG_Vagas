@@ -110,23 +110,14 @@
             @if (TempData["Erro"] is string erro) { <div class="alert alert-danger" role="alert">@erro</div> }
             @if (!layoutLogin && ViewData["PreviaConta"] is not null)
             {
-                @if (ViewData["PreviaConta"] as string != "perfil")
-                {
-                    <p><a href="@ViewData["PreviaLegado"]">Abrir a tela original</a></p>
-                }
                 <p id="conta-previa-aviso" class="alert" role="status" hidden></p>
             }
             @if (ViewData["PreviaGestao"] is true)
             {
-                @if (ViewData["PreviaTela"] as string != "candidaturas")
-                {
-                    <p><a href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a></p>
-                }
                 <p class="alert" role="status" tabindex="-1" data-gestao-aviso hidden></p>
             }
             @if (ViewData["PreviaAdmin"] is true)
             {
-                <p><a href="@ViewData["PreviaLegado"]" data-admin-legado>Abrir a tela original</a></p>
                 <p class="alert" role="status" tabindex="-1" data-admin-aviso hidden></p>
             }
             @if (ViewData["PreviaTela"] is not null)
@@ -137,10 +128,6 @@
             else
             {
                 @RenderBody()
-            }
-            @if (ViewData["PreviaTela"] as string == "candidaturas")
-            {
-                <a class="candidaturas-legado" href="@ViewData["PreviaLegado"]" data-gestao-legado>Abrir a tela original</a>
             }
         </main>
     </div>

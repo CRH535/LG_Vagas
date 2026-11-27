@@ -11,9 +11,9 @@
         usarApi ? Url.Content("~/novo/" + rota) : Url.Action(acao, controlador);
 }
 <div class="portal-page painel" data-painel data-carregar="@(carregar ? Url.Content("~/") : null)"
-     data-vaga-url="@(usarApi ? Url.Content("~/novo/vagas/") : Url.Content("~/Portal/Vaga/"))"
-     data-servico-url="@(usarApi ? Url.Content("~/novo/servicos/") : Url.Content("~/Portal/Servico/"))"
-     data-perfil-url="@(usarApi ? Url.Content("~/novo/portfolio/") : Url.Content("~/Portal/Portfolio/"))">
+     data-vaga-url="@Url.Content("~/novo/vagas/")"
+     data-servico-url="@Url.Content("~/novo/servicos/")"
+     data-perfil-url="@Url.Content("~/novo/portfolio/")">
     <aside class="painel-lateral" aria-label="Área pessoal">
         <section class="painel-caixa painel-perfil">
             <div class="painel-capa"></div>
@@ -54,6 +54,7 @@
                 <a href="@Destino("gestao/PublicarVaga", "PublicarVaga")"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Publicar vaga</a>
                 <a href="@Destino("gestao/PublicarServico", "PublicarServico")"><svg aria-hidden="true"><use href="#painel-servico"/></svg>Anunciar serviço</a>
             </div>
+            <a class="painel-solicitacoes-link" href="@Destino("gestao/MinhasSolicitacoes", "MinhasSolicitacoes")">Minhas solicitações →</a>
         </section>
         <section class="painel-caixa painel-feed" aria-labelledby="painel-titulo">
             <h1 id="painel-titulo">Novas oportunidades para você</h1>

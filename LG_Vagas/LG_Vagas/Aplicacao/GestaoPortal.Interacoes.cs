@@ -1,5 +1,6 @@
 using LG_Vagas.Data;
 using LG_Vagas.Models.Portal;
+using LG_Vagas.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace LG_Vagas.Aplicacao;
@@ -20,14 +21,32 @@ public sealed partial class GestaoPortal
         return vaga;
     }
 
-    public async Task<Guid> CandidatarAsync(Guid id, string? mensagem)
+    public async Task<Guid> CandidatarAsync(Guid id, string? mensagem, IFormFile? curriculo = null)
     {
         await VagaParaCandidaturaAsync(id);
         if ((mensagem?.Length ?? 0) > 1000) throw new FalhaPortal(400, "A mensagem deve ter no máximo 1000 caracteres.");
+        byte[]? conteudo = null;
+        if (curriculo is not null)
+        {
+            try { conteudo = await CurriculoValidator.LerPdfAsync(curriculo, Ct); }
+            catch (InvalidDataException ex) { throw new FalhaPortal(400, ex.Message); }
+        }
         var candidatura = new Candidatura { VagaId = id, CandidatoId = UsuarioId, Mensagem = Limpar(mensagem) };
         db.Candidaturas.Add(candidatura);
+        if (conteudo is not null)
+            db.CurriculosCandidaturas.Add(new CurriculoCandidatura { CandidaturaId = candidatura.Id, Candidatura = candidatura, Conteudo = conteudo });
         if (!await GravarSemDuplicarAsync()) throw new FalhaPortal(409, "A candidatura já foi registrada.");
         return candidatura.Id;
+    }
+
+    public async Task<byte[]?> CurriculoCandidaturaAsync(Guid id)
+    {
+        var candidatura = await db.Candidaturas.AsNoTracking().Include(item => item.Vaga)
+            .FirstOrDefaultAsync(item => item.Id == id, Ct);
+        if (candidatura is null) return null;
+        if (candidatura.CandidatoId != UsuarioId) ExigirGestor(candidatura.Vaga.AutorId);
+        return await db.CurriculosCandidaturas.AsNoTracking()
+            .Where(item => item.CandidaturaId == id).Select(item => item.Conteudo).FirstOrDefaultAsync(Ct);
     }
 
     public async Task<GerenciarVagaViewModel> GerenciarVagaAsync(Guid id)
@@ -39,7 +58,10 @@ public sealed partial class GestaoPortal
         return new()
         {
             Vaga = vaga, Candidaturas = candidaturas,
-            Candidatos = await NomesAsync(candidaturas.Select(item => item.CandidatoId))
+            Candidatos = await NomesAsync(candidaturas.Select(item => item.CandidatoId)),
+            CandidaturasComCurriculo = (await db.CurriculosCandidaturas.AsNoTracking()
+                .Where(item => item.Candidatura.VagaId == id)
+                .Select(item => item.CandidaturaId).ToListAsync(Ct)).ToHashSet()
         };
     }
 

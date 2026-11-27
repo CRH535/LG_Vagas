@@ -24,7 +24,6 @@ public sealed partial class AdminController(Administracao administracao) : Contr
         if (Request.Path.StartsWithSegments("/novo/admin", out var rota))
         {
             ViewData["PreviaAdmin"] = true;
-            ViewData["PreviaLegado"] = Url.Content("~/Admin" + rota) + Request.QueryString;
             Response.Headers.CacheControl = "no-store";
         }
         base.OnActionExecuting(context);

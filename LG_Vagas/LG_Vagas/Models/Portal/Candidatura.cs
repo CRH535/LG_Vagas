@@ -11,6 +11,12 @@ public sealed class Candidatura
     public DateTime CriadaEmUtc { get; set; } = DateTime.UtcNow;
     public DateTime AtualizadaEmUtc { get; set; }
 }
+public sealed class CurriculoCandidatura
+{
+    public Guid CandidaturaId { get; set; }
+    public Candidatura Candidatura { get; set; } = null!;
+    public byte[] Conteudo { get; set; } = [];
+}
 public sealed class VagaSalva
 {
     public DateTime CriadaEmUtc { get; set; } = DateTime.UtcNow;

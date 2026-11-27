@@ -117,9 +117,20 @@ public sealed class GestaoPortalController(GestaoPortal gestao) : ControllerBase
     }
 
     [HttpPost("vagas/{id:guid}/candidaturas")]
+    [Consumes("application/json")]
     public async Task<IActionResult> Candidatar(Guid id, MensagemCandidatura dados)
     {
         var candidatura = await gestao.CandidatarAsync(id, dados.Mensagem);
+        return Created(Url.Content("~/api/v1/me/candidaturas"), new { id = candidatura });
+    }
+
+    [HttpPost("vagas/{id:guid}/candidaturas")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(LG_Vagas.Services.CurriculoValidator.MaxBytes + 65536)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LG_Vagas.Services.CurriculoValidator.MaxBytes + 65536)]
+    public async Task<IActionResult> CandidatarComCurriculo(Guid id, [FromForm] string? mensagem, [FromForm] IFormFile? curriculo)
+    {
+        var candidatura = await gestao.CandidatarAsync(id, mensagem, curriculo);
         return Created(Url.Content("~/api/v1/me/candidaturas"), new { id = candidatura });
     }
 
@@ -150,9 +161,20 @@ public sealed class GestaoPortalController(GestaoPortal gestao) : ControllerBase
             {
                 item.Id, item.CriadaEmUtc, item.Status, item.Mensagem,
                 opcoes = PortalStatus.OpcoesCandidatura(item.Status),
-                candidato = dados.Candidatos.GetValueOrDefault(item.CandidatoId, "Conta indisponível")
+                candidato = dados.Candidatos.GetValueOrDefault(item.CandidatoId, "Conta indisponível"),
+                temCurriculo = dados.CandidaturasComCurriculo.Contains(item.Id)
             })
         });
+    }
+
+    [HttpGet("candidaturas/{id:guid}/curriculo")]
+    public async Task<IActionResult> CurriculoCandidatura(Guid id)
+    {
+        var bytes = await gestao.CurriculoCandidaturaAsync(id);
+        if (bytes is null) return NotFound();
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.ContentSecurityPolicy = "sandbox; default-src 'none'";
+        return File(bytes, "application/pdf", "curriculo-candidatura.pdf");
     }
 
     [HttpPatch("candidaturas/{id:guid}/status")]

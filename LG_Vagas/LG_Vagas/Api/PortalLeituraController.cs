@@ -12,7 +12,7 @@ namespace LG_Vagas.Api;
 [Route("api/v1")]
 [UsaTransacaoPortal]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class PortalLeituraController(ConsultaPortal consulta, SupabaseAccounts accounts) : ControllerBase
+public sealed class PortalLeituraController(ConsultaPortal consulta, SupabaseAccounts accounts, AreaPessoal area) : ControllerBase
 {
     [HttpGet("portal/resumo")]
     public async Task<ResumoPortalResposta> Resumo(CancellationToken ct)
@@ -62,6 +62,18 @@ public sealed class PortalLeituraController(ConsultaPortal consulta, SupabaseAcc
             LinksProfissionais.HttpsValido(perfil.SiteProfissional) ? perfil.SiteProfissional : null,
             perfil.Experiencias, perfil.Formacao, perfil.Competencias, perfil.Certificacoes, perfil.Projetos);
     }
+
+    [HttpGet("portfolio/{id:guid}/fotos/{tipo}")]
+    public async Task<IActionResult> FotoPortfolio(Guid id, string tipo, CancellationToken ct)
+    {
+        if (tipo is not ("capa" or "sobre")) return NotFound();
+        var perfil = await consulta.PortfolioAsync(id.ToString(), accounts.GetUserId(User), ct);
+        if (perfil is null) return NotFound();
+        var foto = await area.FotoAsync(id.ToString(), tipo, ct);
+        if (foto is null) return NotFound();
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(foto.Conteudo, foto.ContentType);
+    }
 }
 
 public sealed record ResumoPortalResposta(string Nome, bool Autenticado, int TotalVagas, int TotalServicos,
@@ -73,8 +85,9 @@ public sealed record ServicosResposta(IReadOnlyList<ServicoResumo> Itens);
 public sealed record ServicoResumo(Guid Id, string Titulo, string Categoria, string? Cidade, string? PrecoIndicativo,
     string Profissional, bool Demonstracao)
 {
+    public string Descricao { get; init; } = "";
     internal static ServicoResumo De(Servico item) => new(item.Id, item.Titulo, item.Categoria, item.Cidade,
-        item.PrecoIndicativo, item.Profissional, item.Demonstracao);
+        item.PrecoIndicativo, item.Profissional, item.Demonstracao) { Descricao = item.Descricao };
 }
 public sealed record DetalheServicoResposta(ServicoResumo Servico, string Descricao, bool Ativo, bool Autenticado, bool Titular);
 public sealed record PortfolioResposta(string Nome, string? TituloProfissional, string? Area, string? Cidade,

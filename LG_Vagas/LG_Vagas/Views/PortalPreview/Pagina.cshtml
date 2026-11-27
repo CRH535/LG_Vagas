@@ -1,10 +1,26 @@
 @model LG_Vagas.Controllers.PortalPreview
-@{ ViewData["Title"] = Model.Titulo; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
+@{
+    ViewData["Title"] = Model.Titulo;
+    if (Model.Tela is "servicos" or "portfolio" or "vaga" or "servico") ViewData["LayoutPainel"] = Model.Tela;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    @if (Model.Tela == "servicos") {
+        <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/servicos-profissionais.css" asp-append-version="true" />
+    }
+    @if (Model.Tela == "portfolio") {
+        <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/portfolio.css" asp-append-version="true" />
+    }
+    @if (Model.Tela is "vaga" or "servico") {
+        <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+        <link rel="stylesheet" href="~/css/detalhes.css" asp-append-version="true" />
+    }
+}
 <p class="alert" role="status" data-gestao-aviso hidden></p>
 <div id="portal-preview" data-tela="@Model.Tela" data-api="@Model.Api" data-base="@Url.Content("~/")">
     <p id="portal-aviso" role="status">Carregando…</p>
-    <a href="@Model.Legado">Abrir a tela do portal</a>
 </div>
 @section Scripts {
     <script type="module" src="~/frontend/portal.js" asp-append-version="true"></script>

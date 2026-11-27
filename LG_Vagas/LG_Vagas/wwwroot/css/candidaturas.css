@@ -197,7 +197,6 @@
 .candidatura-conteudo h3 { font-size: .95rem; margin: 0 0 .3rem; }
 .candidatura-conteudo p { color: var(--painel-auxiliar); margin: 0 0 .7rem; font-size: .875rem; }
 .candidatura-acoes { display: flex; flex-wrap: wrap; gap: .45rem; }
-.candidaturas-legado { display: inline-block; color: var(--painel-link); margin-bottom: 1.15rem; font-size: .875rem; }
 
 @media (max-width: 750px) {
     .candidaturas-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }

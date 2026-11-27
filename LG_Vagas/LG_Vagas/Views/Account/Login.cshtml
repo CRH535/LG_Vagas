@@ -65,10 +65,6 @@
     <p class="login-register">Não tem uma conta? <a asp-controller="Account" asp-action="Register" data-conta-link="novo/cadastro">Criar conta</a></p>
     <div class="login-card-links">
         <a asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>
-        @if (ViewData["PreviaConta"] is not null)
-        {
-            <a href="@ViewData["PreviaLegado"]">Abrir a tela original</a>
-        }
     </div>
 </section>
 

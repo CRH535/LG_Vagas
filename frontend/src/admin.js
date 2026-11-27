@@ -38,7 +38,7 @@ async function iniciar() {
         dados => renderizarAdmin(pagina, base, dados), 'novo/admin/acesso');
     if (!pronta) return;
 
-    for (const link of pagina.querySelectorAll('a[href]:not([data-admin-legado])')) {
+    for (const link of pagina.querySelectorAll('a[href]')) {
         const destino = new URL(link.href);
         const rota = rotaAdmin(link.href);
         if (rota) {

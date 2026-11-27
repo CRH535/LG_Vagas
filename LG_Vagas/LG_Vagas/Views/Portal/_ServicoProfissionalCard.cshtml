@@ -1,0 +1,18 @@
+@model LG_Vagas.Models.Portal.Servico
+<article class="servico-profissional-card">
+    <div class="servico-profissional-topo">
+        <span class="servico-profissional-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.Profissional) ? "P" : Model.Profissional.Trim()[..1].ToUpperInvariant())</span>
+        <div>
+            <h2>@Model.Profissional</h2>
+            <span class="servico-profissional-categoria">@Model.Categoria</span>
+            @if (Model.Demonstracao) { <span class="lv-demo-tag">Exemplo</span> }
+        </div>
+    </div>
+    <h3>@Model.Titulo</h3>
+    <p class="servico-profissional-descricao">@Model.Descricao</p>
+    <p class="servico-profissional-local">⌖ @(string.IsNullOrWhiteSpace(Model.Cidade) ? "Local a combinar" : Model.Cidade)</p>
+    <div class="servico-profissional-rodape">
+        <small>@(string.IsNullOrWhiteSpace(Model.PrecoIndicativo) ? "Preço sob consulta" : Model.PrecoIndicativo)</small>
+        <a class="btn btn-sm btn-outline-primary" asp-action="Servico" asp-route-id="@Model.Id">Ver serviço</a>
+    </div>
+</article>

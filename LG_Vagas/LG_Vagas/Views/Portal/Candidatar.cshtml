@@ -1,16 +1,58 @@
 @model LG_Vagas.Models.Portal.Vaga
-@{ ViewData["Title"] = "Candidatar-se à vaga"; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page lv-narrow">
-    <a class="lv-back" asp-action="Vaga" asp-route-id="@Model.Id">← Voltar à vaga</a>
-    <div class="lv-page-header"><div><div class="lv-overline">CANDIDATURA</div><h1>Candidatar-se à vaga</h1><p>Revise os dados e escreva uma mensagem de apresentação.</p></div></div>
-    <div class="lv-panel lv-form-panel">
-        <h2 data-previa-titulo>@Model.Titulo</h2><p class="lv-quiet" data-previa-local>@Model.Empresa · @Model.Cidade</p><hr />
-        <div class="mb-3"><label class="form-label">Conta utilizada</label><div class="form-control bg-light" aria-label="Conta autenticada" data-previa-email>@(ViewData["PreviaGestao"] is true ? null : User.Identity?.Name)</div></div>
-        <form asp-action="Candidatar" asp-route-id="@Model.Id" method="post" asp-antiforgery="true">
-            <div class="mb-3"><label class="form-label" for="mensagem">Mensagem de apresentação (opcional)</label><textarea name="mensagem" id="mensagem" class="form-control" rows="6" maxlength="1000" placeholder="Apresente brevemente sua experiência e seu interesse nesta vaga"></textarea><div class="lv-fineprint mt-1">Máximo de 1000 caracteres. Não coloque senhas ou informações sensíveis.</div></div>
-            <div class="lv-info-note mb-4">Sua candidatura, nome e e-mail cadastrado ficam disponíveis ao responsável pela vaga. Não há envio de currículo nesta etapa.</div>
-            <div class="d-flex justify-content-end flex-wrap gap-2"><a asp-action="Vaga" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-primary">Enviar candidatura</button></div>
-        </form>
+@{
+    ViewData["Title"] = "Candidatar-se à vaga";
+    ViewData["LayoutPainel"] = "candidatar";
+    ViewData["PainelApi"] = ViewData["PreviaGestao"] is true;
+    var previa = ViewData["PreviaGestao"] is true;
+    var marca = string.IsNullOrWhiteSpace(Model.Empresa) ? "E" : Model.Empresa.Trim()[..1].ToUpperInvariant();
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/candidatar.css" asp-append-version="true" />
+}
+<div class="portal-page candidatar-pagina">
+    <header class="candidatar-cabecalho">
+        <a class="candidatar-voltar" asp-action="Vaga" asp-route-id="@Model.Id">← Voltar para a vaga</a>
+        <h1>Candidatar-se à vaga</h1>
+        <p>Revise sua conta e envie sua apresentação.</p>
+    </header>
+    <div class="candidatar-grid">
+        <section class="candidatar-cartao" aria-labelledby="candidatar-dados-titulo">
+            <h2 id="candidatar-dados-titulo">Seus dados</h2>
+            <div class="candidatar-conta">
+                <div><span>E-mail da conta</span><strong data-previa-email>@(previa ? null : User.Identity?.Name)</strong></div>
+                <a asp-action="Perfil">Ver meu perfil</a>
+            </div>
+            <form asp-action="Candidatar" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" asp-antiforgery="true">
+                <label for="curriculo" class="form-label">Currículo <span>(opcional)</span></label>
+                <input type="file" name="curriculo" id="curriculo" class="form-control candidatar-arquivo" accept=".pdf,application/pdf" aria-describedby="curriculo-ajuda" />
+                <p id="curriculo-ajuda" class="candidatar-ajuda">PDF de até 2 MiB. Selecione um arquivo apenas se quiser enviá-lo nesta candidatura.</p>
+                <label for="mensagem" class="form-label">Mensagem de apresentação <span>(opcional)</span></label>
+                <textarea name="mensagem" id="mensagem" class="form-control" rows="6" maxlength="1000" placeholder="Conte por que você tem interesse nesta vaga…"></textarea>
+                <p class="candidatar-ajuda">Máximo de 1000 caracteres.</p>
+                <div class="candidatar-privacidade">Seu nome, e-mail e mensagem serão compartilhados com o responsável pela vaga. Se você anexar um currículo, o responsável também poderá baixá-lo nesta candidatura.</div>
+                <div class="candidatar-acoes">
+                    <button type="submit" class="btn btn-primary">Enviar candidatura</button>
+                    <a asp-action="Vaga" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </section>
+        <aside class="candidatar-resumo" aria-labelledby="candidatar-resumo-titulo">
+            <h2 id="candidatar-resumo-titulo">Resumo da vaga</h2>
+            <div class="candidatar-vaga">
+                <span class="candidatar-marca" data-previa-marca aria-hidden="true">@marca</span>
+                <div><h3 data-previa-titulo>@Model.Titulo</h3><p data-previa-empresa>@Model.Empresa</p></div>
+            </div>
+            <dl class="candidatar-detalhes">
+                <div><dt>Local</dt><dd data-previa-cidade>@Model.Cidade</dd></div>
+                <div><dt>Modalidade</dt><dd data-previa-modalidade>@Model.Modalidade</dd></div>
+                <div><dt>Contrato</dt><dd data-previa-contrato>@Model.TipoContrato</dd></div>
+                @if (previa || !string.IsNullOrWhiteSpace(Model.FaixaSalarial)) {
+                    <div data-previa-salario-linha><dt>Faixa salarial</dt><dd data-previa-salario>@Model.FaixaSalarial</dd></div>
+                }
+            </dl>
+            <div class="candidatar-proximos"><strong>Próximos passos</strong><p>Após enviar, acompanhe o andamento em Minhas candidaturas.</p></div>
+        </aside>
     </div>
 </div>

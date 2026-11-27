@@ -35,7 +35,6 @@ public sealed partial class PortalController : Controller
         if (Request.Path.StartsWithSegments("/novo/gestao", out var rota))
         {
             ViewData["PreviaGestao"] = true;
-            ViewData["PreviaLegado"] = Url.Content("~/Portal" + rota) + Request.QueryString;
             Response.Headers.CacheControl = "no-store";
         }
         base.OnActionExecuting(context);
@@ -43,41 +42,23 @@ public sealed partial class PortalController : Controller
 
     [HttpGet("")]
     [HttpGet("Index")]
-    public async Task<IActionResult> Index([FromServices] ConsultaPortal consulta) =>
-        View(await consulta.ResumoAsync(User, HttpContext.RequestAborted));
+    public IActionResult Index() => Redirect(Url.Content("~/novo/portal"));
 
     [HttpGet("Vagas")]
-    public async Task<IActionResult> Vagas([FromQuery] VagaFiltros filtros, [FromServices] ConsultaVagas consulta) =>
-        View(await consulta.ListarAsync(filtros, HttpContext.RequestAborted));
+    public IActionResult Vagas() => Redirect(Url.Content("~/novo/vagas") + Request.QueryString);
 
     [HttpGet("/novo/vagas")]
     [AllowAnonymous]
     public IActionResult VagasPreview([FromQuery] VagaFiltros filtros) => View(new VagasViewModel { Filtros = filtros });
 
     [HttpGet("Vaga/{id:guid}")]
-    public async Task<IActionResult> Vaga(Guid id, [FromServices] ConsultaPortal consulta)
-    {
-        var detalhe = await consulta.VagaAsync(id, CurrentUserId, HttpContext.RequestAborted);
-        if (detalhe is null) return NotFound();
-        ViewBag.UsuarioId = CurrentUserId;
-        ViewBag.JaCandidatou = detalhe.JaCandidatou;
-        ViewBag.Salva = detalhe.Salva;
-        return View(detalhe.Vaga);
-    }
+    public IActionResult Vaga(Guid id) => Redirect(Url.Content("~/novo/vagas/" + id));
 
     [HttpGet("Servicos")]
-    public async Task<IActionResult> Servicos(string? busca, string? categoria, [FromServices] ConsultaPortal consulta)
-    {
-        var servicos = await consulta.ListarServicosAsync(busca, categoria, HttpContext.RequestAborted);
-        return View(new ServicosViewModel { Itens = servicos, Busca = busca, Categoria = categoria });
-    }
+    public IActionResult Servicos() => Redirect(Url.Content("~/novo/servicos") + Request.QueryString);
 
     [HttpGet("Servico/{id:guid}")]
-    public async Task<IActionResult> Servico(Guid id, [FromServices] ConsultaPortal consulta)
-    {
-        var servico = await consulta.ServicoAsync(id, HttpContext.RequestAborted);
-        return servico is null ? NotFound() : View(servico);
-    }
+    public IActionResult Servico(Guid id) => Redirect(Url.Content("~/novo/servicos/" + id));
 
     [Authorize]
     [HttpGet("Perfil")]
@@ -133,15 +114,18 @@ public sealed partial class PortalController : Controller
     [Authorize]
     [HttpPost("Candidatar/{id:guid}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Candidatar(Guid id, [FromForm] string? mensagem, [FromServices] GestaoPortal gestao)
+    [RequestSizeLimit(LG_Vagas.Services.CurriculoValidator.MaxBytes + 65536)]
+    [RequestFormLimits(MultipartBodyLengthLimit = LG_Vagas.Services.CurriculoValidator.MaxBytes + 65536)]
+    public async Task<IActionResult> Candidatar(Guid id, [FromForm] string? mensagem, [FromForm] IFormFile? curriculo,
+        [FromServices] GestaoPortal gestao)
     {
-        try { await gestao.CandidatarAsync(id, mensagem); }
+        try { await gestao.CandidatarAsync(id, mensagem, curriculo); }
         catch (FalhaPortal ex) when (ex.Status == 409)
         {
             TempData["Info"] = ex.Message;
             return RedirectToAction(nameof(Vaga), new { id });
         }
-        catch (FalhaPortal ex) when (ex.Status == 400 && mensagem?.Length > 1000)
+        catch (FalhaPortal ex) when (ex.Status == 400)
         {
             TempData["Erro"] = ex.Message;
             return RedirectToAction(nameof(Candidatar), new { id });

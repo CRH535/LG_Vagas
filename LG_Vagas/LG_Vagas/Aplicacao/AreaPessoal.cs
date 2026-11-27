@@ -60,6 +60,23 @@ public sealed class AreaPessoal(PortalDbContext db)
         await db.Curriculos.AsNoTracking().Where(item => item.UsuarioId == usuarioId)
             .Select(item => item.Conteudo).FirstOrDefaultAsync(ct);
 
+    public async Task SalvarFotoAsync(string usuarioId, string tipo, IFormFile? arquivo, CancellationToken ct)
+    {
+        var (conteudo, contentType) = await FotoProfissionalValidator.LerAsync(arquivo, ct);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO public.profile_photos (user_id, kind, content, content_type, updated_at)
+            VALUES ({Guid.Parse(usuarioId)}, {tipo}, {conteudo}, {contentType}, {DateTime.UtcNow})
+            ON CONFLICT (user_id, kind) DO UPDATE SET content = excluded.content,
+                content_type = excluded.content_type, updated_at = excluded.updated_at
+            """, ct);
+    }
+
+    public Task<FotoProfissional?> FotoAsync(string usuarioId, string tipo, CancellationToken ct) =>
+        db.FotosProfissionais.AsNoTracking().FirstOrDefaultAsync(x => x.UsuarioId == usuarioId && x.Tipo == tipo, ct);
+
+    public Task RemoverFotoAsync(string usuarioId, string tipo, CancellationToken ct) =>
+        db.FotosProfissionais.Where(x => x.UsuarioId == usuarioId && x.Tipo == tipo).ExecuteDeleteAsync(ct);
+
     public Task<List<Vaga>> FavoritosAsync(string usuarioId, CancellationToken ct) =>
         db.VagasSalvas.AsNoTracking().Where(item => item.UsuarioId == usuarioId)
             .OrderByDescending(item => item.CriadaEmUtc).Select(item => item.Vaga).ToListAsync(ct);

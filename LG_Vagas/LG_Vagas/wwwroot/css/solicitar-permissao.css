@@ -1,0 +1,23 @@
+.portal-page.solicitar-permissao { padding: clamp(1rem, 2.3vw, 1.75rem) 0 2rem; }
+.permissao-cabecalho { margin-bottom: 1.25rem; }
+.permissao-voltar { display: inline-block; margin-bottom: .8rem; color: var(--painel-link); font-size: .9rem; font-weight: 650; }
+.permissao-cabecalho h1 { margin: 0 0 .25rem; }
+.permissao-cabecalho p { margin: 0; color: var(--painel-auxiliar); }
+.permissao-conteudo { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(240px, .8fr); gap: 1rem; align-items: start; }
+.permissao-cartao, .permissao-ajuda { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--painel-linha); border-radius: .75rem; background: var(--painel-fundo); box-shadow: 0 8px 20px #050a121f; }
+.permissao-cartao h2, .permissao-ajuda h2 { margin: 0 0 .4rem; font-size: 1.2rem; }
+.permissao-cartao > p { margin-bottom: 1.25rem; color: var(--painel-auxiliar); }
+.permissao-cartao .form-label { font-weight: 650; }
+.permissao-cartao textarea { min-height: 130px; }
+.permissao-estado { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .65rem; margin-bottom: 1.25rem; padding: .8rem 1rem; border: 1px solid #745631; border-radius: .6rem; background: #4a3621; color: #ffcf84; }
+.permissao-estado strong { font-size: .9rem; }
+.permissao-estado p { flex-basis: 100%; margin: 0; color: inherit; font-size: .875rem; }
+.permissao-estado[data-estado="aprovada"] { border-color: #2c5c4e; background: #1c3d36; color: #a6eccc; }
+.permissao-estado[data-estado="negada"], .permissao-estado[data-estado="rejeitada"] { border-color: #704453; background: #472b39; color: #ffc1c8; }
+.permissao-acoes { display: flex; flex-wrap: wrap; gap: .55rem; padding-top: .3rem; }
+.permissao-ajuda ol { display: grid; gap: 1rem; margin: 1rem 0 0; padding-left: 1.4rem; }
+.permissao-ajuda li { padding-left: .2rem; color: var(--painel-link); }
+.permissao-ajuda li strong { display: block; color: var(--painel-texto); font-size: .9rem; }
+.permissao-ajuda li span { display: block; color: var(--painel-auxiliar); font-size: .875rem; line-height: 1.45; }
+@media (max-width: 760px) { .permissao-conteudo { grid-template-columns: 1fr; } }
+@media (max-width: 420px) { .permissao-acoes .btn { width: 100%; } }

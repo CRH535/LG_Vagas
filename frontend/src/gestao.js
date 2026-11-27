@@ -62,6 +62,14 @@ const operacoes = {
     },
     candidatar: {
         metodo: 'POST', rota: id => 'vagas/' + id + '/candidaturas', destino: () => base + candidaturas,
+        corpo: (campos, form) => {
+            const arquivo = form.querySelector('[name="curriculo"]')?.files[0];
+            if (!arquivo) return { mensagem: campos.mensagem };
+            const dados = new FormData();
+            dados.set('mensagem', campos.mensagem ?? '');
+            dados.set('curriculo', arquivo);
+            return dados;
+        },
         mensagem: 'Candidatura registrada com sucesso.',
     },
     statuscandidatura: {
@@ -101,7 +109,7 @@ async function iniciar() {
         dados => renderizarGestao(pagina, base, dados), 'novo/entrar', redirecionarFormulario);
     if (!pronta) return;
 
-    for (const link of pagina.querySelectorAll('a[href]:not([data-gestao-legado])')) {
+    for (const link of pagina.querySelectorAll('a[href]')) {
         const url = new URL(link.href);
         const rota = rotaPortal(url);
         if (!rota) continue;

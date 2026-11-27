@@ -33,19 +33,47 @@ function renderizarServicos({ itens }) {
     buscar('#busca').value = filtros.get('busca') ?? '';
     const categoria = buscar('#categoria');
     categoria.value = filtros.get('categoria') ?? '';
-    if (categoria.selectedIndex === -1) categoria.selectedIndex = 0;
-    texto('[data-total-servicos]', `${itens.length} serviço(s)`);
+    for (const opcao of pagina.querySelectorAll('[data-categoria]')) {
+        const parametros = new URLSearchParams();
+        if (filtros.get('busca')) parametros.set('busca', filtros.get('busca'));
+        if (opcao.dataset.categoria) parametros.set('categoria', opcao.dataset.categoria);
+        opcao.href = url('novo/servicos') + (parametros.size ? '?' + parametros : '');
+        if (opcao.dataset.categoria === categoria.value) {
+            opcao.classList.add('ativo');
+            opcao.setAttribute('aria-current', 'page');
+        }
+    }
+    texto('[data-total-servicos]', `${itens.length} serviço(s) encontrado(s)`);
     if (itens.length) buscar('[data-vazio]').remove();
-    buscar('[data-servicos]').append(...itens.map(servico => cartaoServico(servico, url('novo/servicos/'))));
+    buscar('[data-servicos]').append(...itens.map(cartaoProfissional));
+}
+
+function cartaoProfissional(servico) {
+    const cartao = elemento('article', '', 'servico-profissional-card');
+    const topo = elemento('div', '', 'servico-profissional-topo');
+    const avatar = elemento('span', servico.profissional?.trim().charAt(0).toUpperCase() || 'P', 'servico-profissional-avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const identidade = elemento('div', '');
+    identidade.append(elemento('h2', servico.profissional), elemento('span', servico.categoria, 'servico-profissional-categoria'));
+    if (servico.demonstracao) identidade.append(elemento('span', 'Exemplo', 'lv-demo-tag'));
+    topo.append(avatar, identidade);
+    const rodape = elemento('div', '', 'servico-profissional-rodape');
+    rodape.append(elemento('small', precoServico(servico)), botao('Ver serviço', 'novo/servicos/' + encodeURIComponent(servico.id), 'btn btn-sm btn-outline-primary'));
+    cartao.append(topo, elemento('h3', servico.titulo),
+        elemento('p', servico.descricao || '', 'servico-profissional-descricao'),
+        elemento('p', '⌖ ' + (servico.cidade || 'Local a combinar'), 'servico-profissional-local'), rodape);
+    return cartao;
 }
 
 function renderizarVaga(dados) {
     const vaga = dados.vaga;
     texto('h1', vaga.titulo);
-    texto('[data-local]', `${vaga.empresa} · ${vaga.cidade ?? ''}`);
+    for (const empresa of pagina.querySelectorAll('[data-empresa]')) empresa.textContent = vaga.empresa;
+    for (const marca of pagina.querySelectorAll('[data-marca]')) marca.textContent = vaga.empresa?.trim().charAt(0).toUpperCase() || 'E';
+    texto('[data-cidade]', vaga.cidade);
     texto('[data-descricao]', dados.descricao);
     if (!vaga.demonstracao) buscar('.lv-demo-tag').remove();
-    preencherEtiquetas(buscar('.lv-tags'), [vaga.modalidade, vaga.tipoContrato, vaga.faixaSalarial]);
+    preencherEtiquetas(buscar('[data-etiquetas]'), [vaga.cidade && '⌖ ' + vaga.cidade, vaga.modalidade, vaga.tipoContrato, vaga.faixaSalarial]);
     if (dados.requisitos?.trim()) texto('[data-requisitos] p', dados.requisitos);
     else buscar('[data-requisitos]').remove();
 
@@ -98,16 +126,17 @@ function montarFavorito(acoes, id, salvo) {
 
 function renderizarServico(dados) {
     const servico = dados.servico;
-    texto('h1', servico.titulo);
-    texto('[data-local]', `${servico.categoria} · ${servico.cidade ?? ''}`);
+    texto('h1', servico.profissional);
+    texto('[data-titulo]', servico.titulo);
+    texto('[data-categoria]', servico.categoria);
+    texto('[data-info-categoria]', servico.categoria);
+    texto('[data-preco]', precoServico(servico));
     texto('[data-descricao]', dados.descricao);
     texto('[data-avatar]', servico.profissional.charAt(0).toUpperCase() || 'P');
-    texto('[data-nome]', servico.profissional);
-    texto('[data-cidade]', servico.cidade);
+    texto('[data-cidade]', servico.cidade || 'A combinar');
     if (!servico.demonstracao) buscar('.lv-demo-tag').remove();
-    preencherEtiquetas(buscar('.lv-tags'), [precoServico(servico)]);
 
-    const classes = 'btn btn-primary w-100 mb-2';
+    const classes = 'btn btn-primary';
     const acoes = buscar('[data-acoes]');
     if (!dados.ativo) acoes.append(elemento('div', 'Serviço temporariamente indisponível.', 'alert alert-warning'));
     else if (servico.demonstracao) acoes.append(elemento('p', 'Este serviço é fictício e não recebe solicitações.', 'lv-fineprint'));
@@ -119,8 +148,17 @@ function renderizarServico(dados) {
 function renderizarPortfolio(dados) {
     texto('h1', dados.nome);
     document.title = `${dados.nome} · Portfólio - LG Vagas`;
-    texto('[data-titulo-profissional]', dados.tituloProfissional);
+    texto('[data-titulo-profissional]', dados.tituloProfissional?.trim() || 'Profissional');
     texto('[data-local]', dados.cidade?.trim() ? `${dados.area ?? ''} · ${dados.cidade}` : dados.area);
+    for (const inicial of pagina.querySelectorAll('[data-inicial]')) inicial.textContent = dados.nome?.trim().charAt(0).toUpperCase() || 'P';
+    for (const imagem of pagina.querySelectorAll('[data-portfolio-foto]')) {
+        imagem.addEventListener('load', () => {
+            imagem.hidden = false;
+            imagem.nextElementSibling.hidden = true;
+        });
+        imagem.addEventListener('error', () => { imagem.hidden = true; });
+        imagem.src = api + '/fotos/' + imagem.dataset.portfolioFoto;
+    }
     if (!dados.titular) buscar('[data-editar]').remove();
     if (dados.publico) buscar('[data-privado]').remove();
     if (dados.apresentacao?.trim()) buscar('[data-apresentacao]').classList.add('lv-preline');

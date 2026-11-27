@@ -227,6 +227,7 @@ html[data-bs-theme="dark"] body.painel-pagina {
 .painel-publicar-acoes a:hover { background: #2a4060; text-decoration: none; }
 .painel-publicar-acoes a:first-child svg { color: #ffc37d; }
 .painel-publicar-acoes a:last-child svg { color: #83baff; }
+.painel-solicitacoes-link { display: inline-block; margin-top: .8rem; color: var(--painel-link); font-size: .9rem; font-weight: 650; }
 
 .painel-feed h1 { margin: 0 0 .8rem; font-size: clamp(1.15rem, 2.2vw, 1.45rem); }
 

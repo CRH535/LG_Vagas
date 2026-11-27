@@ -12,21 +12,20 @@ public sealed class PortalPreviewController : Controller
     public IActionResult Resumo() => View("Painel");
 
     [HttpGet("vagas/{id:guid}")]
-    public IActionResult Vaga(Guid id) => Pagina("vaga", "Detalhes da vaga", $"vagas/{id}", "Vaga", id);
+    public IActionResult Vaga(Guid id) => Pagina("vaga", "Detalhes da vaga", $"vagas/{id}");
 
     [HttpGet("servicos")]
-    public IActionResult Servicos(string? busca, string? categoria) =>
-        Pagina("servicos", "Serviços profissionais", "servicos", "Servicos", valores: new { busca, categoria });
+    public IActionResult Servicos() =>
+        Pagina("servicos", "Serviços profissionais", "servicos");
 
     [HttpGet("servicos/{id:guid}")]
-    public IActionResult Servico(Guid id) => Pagina("servico", "Detalhes do serviço", $"servicos/{id}", "Servico", id);
+    public IActionResult Servico(Guid id) => Pagina("servico", "Detalhes do serviço", $"servicos/{id}");
 
     [HttpGet("portfolio/{id:guid}")]
-    public IActionResult Portfolio(Guid id) => Pagina("portfolio", "Portfólio profissional", $"portfolio/{id}", "Portfolio", id);
+    public IActionResult Portfolio(Guid id) => Pagina("portfolio", "Portfólio profissional", $"portfolio/{id}");
 
-    private ViewResult Pagina(string tela, string titulo, string api, string legado, Guid? id = null, object? valores = null) =>
-        View("Pagina", new PortalPreview(tela, titulo, Url.Content("~/api/v1/" + api),
-            Url.Action(legado, "Portal", valores ?? new { id })!));
+    private ViewResult Pagina(string tela, string titulo, string api) =>
+        View("Pagina", new PortalPreview(tela, titulo, Url.Content("~/api/v1/" + api)));
 }
 
-public sealed record PortalPreview(string Tela, string Titulo, string Api, string Legado);
+public sealed record PortalPreview(string Tela, string Titulo, string Api);

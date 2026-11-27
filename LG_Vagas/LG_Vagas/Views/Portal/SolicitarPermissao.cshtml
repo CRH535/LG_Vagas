@@ -1,18 +1,61 @@
 @model LG_Vagas.Models.Portal.SolicitarPermissaoForm
-@{ ViewData["Title"] = "Solicitar autorização"; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page lv-narrow"><div class="lv-page-header"><div><div class="lv-overline">PUBLICAÇÃO SEGURA</div><h1>Solicitar autorização</h1></div></div>
-<div class="lv-panel lv-form-panel">
-<p>Para publicar vagas ou oferecer serviços, solicite autorização. A administração analisa a solicitação e registra a decisão.</p>
-@if (ViewData["PreviaGestao"] is true) { <div data-previa-pedido></div> }
-else if(ViewBag.Pedido is LG_Vagas.Models.Portal.PermissaoPublicacao pedido){
-    <div class="alert alert-info">Pedido de <strong>@pedido.Tipo</strong>: <strong>@pedido.Status</strong>.
-    @if(!string.IsNullOrWhiteSpace(pedido.Observacao)){<p class="mb-0">Resposta: @pedido.Observacao</p>}</div>
+@{
+    ViewData["Title"] = "Solicitar autorização";
+    ViewData["LayoutPainel"] = "permissao";
+    ViewData["PainelApi"] = ViewData["PreviaGestao"] is true;
 }
-<form asp-action="SolicitarPermissao" method="post" asp-antiforgery="true">
-<div asp-validation-summary="All" class="text-danger"></div>
-<div class="mb-3"><label asp-for="Tipo" class="form-label">Autorização desejada</label><select asp-for="Tipo" class="form-select"><option value="Vaga">Publicar vagas de emprego</option><option value="Servico">Publicar serviços profissionais</option></select></div>
-<div class="mb-3"><label asp-for="Justificativa" class="form-label">Informe sua atividade ou empresa</label><textarea asp-for="Justificativa" class="form-control" rows="4" placeholder="Explique a necessidade de publicar e a atividade desenvolvida" maxlength="500"></textarea><span asp-validation-for="Justificativa" class="text-danger"></span></div>
-<button type="submit" class="btn btn-primary">Solicitar avaliação</button> <a asp-action="Index" class="btn btn-outline-secondary">Voltar</a>
-</form></div></div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/solicitar-permissao.css" asp-append-version="true" />
+}
+<div class="portal-page solicitar-permissao">
+    <header class="permissao-cabecalho">
+        <a class="permissao-voltar" asp-controller="Home" asp-action="Index">← Voltar para o início</a>
+        <h1>Solicitar autorização</h1>
+        <p>Peça acesso para publicar vagas de emprego ou anunciar serviços profissionais.</p>
+    </header>
+    <div class="permissao-conteudo">
+        <section class="permissao-cartao" aria-labelledby="permissao-formulario-titulo">
+            <h2 id="permissao-formulario-titulo">Seu pedido</h2>
+            <p>Informe o que deseja publicar e conte sobre sua atividade ou empresa. A administração analisará a solicitação.</p>
+            @if (ViewData["PreviaGestao"] is true) {
+                <div data-previa-pedido></div>
+            }
+            else if (ViewBag.Pedido is LG_Vagas.Models.Portal.PermissaoPublicacao pedido) {
+                <div class="permissao-estado" data-estado="@pedido.Status.ToLowerInvariant()" role="status">
+                    <span>Pedido de @pedido.Tipo</span><strong>@pedido.Status</strong>
+                    @if (!string.IsNullOrWhiteSpace(pedido.Observacao)) { <p>Resposta: @pedido.Observacao</p> }
+                </div>
+            }
+            <form asp-action="SolicitarPermissao" method="post" asp-antiforgery="true">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Tipo" class="form-label">Autorização desejada</label>
+                    <select asp-for="Tipo" class="form-select">
+                        <option value="Vaga">Publicar vagas de emprego</option>
+                        <option value="Servico">Publicar serviços profissionais</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Justificativa" class="form-label">Sua atividade ou empresa</label>
+                    <textarea asp-for="Justificativa" class="form-control" rows="5" placeholder="Descreva sua atividade e por que deseja publicar" maxlength="500"></textarea>
+                    <span asp-validation-for="Justificativa" class="text-danger"></span>
+                </div>
+                <div class="permissao-acoes">
+                    <button type="submit" class="btn btn-primary">Enviar solicitação</button>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Voltar ao início</a>
+                </div>
+            </form>
+        </section>
+        <aside class="permissao-ajuda" aria-label="Etapas da autorização">
+            <h2>Como funciona</h2>
+            <ol>
+                <li><strong>Envie o pedido</strong><span>Escolha o tipo de publicação e descreva sua atividade.</span></li>
+                <li><strong>Aguarde a análise</strong><span>A administração registra a decisão nesta página.</span></li>
+                <li><strong>Comece a publicar</strong><span>Após a aprovação, você poderá criar seus anúncios.</span></li>
+            </ol>
+        </aside>
+    </div>
+</div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

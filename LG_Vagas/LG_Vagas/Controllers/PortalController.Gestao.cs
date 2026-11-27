@@ -80,6 +80,18 @@ public sealed partial class PortalController
             new GerenciarVagaViewModel { Vaga = new Vaga { Id = id } }) : View(await gestao.GerenciarVagaAsync(id));
 
     [Authorize]
+    [HttpGet("CurriculoCandidatura/{id:guid}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> CurriculoCandidatura(Guid id, [FromServices] GestaoPortal gestao)
+    {
+        var bytes = await gestao.CurriculoCandidaturaAsync(id);
+        if (bytes is null) return NotFound();
+        Response.Headers.XContentTypeOptions = "nosniff";
+        Response.Headers.ContentSecurityPolicy = "sandbox; default-src 'none'";
+        return File(bytes, "application/pdf", "curriculo-candidatura.pdf");
+    }
+
+    [Authorize]
     [HttpPost("StatusCandidatura/{id:guid}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> StatusCandidatura(Guid id, string status, [FromServices] GestaoPortal gestao)

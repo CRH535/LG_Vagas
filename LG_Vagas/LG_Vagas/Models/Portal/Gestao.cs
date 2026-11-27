@@ -53,6 +53,7 @@ public sealed class GerenciarVagaViewModel
     public Vaga Vaga { get; set; } = null!;
     public List<Candidatura> Candidaturas { get; set; } = new();
     public Dictionary<string, string> Candidatos { get; set; } = new();
+    public HashSet<Guid> CandidaturasComCurriculo { get; set; } = new();
 }
 
 public sealed class MinhasSolicitacoesViewModel

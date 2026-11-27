@@ -111,6 +111,8 @@ function mostrarPerfil(dados) {
     curriculo.classList.toggle('d-none', !dados.temCurriculo);
     form.hidden = false;
     procurar('[data-upload-form]').hidden = false;
+    for (const fotoForm of pagina.querySelectorAll('[data-foto-form]')) fotoForm.hidden = false;
+    for (const removerForm of pagina.querySelectorAll('[data-foto-remover]')) removerForm.hidden = false;
 }
 
 async function iniciar() {
@@ -165,9 +167,36 @@ async function iniciar() {
                 procurar('[data-meu-curriculo]').classList.remove('d-none');
                 informar('Currículo salvo. Somente você pode baixá-lo.');
             });
+            for (const form of pagina.querySelectorAll('[data-foto-form]')) {
+                ligarFormulario(form, async item => {
+                    const tipo = form.dataset.fotoForm;
+                    const arquivo = item.querySelector('input[type=file]').files[0];
+                    if (arquivo.size > 2 * 1024 * 1024)
+                        throw Object.assign(new Error('A imagem deve ter até 2 MiB.'), { status: 413 });
+                    await api('me/fotos/' + tipo, 'PUT', campos(item));
+                    item.reset();
+                    document.querySelectorAll(`[data-foto-exibicao="${tipo}"]`).forEach(imagem => {
+                        imagem.src = base + 'api/v1/me/fotos/' + tipo + '?v=' + Date.now();
+                    });
+                    informar('Foto atualizada.');
+                });
+            }
+            for (const form of pagina.querySelectorAll('[data-foto-remover]')) {
+                ligarFormulario(form, async () => {
+                    const tipo = form.dataset.fotoRemover;
+                    await api('me/fotos/' + tipo, 'DELETE');
+                    document.querySelectorAll(`[data-foto-exibicao="${tipo}"]`).forEach(imagem => {
+                        imagem.hidden = true;
+                        imagem.removeAttribute('src');
+                        imagem.parentElement.querySelector('span')?.removeAttribute('hidden');
+                    });
+                    informar('Foto removida.');
+                });
+            }
             break;
         case 'favoritos': {
             const { itens } = await (await api('me/favoritos')).json();
+            procurar('[data-favoritos-total]').textContent = itens.length;
             procurar('[data-favoritos-vazio]').hidden = itens.length !== 0;
             procurar('[data-favoritos]').append(...itens.map(vaga => cartaoVaga(vaga, base + 'novo/vagas/')));
             break;

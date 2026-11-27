@@ -1,0 +1,32 @@
+.portal-page.servicos-profissionais { padding: clamp(1rem, 2.3vw, 1.75rem) 0 2rem; }
+.servicos-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+.servicos-cabecalho h1 { margin: 0 0 .25rem; }
+.servicos-cabecalho p { margin: 0; color: var(--painel-auxiliar); }
+.servicos-busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; margin-bottom: .85rem; }
+.servicos-busca .form-control { border-radius: .55rem; }
+.servicos-busca .btn { min-width: 7rem; }
+.servicos-categorias { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.2rem; }
+.servicos-categorias a { display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .8rem; border: 1px solid #375171; border-radius: 100vw; background: #19283d; color: #d0e0f6; font-size: .875rem; font-weight: 650; text-decoration: none; }
+.servicos-categorias a:hover, .servicos-categorias a.ativo { border-color: #2468c1; background: #2468c1; color: #fff; text-decoration: none; }
+.servicos-contagem { margin-bottom: .75rem; color: var(--painel-auxiliar); font-size: .875rem; }
+.servicos-profissionais-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.servico-profissional-card { display: flex; flex-direction: column; min-width: 0; padding: 1rem; border: 1px solid var(--painel-linha); border-radius: .75rem; background: var(--painel-fundo); box-shadow: 0 8px 20px #050a121f; }
+.servico-profissional-topo { display: flex; align-items: center; gap: .75rem; min-width: 0; margin-bottom: .85rem; }
+.servico-profissional-avatar { display: grid; flex: 0 0 3.1rem; width: 3.1rem; height: 3.1rem; place-items: center; border-radius: 50%; background: #315ba1; color: #e9f1ff; font-size: 1.25rem; font-weight: 800; }
+.servico-profissional-card:nth-child(3n + 2) .servico-profissional-avatar { background: #275b4f; color: #d8ffee; }
+.servico-profissional-card:nth-child(3n) .servico-profissional-avatar { background: #704537; color: #ffebd4; }
+.servico-profissional-topo h2 { margin: 0 0 .1rem; font-size: 1rem; overflow-wrap: anywhere; }
+.servico-profissional-categoria { display: block; color: var(--painel-link); font-size: .8rem; }
+.servico-profissional-card h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.servico-profissional-descricao { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; min-height: 2.8em; margin: 0 0 .6rem; color: var(--painel-auxiliar); font-size: .875rem; line-height: 1.4; }
+.servico-profissional-local { margin: 0 0 .85rem; color: var(--painel-auxiliar); font-size: .82rem; }
+.servico-profissional-rodape { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--painel-linha); }
+.servico-profissional-rodape small { color: var(--painel-auxiliar); font-size: .76rem; }
+.servico-profissional-rodape .btn { flex-shrink: 0; }
+.servicos-profissionais .lv-empty { border-color: var(--painel-linha); background: var(--painel-fundo); }
+@media (max-width: 960px) { .servicos-profissionais-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) {
+    .servicos-cabecalho { align-items: flex-start; flex-direction: column; }
+    .servicos-profissionais-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) { .servicos-busca { grid-template-columns: 1fr; } }

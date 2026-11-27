@@ -41,7 +41,23 @@
     font-size: clamp(1.7rem, 4vw, 3rem);
     font-weight: 800;
     letter-spacing: -.04em;
+    overflow: hidden;
 }
+.perfil-avatar img:not([hidden]) { width: 100%; height: 100%; object-fit: cover; }
+.perfil-avatar span[hidden] { display: none; }
+.perfil-fotos-editor { max-width: 60rem; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--painel-linha); }
+.perfil-fotos-editor h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
+.perfil-fotos-editor > p { color: var(--painel-auxiliar); font-size: .9rem; }
+.perfil-fotos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
+.perfil-foto-item { min-width: 0; padding: .9rem; border: 1px solid var(--painel-linha); border-radius: .7rem; background: #15253a; }
+.perfil-foto-previa { display: grid; width: 100%; aspect-ratio: 4 / 3; place-items: center; overflow: hidden; border-radius: .5rem; background: #243b59; color: #bdd3f0; }
+.perfil-foto-previa-redonda { width: 7rem; aspect-ratio: 1; border-radius: 50%; }
+.perfil-foto-previa img:not([hidden]) { width: 100%; height: 100%; object-fit: cover; }
+.perfil-foto-previa span[hidden] { display: none; }
+.perfil-foto-item h3 { margin: .8rem 0 .2rem; font-size: 1rem; }
+.perfil-foto-item p { min-height: 2.5rem; margin-bottom: .5rem; color: var(--painel-auxiliar); font-size: .82rem; }
+.perfil-foto-item .form-label { font-size: .85rem; }
+.perfil-foto-item .btn { font-size: .85rem; }
 
 .perfil-identidade { padding-top: .9rem; }
 .perfil-identidade-nome, .perfil-acoes {
@@ -184,19 +200,13 @@
 .perfil-edicao-conteudo { padding: 1.1rem clamp(1rem, 2.5vw, 2rem); }
 .perfil-edicao-conteudo form, .perfil-painel-curriculo { max-width: 49rem; }
 .perfil-edicao .validation-summary-valid { display: none; }
-.perfil-link-legado {
-    display: inline-block;
-    margin-top: .75rem;
-    color: var(--painel-link);
-    font-size: .875rem;
-}
-
 @media (max-width: 860px) {
     .perfil-cabecalho { grid-template-columns: auto minmax(0, 1fr); }
     .perfil-acoes { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
 @media (max-width: 610px) {
+    .perfil-fotos-grid { grid-template-columns: 1fr; }
     .perfil-cabecalho { gap: .7rem; }
     .perfil-acoes { gap: .4rem; }
     .perfil-compartilhar { margin-inline: 1rem; }

@@ -25,7 +25,10 @@
     <article class="perfil-cartao" aria-labelledby="perfil-nome">
         <div class="perfil-capa"></div>
         <div class="perfil-cabecalho">
-            <div class="perfil-avatar" aria-hidden="true" data-perfil-iniciais>@iniciais</div>
+            <div class="perfil-avatar" aria-hidden="true">
+                <img src="@Url.Content("~/api/v1/me/fotos/avatar")" alt="" data-foto-exibicao="avatar" hidden />
+                <span data-perfil-iniciais>@iniciais</span>
+            </div>
             <div class="perfil-identidade">
                 <div class="perfil-identidade-nome">
                     <h1 id="perfil-nome" data-conta-nome>@nome</h1>
@@ -133,6 +136,31 @@
     <details class="perfil-cartao perfil-edicao" id="perfil-edicao" open="@(!ViewData.ModelState.IsValid)">
         <summary>Editar informações profissionais</summary>
         <div class="perfil-edicao-conteudo">
+            <section class="perfil-fotos-editor" aria-labelledby="perfil-fotos-titulo">
+                <h2 id="perfil-fotos-titulo">Fotos do perfil e do portfólio</h2>
+                <p>Escolha uma foto para seu perfil e duas imagens para o portfólio. JPG, PNG ou WebP, até 2 MiB cada. As imagens do portfólio aparecem para visitantes quando ele estiver público.</p>
+                <div class="perfil-fotos-grid">
+                    @foreach (var foto in new[] { (Tipo: "avatar", Titulo: "Foto do perfil", Ajuda: "Aparece no seu perfil."), (Tipo: "capa", Titulo: "Foto principal", Ajuda: "Aparece na capa do portfólio."), (Tipo: "sobre", Titulo: "Segunda foto", Ajuda: "Aparece na seção Sobre mim.") })
+                    {
+                        <div class="perfil-foto-item" data-foto-item="@foto.Tipo">
+                            <div class="perfil-foto-previa @(foto.Tipo == "avatar" ? "perfil-foto-previa-redonda" : "")">
+                                <img src="@Url.Content("~/api/v1/me/fotos/" + foto.Tipo)" alt="Prévia de @foto.Titulo.ToLowerInvariant()" data-foto-exibicao="@foto.Tipo" hidden />
+                                <span data-foto-vazio="@foto.Tipo">Sem foto</span>
+                            </div>
+                            <h3>@foto.Titulo</h3>
+                            <p>@foto.Ajuda</p>
+                            <form asp-controller="Portal" asp-action="EnviarFoto" asp-route-tipo="@foto.Tipo" method="post" enctype="multipart/form-data" asp-antiforgery="true" data-foto-form="@foto.Tipo" hidden="@previa">
+                                <label class="form-label" for="foto-@foto.Tipo">Escolher imagem</label>
+                                <input class="form-control" id="foto-@foto.Tipo" name="arquivo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required />
+                                <button type="submit" class="btn btn-primary mt-2">Salvar foto</button>
+                            </form>
+                            <form asp-controller="Portal" asp-action="RemoverFoto" asp-route-tipo="@foto.Tipo" method="post" asp-antiforgery="true" data-foto-remover="@foto.Tipo" hidden="@previa">
+                                <button type="submit" class="btn btn-outline-primary mt-2">Remover foto</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </section>
             <form asp-controller="Portal" asp-action="Perfil" method="post" asp-antiforgery="true" id="editar-perfil" hidden="@previa">
                 <div asp-validation-summary="All" class="text-danger" role="alert"></div>
                 <div class="mb-3"><label asp-for="TituloProfissional" class="form-label"></label><input asp-for="TituloProfissional" class="form-control" maxlength="200" /><span asp-validation-for="TituloProfissional" class="text-danger"></span></div>
@@ -157,10 +185,6 @@
             </form>
         </div>
     </details>
-    @if (previa)
-    {
-        <a class="perfil-link-legado" href="@ViewData["PreviaLegado"]">Abrir a tela original</a>
-    }
 </div>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

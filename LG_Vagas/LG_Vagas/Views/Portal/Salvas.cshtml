@@ -1,8 +1,24 @@
 @model List<LG_Vagas.Models.Portal.Vaga>
-@{ ViewData["Title"] = "Vagas salvas"; var previa = ViewData["PreviaConta"] is not null; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page">
-    <div class="lv-page-header"><div><div class="lv-overline">SUA SELEÇÃO</div><h1>Vagas salvas</h1><p>Encontre rapidamente as oportunidades que você marcou.</p></div><a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Vagas" data-conta-link="novo/vagas">Explorar vagas</a></div>
+@{
+    ViewData["Title"] = "Vagas salvas";
+    ViewData["LayoutPainel"] = "salvas";
+    var previa = ViewData["PreviaConta"] is not null;
+    ViewData["PainelApi"] = previa;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/salvas.css" asp-append-version="true" />
+}
+<div class="portal-page salvas">
+    <header class="salvas-cabecalho">
+        <a class="salvas-voltar" asp-controller="Home" asp-action="Index">← Voltar para o início</a>
+        <div class="salvas-cabecalho-linha">
+            <div><h1>Vagas salvas</h1><p>Encontre rapidamente as oportunidades que você marcou.</p></div>
+            <a class="btn btn-outline-primary" asp-controller="Portal" asp-action="Vagas" data-conta-link="novo/vagas">Explorar vagas</a>
+        </div>
+    </header>
+    <div class="salvas-resumo"><strong data-favoritos-total>@Model.Count</strong><span>Vagas salvas</span></div>
     @if (Model.Count == 0)
     {
         <div class="lv-empty" data-favoritos-vazio hidden="@previa">
@@ -12,6 +28,6 @@
     }
     @if (previa || Model.Count > 0)
     {
-        <div class="lv-list-stack" data-favoritos>@foreach (var vaga in Model) { <partial name="_VagaCard" model="vaga" /> }</div>
+        <div class="salvas-lista" data-favoritos>@foreach (var vaga in Model) { <partial name="_VagaCard" model="vaga" /> }</div>
     }
 </div>

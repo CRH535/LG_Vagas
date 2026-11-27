@@ -1,60 +1,73 @@
 <template data-tela="servicos">
-    <div class="portal-page">
-        <div class="lv-page-header"><div><div class="lv-overline">PROFISSIONAIS</div><h1>Serviços profissionais</h1><p>Encontre talentos e serviços disponíveis na comunidade.</p></div><a class="btn btn-primary" data-link="novo/gestao/PublicarServico">+ Anunciar serviço</a></div>
-        <form method="get" class="lv-filter-bar" role="search">
-            <div><label for="busca">Pesquisar</label><input id="busca" name="busca" class="form-control" maxlength="120" placeholder="Serviço ou cidade"></div>
-            <div><label for="categoria">Categoria</label><select id="categoria" name="categoria" class="form-select"><option value="">Todas</option><option>Elétrica</option><option>Educação</option><option>Tecnologia</option><option>Construção</option><option>Beleza</option><option>Outros</option></select></div>
-            <div class="lv-filter-action"><button class="btn btn-primary w-100" type="submit">Buscar serviços</button></div>
+    <div class="portal-page servicos-profissionais">
+        <header class="servicos-cabecalho"><div><h1>Serviços profissionais</h1><p>Encontre quem oferece serviços na sua cidade.</p></div><a class="btn btn-primary" data-link="novo/gestao/PublicarServico">Publicar serviço</a></header>
+        <form method="get" class="servicos-busca" role="search">
+            <label class="visually-hidden" for="busca">Buscar serviços</label>
+            <input id="busca" name="busca" class="form-control" maxlength="120" placeholder="Buscar serviço, profissional ou cidade…">
+            <input id="categoria" type="hidden" name="categoria">
+            <button class="btn btn-primary" type="submit">Buscar</button>
         </form>
-        <div class="lv-section-head"><h2 data-total-servicos></h2></div>
-        <div class="lv-empty" data-vazio><h2>Nenhum serviço encontrado</h2><p>Tente pesquisar por outra categoria.</p><a data-link="novo/servicos" class="btn btn-outline-primary">Ver todos</a></div>
-        <div class="lv-service-grid lv-service-grid-expanded" data-servicos></div>
+        <nav class="servicos-categorias" aria-label="Categorias de serviços">
+            <a data-categoria="">Todos</a><a data-categoria="Construção">Construção</a><a data-categoria="Tecnologia">Tecnologia</a><a data-categoria="Elétrica">Elétrica</a><a data-categoria="Educação">Educação</a><a data-categoria="Beleza">Beleza</a><a data-categoria="Outros">Outros</a>
+        </nav>
+        <div class="servicos-contagem" data-total-servicos></div>
+        <div class="lv-empty" data-vazio><h2>Nenhum serviço encontrado</h2><p>Tente outra busca ou categoria.</p><a data-link="novo/servicos" class="btn btn-outline-primary">Ver todos</a></div>
+        <div class="servicos-profissionais-grid" data-servicos></div>
     </div>
 </template>
 <template data-tela="vaga">
-    <div class="portal-page lv-detail-page">
-        <a data-link="novo/vagas" class="lv-back">← Voltar para vagas</a>
-        <div class="lv-detail-layout">
-            <section class="lv-detail-main">
-                <div class="lv-panel lv-job-head"><div class="lv-overline">DETALHES DA OPORTUNIDADE <span class="lv-demo-tag">Exemplo, não é vaga real</span></div><h1></h1><div class="lv-quiet mb-3" data-local></div><div class="lv-tags"></div></div>
-                <div class="lv-panel"><h2>Descrição da vaga</h2><p class="lv-preline" data-descricao></p><div data-requisitos><hr><h2>Requisitos</h2><p class="lv-preline"></p></div></div>
-            </section>
-            <aside class="lv-detail-side">
-                <div class="lv-panel"><h2>Tem interesse?</h2><div data-acoes></div><p class="lv-fineprint mt-3">Candidaturas e seus estados são registrados no banco local. Evite compartilhar dados sensíveis na mensagem.</p></div>
-            </aside>
+    <div class="portal-page detalhe-pagina detalhe-vaga">
+        <a data-link="novo/vagas" class="detalhe-voltar">← Voltar para vagas</a>
+        <header class="detalhe-cabecalho">
+            <div class="detalhe-identidade"><span class="detalhe-sobretitulo">Oportunidade de emprego <span class="lv-demo-tag">Exemplo, não é vaga real</span></span><h1></h1><p class="detalhe-subtitulo" data-empresa></p><div class="detalhe-etiquetas" data-etiquetas></div></div>
+            <div class="detalhe-cabecalho-acoes"><span class="detalhe-marca" data-marca aria-hidden="true"></span><div data-acoes></div></div>
+        </header>
+        <div class="detalhe-conteudo">
+            <div class="detalhe-principal"><section class="detalhe-secao"><h2>Descrição da vaga</h2><p class="lv-preline" data-descricao></p></section><section class="detalhe-secao" data-requisitos><h2>Requisitos</h2><p class="lv-preline"></p></section></div>
+            <aside class="detalhe-lateral"><h2>Sobre a empresa</h2><div class="detalhe-empresa"><span class="detalhe-marca" data-marca aria-hidden="true"></span><div><strong data-empresa></strong><small data-cidade></small></div></div><p>Confira os detalhes da oportunidade e candidate-se pelo botão acima.</p></aside>
         </div>
     </div>
 </template>
 <template data-tela="servico">
-    <div class="portal-page lv-detail-page">
-        <a data-link="novo/servicos" class="lv-back">← Voltar para serviços</a>
-        <div class="lv-detail-layout">
-            <section class="lv-detail-main">
-                <div class="lv-panel"><div class="lv-overline">SERVIÇO PROFISSIONAL <span class="lv-demo-tag">Exemplo</span></div><h1></h1><p class="lv-quiet" data-local></p><div class="lv-tags"></div></div>
-                <div class="lv-panel"><h2>Sobre o serviço</h2><p class="lv-preline" data-descricao></p></div>
+    <div class="portal-page detalhe-pagina detalhe-servico">
+        <a data-link="novo/servicos" class="detalhe-voltar">← Voltar para serviços</a>
+        <div class="detalhe-servico-grid">
+            <section class="detalhe-servico-principal">
+                <header class="detalhe-servico-perfil"><span class="detalhe-avatar" data-avatar aria-hidden="true"></span><div><span class="detalhe-sobretitulo">Serviço profissional <span class="lv-demo-tag">Exemplo</span></span><h1 data-nome></h1><p data-categoria></p><h2 data-titulo></h2></div></header>
+                <div class="detalhe-servico-acoes"><div data-acoes></div><a data-link="novo/servicos" class="btn btn-outline-primary">Ver outros serviços</a></div>
+                <section class="detalhe-secao"><h2>Sobre o serviço</h2><p class="lv-preline" data-descricao></p></section>
             </section>
-            <aside class="lv-detail-side">
-                <div class="lv-panel"><div class="lv-avatar mb-3" data-avatar></div><div class="lv-overline">PROFISSIONAL</div><h2 data-nome></h2><p class="lv-quiet" data-cidade></p><div data-acoes></div><a data-link="novo/servicos" class="btn btn-outline-primary w-100">Ver outros serviços</a></div>
-            </aside>
+            <aside class="detalhe-servico-info"><h2>Informações</h2><dl><div><dt>Categoria</dt><dd data-info-categoria></dd></div><div><dt>Área atendida</dt><dd data-cidade></dd></div><div><dt>Preço indicativo</dt><dd data-preco></dd></div></dl></aside>
         </div>
     </div>
 </template>
 <template data-tela="portfolio">
-    <div class="portal-page lv-narrow lv-portfolio">
-        <div class="lv-page-header"><div><div class="lv-overline">PORTFÓLIO PROFISSIONAL</div><h1></h1><p data-titulo-profissional></p></div><a data-link="novo/perfil" class="btn btn-outline-primary" data-editar>Editar meu perfil</a></div>
+    <div class="portal-page portfolio-profissional">
+        <nav class="portfolio-navegacao" aria-label="Seções do portfólio"><a href="#sobre">Sobre</a><a href="#experiencias">Experiências</a><a href="#formacao">Formação</a><a href="#competencias">Competências</a><a href="#projetos">Projetos</a></nav>
         <div class="alert alert-info" role="status" data-privado>Prévia privada. Somente você pode ver este portfólio.</div>
-        <section class="lv-panel" aria-label="Apresentação profissional">
-            <p class="lv-quiet" data-local></p><h2>Sobre</h2><p data-apresentacao></p>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-linkedin>Ver perfil no LinkedIn</a>
-                <a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer" data-site>Site profissional e projetos</a>
+        <header class="portfolio-hero">
+            <div class="portfolio-hero-texto">
+                <span class="portfolio-sobretitulo">Portfólio profissional</span>
+                <h1></h1><p class="portfolio-cargo" data-titulo-profissional></p><p class="portfolio-local" data-local></p>
+                <div class="portfolio-acoes">
+                    <a class="btn btn-primary" target="_blank" rel="noopener noreferrer" data-linkedin>Ver LinkedIn</a>
+                    <a class="btn btn-outline-primary" target="_blank" rel="noopener noreferrer" data-site>Site e projetos</a>
+                    <a data-link="novo/perfil#perfil-edicao" class="btn btn-outline-light" data-editar>Editar fotos e perfil</a>
+                </div>
             </div>
+            <div class="portfolio-hero-visual" aria-hidden="true"><img data-portfolio-foto="capa" alt="" hidden /><span data-inicial></span></div>
+        </header>
+        <section id="sobre" class="portfolio-sobre">
+            <div class="portfolio-sobre-visual" aria-hidden="true"><img data-portfolio-foto="sobre" alt="" hidden /><span data-inicial></span></div>
+            <div class="portfolio-sobre-texto"><span class="portfolio-sobretitulo">Sobre mim</span><h2>Minha trajetória profissional</h2><p class="lv-preline" data-apresentacao></p></div>
         </section>
-        <section class="lv-panel"><h2>Experiências profissionais</h2><p class="lv-preline" data-secao="experiencias"></p></section>
-        <section class="lv-panel"><h2>Formação acadêmica</h2><p class="lv-preline" data-secao="formacao"></p></section>
-        <section class="lv-panel"><h2>Competências técnicas</h2><p class="lv-preline" data-secao="competencias"></p></section>
-        <section class="lv-panel"><h2>Certificações</h2><p class="lv-preline" data-secao="certificacoes"></p></section>
-        <section class="lv-panel"><h2>Projetos desenvolvidos</h2><p class="lv-preline" data-secao="projetos"></p></section>
-        <div class="lv-info-note">Informações mantidas manualmente pelo titular, tendo seu LinkedIn como referência profissional. Este portfólio não é verificado nem sincronizado pelo LinkedIn.</div>
+        <div class="portfolio-secoes">
+            <section id="experiencias" class="portfolio-secao"><h2>Experiências profissionais</h2><p class="lv-preline" data-secao="experiencias"></p></section>
+            <section id="formacao" class="portfolio-secao"><h2>Formação acadêmica</h2><p class="lv-preline" data-secao="formacao"></p></section>
+            <section id="competencias" class="portfolio-secao"><h2>Competências técnicas</h2><p class="lv-preline" data-secao="competencias"></p></section>
+            <section id="certificacoes" class="portfolio-secao"><h2>Certificações</h2><p class="lv-preline" data-secao="certificacoes"></p></section>
+            <section id="projetos" class="portfolio-secao"><h2>Projetos desenvolvidos</h2><p class="lv-preline" data-secao="projetos"></p></section>
+        </div>
+        <p class="portfolio-nota">Informações mantidas pelo titular do perfil.</p>
     </div>
 </template>

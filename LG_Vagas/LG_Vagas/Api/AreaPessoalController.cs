@@ -49,6 +49,38 @@ public sealed class AreaPessoalController(AreaPessoal area, SupabaseAccounts con
         return File(bytes, "application/pdf", "curriculo.pdf");
     }
 
+    [HttpGet("fotos/{tipo}")]
+    public async Task<IActionResult> Foto(string tipo, CancellationToken ct)
+    {
+        if (!FotoProfissionalValidator.TipoValido(tipo)) return NotFound();
+        var foto = await area.FotoAsync(UsuarioId, tipo, ct);
+        if (foto is null) return NotFound();
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(foto.Conteudo, foto.ContentType);
+    }
+
+    [HttpPut("fotos/{tipo}")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(FotoProfissionalValidator.MaxBytes + 65536)]
+    [RequestFormLimits(MultipartBodyLengthLimit = FotoProfissionalValidator.MaxBytes + 65536)]
+    public async Task<IActionResult> SalvarFoto(string tipo, IFormFile? arquivo, CancellationToken ct)
+    {
+        if (!FotoProfissionalValidator.TipoValido(tipo)) return NotFound();
+        if (arquivo?.Length > FotoProfissionalValidator.MaxBytes)
+            return Problem("A imagem excede o limite de 2 MiB.", statusCode: 413);
+        try { await area.SalvarFotoAsync(UsuarioId, tipo, arquivo, ct); }
+        catch (InvalidDataException ex) { return Problem(ex.Message, statusCode: 400); }
+        return NoContent();
+    }
+
+    [HttpDelete("fotos/{tipo}")]
+    public async Task<IActionResult> RemoverFoto(string tipo, CancellationToken ct)
+    {
+        if (!FotoProfissionalValidator.TipoValido(tipo)) return NotFound();
+        await area.RemoverFotoAsync(UsuarioId, tipo, ct);
+        return NoContent();
+    }
+
     [HttpGet("favoritos")]
     public async Task<VagasResposta> Favoritos(CancellationToken ct) =>
         new((await area.FavoritosAsync(UsuarioId, ct)).Select(VagaResumo.De).ToArray());

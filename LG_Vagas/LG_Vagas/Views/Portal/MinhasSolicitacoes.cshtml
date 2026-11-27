@@ -1,13 +1,70 @@
 @model LG_Vagas.Models.Portal.MinhasSolicitacoesViewModel
-@{ ViewData["Title"] = "Solicitações de serviços"; }
-@section Styles { <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" /> }
-<div class="portal-page"><div class="lv-page-header"><div><div class="lv-overline">SERVIÇOS</div><h1>Minhas solicitações</h1><p>Acompanhe os serviços que solicitou e os pedidos recebidos.</p></div></div>
-<div class="lv-section-head"><h2 data-previa-contagem="enviadas">Solicitações enviadas (@Model.Enviadas.Count)</h2></div>
-@if (ViewData["PreviaGestao"] is true) { <div data-previa-lista="enviadas"></div> }
-else if(Model.Enviadas.Count==0){<div class="lv-empty lv-empty-compact">Nenhum serviço solicitado.</div>}
-else {<div class="lv-list-stack">@foreach(var pedido in Model.Enviadas){<article class="lv-panel"><h3><a asp-action="Servico" asp-route-id="@pedido.ServicoId">@pedido.Servico.Titulo</a></h3><p>Status: <strong>@pedido.Status</strong> · @pedido.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p><p class="lv-preline">@pedido.Mensagem</p></article>}</div>}
-<div class="lv-section-head mt-4"><h2 data-previa-contagem="recebidas">Solicitações recebidas (@Model.Recebidas.Count)</h2></div>
-@if (ViewData["PreviaGestao"] is true) { <div data-previa-lista="recebidas"></div> }
-else if(Model.Recebidas.Count==0){<div class="lv-empty lv-empty-compact">Nenhuma solicitação recebida.</div>}
-else {<div class="lv-list-stack">@foreach(var pedido in Model.Recebidas){<article class="lv-panel"><h3>@pedido.Servico.Titulo</h3><p>Cliente: @Model.Clientes.GetValueOrDefault(pedido.SolicitanteId, "Cliente indisponível")</p><p>Status: <strong>@pedido.Status</strong> · @pedido.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p><p class="lv-preline">@pedido.Mensagem</p><form asp-action="StatusServico" asp-route-id="@pedido.Id" method="post" asp-antiforgery="true" class="d-flex gap-2 flex-wrap align-items-center"><label for="s-@pedido.Id">Atualizar</label><select name="status" id="s-@pedido.Id" class="form-select lv-select-inline">@foreach(var s in LG_Vagas.Data.PortalStatus.OpcoesSolicitacao(pedido.Status)){if(pedido.Status==s){<option selected value="@s">@s</option>}else{<option value="@s">@s</option>}}</select><button class="btn btn-primary btn-sm" type="submit">Salvar</button></form></article>}</div>}
+@{
+    ViewData["Title"] = "Solicitações de serviços";
+    ViewData["LayoutPainel"] = "solicitacoes";
+    ViewData["PainelApi"] = ViewData["PreviaGestao"] is true;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/painel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/solicitacoes.css" asp-append-version="true" />
+}
+<div class="portal-page solicitacoes">
+    <header class="solicitacoes-cabecalho">
+        <a class="solicitacoes-voltar" asp-controller="Home" asp-action="Index">← Voltar para o início</a>
+        <div class="solicitacoes-cabecalho-linha">
+            <div><h1>Minhas solicitações</h1><p>Acompanhe os serviços que solicitou e os pedidos recebidos.</p></div>
+            <a class="btn btn-outline-primary" asp-action="Servicos">Explorar serviços</a>
+        </div>
+    </header>
+    <div class="solicitacoes-resumo" aria-label="Resumo das solicitações">
+        <div><strong data-solicitacoes-total="enviadas">@Model.Enviadas.Count</strong><span>Enviadas</span></div>
+        <div><strong data-solicitacoes-total="recebidas">@Model.Recebidas.Count</strong><span>Recebidas</span></div>
+    </div>
+    <section class="solicitacoes-secao" aria-labelledby="solicitacoes-enviadas-titulo">
+        <h2 id="solicitacoes-enviadas-titulo" data-previa-contagem="enviadas">Solicitações enviadas (@Model.Enviadas.Count)</h2>
+        @if (ViewData["PreviaGestao"] is true) { <div data-previa-lista="enviadas"></div> }
+        else if (Model.Enviadas.Count == 0) { <div class="lv-empty lv-empty-compact">Nenhum serviço solicitado.</div> }
+        else {
+            <div class="solicitacoes-lista">
+                @foreach (var pedido in Model.Enviadas) {
+                    <article class="lv-panel solicitacao-cartao">
+                        <div class="solicitacao-cartao-topo">
+                            <div><span class="solicitacao-tipo">Enviada</span><h3><a asp-action="Servico" asp-route-id="@pedido.ServicoId">@pedido.Servico.Titulo</a></h3><p class="solicitacao-data">@pedido.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p></div>
+                            <span class="solicitacao-status">@pedido.Status</span>
+                        </div>
+                        <p class="lv-preline solicitacao-mensagem">@pedido.Mensagem</p>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+    <section class="solicitacoes-secao" aria-labelledby="solicitacoes-recebidas-titulo">
+        <h2 id="solicitacoes-recebidas-titulo" data-previa-contagem="recebidas">Solicitações recebidas (@Model.Recebidas.Count)</h2>
+        @if (ViewData["PreviaGestao"] is true) { <div data-previa-lista="recebidas"></div> }
+        else if (Model.Recebidas.Count == 0) { <div class="lv-empty lv-empty-compact">Nenhuma solicitação recebida.</div> }
+        else {
+            <div class="solicitacoes-lista">
+                @foreach (var pedido in Model.Recebidas) {
+                    <article class="lv-panel solicitacao-cartao">
+                        <div class="solicitacao-cartao-topo">
+                            <div><span class="solicitacao-tipo">Recebida</span><h3>@pedido.Servico.Titulo</h3><p class="solicitacao-data">Cliente: @Model.Clientes.GetValueOrDefault(pedido.SolicitanteId, "Cliente indisponível") · @pedido.CriadaEmUtc.ToLocalTime().ToString("dd/MM/yyyy")</p></div>
+                            <span class="solicitacao-status">@pedido.Status</span>
+                        </div>
+                        <p class="lv-preline solicitacao-mensagem">@pedido.Mensagem</p>
+                        <form asp-action="StatusServico" asp-route-id="@pedido.Id" method="post" asp-antiforgery="true" class="solicitacao-atualizar">
+                            <label for="s-@pedido.Id">Atualizar status</label>
+                            <select name="status" id="s-@pedido.Id" class="form-select lv-select-inline">
+                                @foreach (var status in LG_Vagas.Data.PortalStatus.OpcoesSolicitacao(pedido.Status)) {
+                                    if (pedido.Status == status) { <option selected value="@status">@status</option> }
+                                    else { <option value="@status">@status</option> }
+                                }
+                            </select>
+                            <button class="btn btn-primary btn-sm" type="submit">Salvar</button>
+                        </form>
+                    </article>
+                }
+            </div>
+        }
+    </section>
 </div>

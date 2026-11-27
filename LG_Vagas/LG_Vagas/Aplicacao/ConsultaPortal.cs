@@ -52,6 +52,7 @@ public sealed class ConsultaPortal(PortalDbContext db, ConsultaVagas vagas, Supa
         {
             var termo = busca.Trim();
             query = query.Where(item => item.Titulo.Contains(termo) || item.Descricao.Contains(termo) ||
+                item.Profissional.Contains(termo) ||
                 (item.Cidade != null && item.Cidade.Contains(termo)));
         }
         if (!string.IsNullOrWhiteSpace(categoria))
