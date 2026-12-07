@@ -4,7 +4,7 @@
     var carregar = ViewData["CarregarPainel"] is true;
     var usarApi = ViewData["PainelApi"] is true || (carregar && Configuration.GetValue("Frontend:UsarApiNaNavegacao", true));
     var autenticado = User.Identity?.IsAuthenticated == true;
-    var paginaInicial = ViewData["LayoutPainel"] as string == "inicio";
+    var secaoInicial = ViewData["LayoutPainel"] as string;
     var nome = carregar && autenticado ? "Minha conta" : Model.Nome;
     var inicial = string.IsNullOrWhiteSpace(nome) ? "V" : nome.Trim()[..1].ToUpperInvariant();
     string? Destino(string rota, string acao, string controlador = "Portal") =>
@@ -28,7 +28,7 @@
             </div>
         </section>
         <nav class="painel-atalhos" aria-label="Atalhos pessoais">
-            <a asp-controller="Home" asp-action="Index" aria-current="@(paginaInicial ? "page" : null)"><svg aria-hidden="true"><use href="#painel-inicio"/></svg>Início</a>
+            <a asp-controller="Home" asp-action="Index" aria-current="@(secaoInicial switch { "inicio" => "page", "portal" => "location", _ => null })"><svg aria-hidden="true"><use href="#painel-inicio"/></svg>Início</a>
             <a href="@Destino("perfil", "Perfil")"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Perfil</a>
             <a href="@Destino("gestao/Candidaturas", "Candidaturas")"><svg aria-hidden="true"><use href="#painel-lista"/></svg>Minhas candidaturas</a>
             <a href="@Destino("gestao/MeusAnuncios", "MeusAnuncios")"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Meus anúncios</a>

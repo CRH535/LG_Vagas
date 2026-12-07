@@ -32,11 +32,11 @@
     --bs-danger-rgb: 255, 153, 166;
     width: min(100%, 27rem);
     padding: clamp(1.25rem, 5vw, 2rem);
-    border: 1px solid #384b63;
-    border-radius: .75rem;
-    background: #151f2e;
-    box-shadow: 0 16px 48px #03091380;
-    color: #e6eefb;
+    border: 1px solid var(--lv-surface-line);
+    border-radius: var(--lv-radius-panel);
+    background: var(--lv-surface-base);
+    box-shadow: var(--lv-shadow-hover);
+    color: var(--bs-body-color);
 }
 
 .login-brand, .login-heading, .login-register {
@@ -82,8 +82,9 @@
 
 .login-heading h1 {
     margin: 0;
-    color: #f5f8ff;
-    font-size: 1.35rem;
+    color: var(--bs-body-color);
+    font-size: 1.5rem;
+    line-height: 1.2;
     font-weight: 750;
 }
 
@@ -104,7 +105,7 @@
 
 .login-field .form-control {
     min-height: 44px;
-    border-radius: .4rem;
+    border-radius: var(--lv-radius-control);
 }
 
 .login-field .form-control:focus {
@@ -131,7 +132,7 @@
     color: #a9bbd3;
 }
 
-.login-password-toggle:hover {
+.login-password-toggle:is(:hover, :focus-visible) {
     background: #293b53;
     color: #e7f1ff;
 }
@@ -159,22 +160,16 @@
 }
 
 .login-submit {
-    --bs-btn-bg: #246bcb;
-    --bs-btn-border-color: #246bcb;
-    --bs-btn-hover-bg: #1d5eb7;
-    --bs-btn-hover-border-color: #1d5eb7;
-    --bs-btn-active-bg: #194f9b;
-    --bs-btn-active-border-color: #194f9b;
     width: 100%;
     min-height: 44px;
-    border-radius: .4rem;
+    border-radius: var(--lv-radius-control);
     font-weight: 650;
 }
 
 .login-register {
     margin: 1.25rem 0 0;
     padding-top: 1.1rem;
-    border-top: 1px solid #34465d;
+    border-top: 1px solid var(--lv-surface-line);
     font-size: .9rem;
 }
 
@@ -200,7 +195,7 @@
     flex-wrap: wrap;
     gap: .35rem 1.5rem;
     padding: .75rem 1rem;
-    border-top: 1px solid #34465d;
+    border-top: 1px solid var(--lv-surface-line);
     background: #0c111a;
     color: #b3c2d7;
     font-size: .8125rem;
@@ -226,4 +221,10 @@
     .login-footer {
         flex-direction: column;
     }
+}
+
+@media (max-width: 575.98px) {
+    .login-shell main { padding-inline: .75rem; }
+    .login-card { padding-inline: 1rem; }
+    .login-card-links a, .login-footer a { min-height: 44px; display: inline-flex; align-items: center; }
 }

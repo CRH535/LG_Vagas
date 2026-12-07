@@ -25,11 +25,11 @@
 }
 
 .candidaturas-indicadores li, .candidatura {
-    --candidatura-cor: #b2d1ff;
-    --candidatura-fundo: #203653;
-    --candidatura-linha: #34547c;
+    --candidatura-cor: var(--bs-info-text-emphasis);
+    --candidatura-fundo: var(--bs-info-bg-subtle);
+    --candidatura-linha: var(--bs-info-border-subtle);
     border: 1px solid var(--painel-linha);
-    border-radius: .7rem;
+    border-radius: var(--lv-radius-panel);
     background: var(--painel-fundo);
 }
 
@@ -42,30 +42,30 @@
 }
 
 .candidaturas-indicadores li[data-grupo="andamento"] {
-    --candidatura-cor: #ffcf84;
-    --candidatura-fundo: #4a3621;
-    --candidatura-linha: #745631;
+    --candidatura-cor: var(--bs-warning-text-emphasis);
+    --candidatura-fundo: var(--bs-warning-bg-subtle);
+    --candidatura-linha: var(--bs-warning-border-subtle);
 }
 
 .candidaturas-indicadores li[data-grupo="aprovadas"],
 .candidatura[data-candidatura-grupo="aprovadas"] {
-    --candidatura-cor: #a6eccc;
-    --candidatura-fundo: #1c3d36;
-    --candidatura-linha: #2c5c4e;
+    --candidatura-cor: var(--bs-success-text-emphasis);
+    --candidatura-fundo: var(--bs-success-bg-subtle);
+    --candidatura-linha: var(--bs-success-border-subtle);
 }
 
 .candidaturas-indicadores li[data-grupo="recusadas"],
 .candidatura[data-candidatura-grupo="recusadas"] {
-    --candidatura-cor: #ffc1c8;
-    --candidatura-fundo: #472b39;
-    --candidatura-linha: #704453;
+    --candidatura-cor: var(--bs-danger-text-emphasis);
+    --candidatura-fundo: var(--bs-danger-bg-subtle);
+    --candidatura-linha: var(--bs-danger-border-subtle);
 }
 
 .candidatura[data-candidatura-grupo="outros"],
 .candidatura[data-candidatura-grupo="canceladas"] {
-    --candidatura-cor: #ccd8e8;
-    --candidatura-fundo: #253145;
-    --candidatura-linha: #3e4e65;
+    --candidatura-cor: var(--bs-secondary-color);
+    --candidatura-fundo: var(--lv-surface-soft);
+    --candidatura-linha: var(--lv-surface-line);
 }
 
 .candidaturas-indicador-icone {
@@ -108,22 +108,22 @@
 .candidaturas-filtros button {
     min-height: 38px;
     padding: .4rem .75rem;
-    border: 1px solid #375171;
+    border: 1px solid var(--painel-linha);
     border-radius: 100vw;
-    background: #19283d;
-    color: #d0e0f6;
+    background: var(--painel-elevado);
+    color: var(--painel-texto);
     font-size: .875rem;
     font-weight: 650;
 }
 
 .candidaturas-filtros button[aria-pressed="true"],
 .candidaturas-filtros button:hover {
-    border-color: #2468c1;
-    background: #2468c1;
+    border-color: var(--lv-action);
+    background: var(--lv-action);
     color: #fff;
 }
 
-.candidaturas-lista { display: grid; gap: .7rem; }
+.candidaturas-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 
 .candidatura { padding: .85rem 1rem; }
 .candidatura-cabecalho, .candidatura-vaga, .candidatura-status {
@@ -133,7 +133,8 @@
 }
 
 .candidatura-cabecalho { justify-content: space-between; margin-bottom: .6rem; }
-.candidatura-vaga { min-width: 0; }
+.candidatura-vaga { flex: 1 1 16rem; }
+.candidatura-vaga, .candidatura-vaga > div, .candidatura-status { min-width: 0; }
 
 .candidatura-marca {
     display: grid;
@@ -153,7 +154,7 @@
 .candidatura:nth-child(4n + 4) .candidatura-marca { background: #704537; color: #ffebd4; }
 
 .candidatura h2 { margin: 0 0 .14rem; font-size: 1.05rem; }
-.candidatura-vaga p { margin: 0; color: #d3dff0; line-height: 1.42; font-size: .9rem; }
+.candidatura-vaga p { margin: 0; color: var(--painel-auxiliar); line-height: 1.42; font-size: .9rem; }
 .candidatura-status { align-items: center; justify-content: flex-end; flex: 0 1 auto; flex-wrap: wrap; }
 .candidatura .candidatura-meta { color: var(--painel-auxiliar); font-size: .8125rem; }
 
@@ -172,9 +173,9 @@
 }
 
 .candidatura[data-candidatura-grupo="andamento"] .candidatura-etiqueta {
-    border-color: #745631;
-    background: #4a3621;
-    color: #ffcf84;
+    border-color: var(--bs-warning-border-subtle);
+    background: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
 }
 
 .candidatura-detalhes summary {
@@ -188,7 +189,7 @@
 
 .candidatura-detalhes summary::-webkit-details-marker { display: none; }
 .candidatura-nota { padding: .42rem .7rem; border-radius: .45rem; font-size: .875rem; }
-.candidatura-acao { min-width: 9rem; }
+.candidatura-acao { white-space: normal; }
 .candidatura-acao span:last-child,
 .candidatura-detalhes[open] .candidatura-acao span:first-child { display: none; }
 .candidatura-detalhes[open] .candidatura-acao span:last-child { display: inline; }
@@ -198,7 +199,7 @@
 .candidatura-conteudo p { color: var(--painel-auxiliar); margin: 0 0 .7rem; font-size: .875rem; }
 .candidatura-acoes { display: flex; flex-wrap: wrap; gap: .45rem; }
 
-@media (max-width: 750px) {
+@media (max-width: 767.98px) {
     .candidaturas-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .candidatura-cabecalho { flex-wrap: wrap; }
     .candidatura-status { justify-content: flex-start; }
@@ -211,5 +212,5 @@
     .candidatura { padding: .75rem; }
     .candidatura-marca { width: 2.6rem; }
     .candidatura-detalhes summary { grid-template-columns: 1fr; }
-    .candidatura-acao { justify-self: end; }
+    .candidatura-acao { justify-self: stretch; }
 }

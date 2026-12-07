@@ -4,11 +4,11 @@
 .salvas-cabecalho-linha { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
 .salvas-cabecalho h1 { margin: 0 0 .25rem; }
 .salvas-cabecalho p { margin: 0; color: var(--painel-auxiliar); }
-.salvas-resumo { display: flex; align-items: baseline; gap: .6rem; margin-bottom: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--painel-linha); border-radius: .7rem; background: var(--painel-fundo); }
+.salvas-resumo { display: flex; align-items: baseline; gap: .6rem; margin-bottom: 1rem; padding: 1rem 1.2rem; border: 1px solid var(--painel-linha); border-radius: var(--lv-radius-panel); background: var(--painel-fundo); }
 .salvas-resumo strong { color: var(--painel-texto); font-size: 1.6rem; line-height: 1.2; }
 .salvas-resumo span { color: var(--painel-auxiliar); font-size: .9rem; }
 .salvas-lista { display: grid; gap: .7rem; }
-.salvas .lv-list-card { min-height: 0; margin: 0; padding: 1rem 1.15rem; border-radius: .7rem; border-color: var(--painel-linha); background: var(--painel-fundo); }
+.salvas .lv-list-card { min-height: 0; margin: 0; padding: 1rem 1.15rem; border-radius: var(--lv-radius-panel); border-color: var(--painel-linha); background: var(--painel-fundo); }
 .salvas .lv-list-card h3 { margin: 0 0 .15rem; font-size: 1.12rem; }
 .salvas .lv-list-card h3 a { color: var(--painel-texto); }
 .salvas .lv-list-card .lv-quiet { color: var(--painel-auxiliar); font-size: .9rem; }
@@ -20,6 +20,5 @@
 }
 @media (max-width: 480px) {
     .salvas .lv-list-card { align-items: flex-start; }
-    .salvas .lv-list-body { flex-basis: calc(100% - 65px); }
-    .salvas .lv-card-action { width: 100%; }
+    .salvas .lv-card-action { grid-column: 1 / -1; width: 100%; }
 }

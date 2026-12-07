@@ -7,5 +7,5 @@
 <div class="mb-3"><label asp-for="SenhaAtual" class="form-label"></label><input asp-for="SenhaAtual" class="form-control" autocomplete="current-password" /></div>
 <div class="mb-3"><label asp-for="NovaSenha" class="form-label"></label><input asp-for="NovaSenha" class="form-control" autocomplete="new-password" /><div class="form-text">Use 12 ou mais caracteres, letras maiúsculas, minúsculas e número.</div></div>
 <div class="mb-3"><label asp-for="Confirmacao" class="form-label"></label><input asp-for="Confirmacao" class="form-control" autocomplete="new-password" /></div>
-<button class="btn btn-primary" type="submit">Salvar nova senha</button> <a asp-controller="Account" asp-action="MinhaConta" data-conta-link="novo/conta" class="btn btn-outline-secondary">Cancelar</a></form></section>
+<div class="account-actions"><button class="btn btn-primary" type="submit">Salvar nova senha</button> <a asp-controller="Account" asp-action="MinhaConta" data-conta-link="novo/conta" class="btn btn-outline-secondary">Cancelar</a></div></form></section>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -6,21 +6,22 @@
 .anuncios-cabecalho p { margin: 0; color: var(--painel-auxiliar); }
 .anuncios-publicar { display: flex; flex-wrap: wrap; gap: .5rem; }
 .anuncios-resumo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: 1.5rem; }
-.anuncios-resumo-item { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.2rem; border: 1px solid var(--painel-linha); border-radius: .7rem; background: var(--painel-fundo); }
+.anuncios-resumo-item { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.2rem; border: 1px solid var(--painel-linha); border-radius: var(--lv-radius-panel); background: var(--painel-fundo); }
 .anuncios-resumo-item strong { color: var(--painel-texto); font-size: 1.6rem; line-height: 1.2; }
 .anuncios-resumo-item span { color: var(--painel-auxiliar); font-size: .9rem; }
 .anuncios-secao { margin-top: 1.5rem; }
 .anuncios-secao > h2 { margin-bottom: .75rem; }
 .anuncios-lista, [data-previa-lista="vagas"], [data-previa-lista="servicos"] { display: grid; gap: .7rem; }
-.meus-anuncios .anuncio-cartao { margin: 0; padding: 1rem 1.15rem; border-radius: .7rem; background: var(--painel-fundo); border-color: var(--painel-linha); }
+.meus-anuncios .anuncio-cartao { margin: 0; padding: 1rem 1.15rem; border-radius: var(--lv-radius-panel); background: var(--painel-fundo); border-color: var(--painel-linha); }
 .anuncio-cartao-topo { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.anuncio-cartao-topo > div { min-width: 0; }
 .anuncio-cartao h3 { margin: .2rem 0 .15rem; font-size: 1.12rem; }
 .anuncio-cartao .lv-quiet { margin: 0; font-size: .9rem; }
 .anuncio-tipo { color: var(--painel-link); font-size: .77rem; font-weight: 750; text-transform: uppercase; letter-spacing: .04em; }
-.anuncio-status { flex-shrink: 0; padding: .3rem .6rem; border: 1px solid #34547c; border-radius: .4rem; background: #203653; color: #b2d1ff; font-size: .8rem; font-weight: 700; }
-.anuncio-status[data-status="published"] { border-color: #2c5c4e; background: #1c3d36; color: #a6eccc; }
-.anuncio-status[data-status="paused"], .anuncio-status[data-status="draft"] { border-color: #745631; background: #4a3621; color: #ffcf84; }
-.anuncio-status[data-status="blocked"], .anuncio-status[data-status="closed"], .anuncio-status[data-status="cancelled"] { border-color: #704453; background: #472b39; color: #ffc1c8; }
+.anuncio-status { max-width: 100%; flex: 0 1 auto; padding: .3rem .6rem; border: 1px solid var(--bs-info-border-subtle); border-radius: .4rem; background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); font-size: .8rem; font-weight: 700; }
+.anuncio-status[data-status="published"] { border-color: var(--bs-success-border-subtle); background: var(--bs-success-bg-subtle); color: var(--bs-success-text-emphasis); }
+.anuncio-status[data-status="paused"], .anuncio-status[data-status="draft"] { border-color: var(--bs-warning-border-subtle); background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); }
+.anuncio-status[data-status="blocked"], .anuncio-status[data-status="closed"], .anuncio-status[data-status="cancelled"] { border-color: var(--bs-danger-border-subtle); background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); }
 .anuncio-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-top: .8rem; margin-top: .8rem; border-top: 1px solid var(--painel-linha); }
 .anuncio-acoes form { margin: 0; }
 @media (max-width: 700px) {

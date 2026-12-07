@@ -1,24 +1,25 @@
 .portal-page.detalhe-pagina { padding: 1rem 0 2rem; }
 .detalhe-voltar { display: inline-block; margin-bottom: .8rem; color: var(--painel-link); font-size: .875rem; font-weight: 650; }
-.detalhe-cabecalho, .detalhe-servico-grid { border: 1px solid var(--painel-linha); border-radius: .8rem; background: var(--painel-fundo); }
-.detalhe-cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 230px); align-items: center; gap: 2rem; padding: clamp(1.25rem, 3vw, 2rem); }
+.detalhe-cabecalho, .detalhe-servico-grid { border: 1px solid var(--painel-linha); border-radius: var(--lv-radius-panel); background: var(--painel-fundo); }
+.detalhe-cabecalho { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 230px); align-items: center; gap: clamp(.85rem, 3vw, 2rem); padding: clamp(1.25rem, 3vw, 2rem); }
 .detalhe-sobretitulo { color: var(--painel-link); font-size: .75rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 .detalhe-sobretitulo .lv-demo-tag { letter-spacing: normal; text-transform: none; }
 .detalhe-pagina h1 { margin: .55rem 0 .2rem; font-size: clamp(1.75rem, 3vw, 2.5rem); }
-.detalhe-subtitulo { margin: 0 0 1rem; color: #dce8f8; font-weight: 650; }
+.detalhe-subtitulo { margin: 0 0 1rem; color: var(--painel-texto); font-weight: 650; }
 .detalhe-etiquetas { display: flex; flex-wrap: wrap; gap: .45rem; }
-.detalhe-etiquetas span { padding: .3rem .6rem; border-radius: .35rem; background: #263c57; color: #c6ddfb; font-size: .8rem; }
-.detalhe-cabecalho-acoes { display: grid; justify-items: stretch; gap: .6rem; }
+.detalhe-etiquetas span { padding: .3rem .6rem; border-radius: .35rem; background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); font-size: .8rem; }
+.detalhe-cabecalho-acoes { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; gap: .6rem; }
 .detalhe-cabecalho-acoes > .detalhe-marca { justify-self: center; margin-bottom: .3rem; }
 .detalhe-cabecalho-acoes .btn, .detalhe-cabecalho-acoes form { width: 100%; }
 .detalhe-cabecalho-acoes .alert { margin: 0; }
 .detalhe-marca { display: grid; width: 3.5rem; height: 3.5rem; flex: 0 0 3.5rem; place-items: center; border-radius: .65rem; background: linear-gradient(145deg, #2b6fbb, #1b467b); color: white; font-size: 1.6rem; font-weight: 800; }
 .detalhe-conteudo { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(240px, .8fr); gap: 1rem; margin-top: 1rem; }
-.detalhe-principal { display: grid; gap: 1rem; }
-.detalhe-secao, .detalhe-lateral { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--painel-linha); border-radius: .75rem; background: var(--painel-fundo); }
+.detalhe-principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.detalhe-secao, .detalhe-lateral { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--painel-linha); border-radius: var(--lv-radius-panel); background: var(--painel-fundo); }
 .detalhe-secao h2, .detalhe-lateral h2, .detalhe-servico-info h2 { margin: 0 0 .85rem; font-size: 1.1rem; }
 .detalhe-secao p, .detalhe-lateral p { margin: 0; color: var(--painel-auxiliar); line-height: 1.7; }
 .detalhe-empresa { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.detalhe-empresa > div, .detalhe-servico-perfil > div { min-width: 0; }
 .detalhe-empresa strong, .detalhe-empresa small { display: block; }
 .detalhe-empresa small { color: var(--painel-auxiliar); }
 .detalhe-servico-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(230px, .7fr); }
@@ -36,13 +37,13 @@
 .detalhe-servico-info dl { display: grid; gap: 1.1rem; margin: 0; }
 .detalhe-servico-info dt { margin-bottom: .15rem; color: var(--painel-auxiliar); font-size: .8rem; font-weight: 600; }
 .detalhe-servico-info dd { margin: 0; color: var(--painel-texto); font-weight: 650; }
-@media (max-width: 760px) {
-    .detalhe-cabecalho, .detalhe-conteudo, .detalhe-servico-grid { grid-template-columns: 1fr; }
-    .detalhe-cabecalho-acoes { justify-items: start; }
+@media (max-width: 767.98px) {
+    .detalhe-cabecalho, .detalhe-conteudo, .detalhe-servico-grid { grid-template-columns: minmax(0, 1fr); }
     .detalhe-cabecalho-acoes > .detalhe-marca { justify-self: start; }
     .detalhe-servico-info { border-left: 0; border-top: 1px solid var(--painel-linha); }
 }
 @media (max-width: 480px) {
     .detalhe-servico-perfil { flex-direction: column; }
+    .detalhe-servico-acoes > a, .detalhe-servico-acoes form { flex: 1 1 100%; min-width: 0; }
     .detalhe-servico-acoes .btn { width: 100%; }
 }

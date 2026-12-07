@@ -1,22 +1,22 @@
 /* Telas do Portal LG Vagas. Isoladas da interface de cadastro e login. */
 .portal-page { overflow-wrap: anywhere; }
-.portal-page { --lv-blue:#126cf5; --lv-ink:#132b4b; --lv-muted:#61738d; --lv-border:#e3eaf5; --lv-surface:#fff; --lv-soft:#f3f7fd; color:var(--lv-ink); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; padding: 8px 0 48px; }
+.portal-page { --lv-blue:var(--lv-accent-text); --lv-ink:var(--bs-body-color); --lv-muted:var(--bs-secondary-color); --lv-border:var(--lv-surface-line); --lv-surface:var(--lv-surface-base); --lv-soft:var(--lv-surface-soft); color:var(--lv-ink); padding: .5rem 0 clamp(1rem, 3vw, 3rem); }
 .portal-page a { text-decoration:none; }
 .portal-page a:hover { text-decoration:underline; }
 .portal-page .btn:hover, .portal-page .lv-card-action:hover {text-decoration:none}
-.portal-page h1,.portal-page h2,.portal-page h3 {font-weight:750;letter-spacing:-.028em;color:var(--lv-ink)}
-.portal-page h1 {font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15;margin:8px 0 10px}
+.portal-page h1,.portal-page h2,.portal-page h3 {font-weight:750;letter-spacing:-.022em;color:var(--lv-ink)}
+.portal-page h1 {font-size:clamp(1.75rem,2.8vw,2.5rem);line-height:1.18;margin:8px 0 10px}
 .portal-page h2{font-size:1.19rem;margin:0 0 10px}
 .portal-page h3{font-size:1.05rem;margin:0 0 6px}
 .portal-page p{line-height:1.6}
-.lv-page-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:10px 0 28px}
+.lv-page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:clamp(.75rem,2vw,1.125rem);margin:.625rem 0 clamp(1rem,3vw,1.75rem)}
 .lv-page-header p{margin:0;color:var(--lv-muted)}
-.lv-overline{font-size:.7rem;letter-spacing:.17em;font-weight:850;color:#1884cc;text-transform:uppercase}
+.lv-overline{font-size:.75rem;letter-spacing:.12em;font-weight:750;color:var(--lv-blue);text-transform:uppercase}
 .lv-quiet{color:var(--lv-muted);font-size:.89rem}
-.lv-fineprint{color:#6d7f95;font-size:.76rem;line-height:1.65}
-.lv-demo-tag{display:inline-block;padding:3px 8px;font-size:.68rem;font-weight:700;color:#8a5b02;background:#fff0c6;border-radius:50px;white-space:nowrap}
+.lv-fineprint{color:var(--lv-muted);font-size:.8125rem;line-height:1.65}
+.lv-demo-tag{max-width:100%;display:inline-block;padding:3px 8px;font-size:.68rem;font-weight:700;color:var(--bs-warning-text-emphasis);background:var(--bs-warning-bg-subtle);border-radius:50px;white-space:normal}
 .lv-layout{display:grid;grid-template-columns:215px minmax(0,1fr) 238px;gap:20px;align-items:start}
-.lv-profile-tile,.lv-panel,.lv-list-card,.lv-service-card,.lv-filter-bar,.lv-empty{background:var(--lv-surface);border:1px solid var(--lv-border);border-radius:16px;box-shadow:0 7px 24px rgba(25,64,112,.035)}
+.lv-profile-tile,.lv-panel,.lv-list-card,.lv-service-card,.lv-filter-bar,.lv-empty{background:var(--lv-surface);border:1px solid var(--lv-border);border-radius:var(--lv-radius-panel);box-shadow:var(--lv-shadow-panel)}
 .lv-profile-tile{padding:24px 16px;text-align:center}
 .lv-profile-tile h2{font-size:1.05rem;overflow-wrap:anywhere}
 .lv-avatar{width:54px;height:54px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;margin:0 auto 12px;background:linear-gradient(145deg,#d6eaff,#b4d2ff);color:#145da6;font-weight:850;font-size:1.35rem}
@@ -32,43 +32,44 @@
 .lv-section-head h2{margin:0}
 .lv-section-head a{font-size:.87rem;font-weight:650}
 .lv-list-stack{display:grid;gap:12px}
-.lv-list-card{display:flex;align-items:center;gap:14px;padding:17px;min-width:0}
+.lv-list-card{display:flex;align-items:center;gap:.85rem;padding:var(--lv-space-card);min-width:0}
 .lv-brand-icon,.lv-service-icon{flex-shrink:0;display:grid;place-items:center;border-radius:12px;width:49px;height:49px;font-weight:850;font-size:1.2rem;color:#fff;background:linear-gradient(145deg,#2478ec,#0e4aa3)}
 .lv-list-card:nth-child(3n + 2) .lv-brand-icon{background:linear-gradient(145deg,#13a998,#07806e)}
 .lv-list-card:nth-child(3n) .lv-brand-icon{background:linear-gradient(145deg,#d9872d,#b46215)}
 .lv-list-body{flex:1;min-width:0}
 .lv-list-top{display:flex;gap:9px;align-items:flex-start;flex-wrap:wrap}
-.lv-list-top h3{overflow-wrap:anywhere}
+.lv-list-top h3{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .lv-list-body p{margin:0}
 .lv-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
 .lv-tags span{display:inline-block;border-radius:5px;background:#ecf4ff;color:#3b68a5;padding:5px 8px;font-size:.72rem;font-weight:650}
-.lv-card-action{flex-shrink:0}
+.lv-card-action{flex:0 1 auto;max-width:100%;white-space:normal}
 .lv-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .lv-service-grid-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}
-.lv-service-card{padding:20px;display:flex;flex-direction:column;gap:13px;min-height:210px}
+.lv-service-card{padding:var(--lv-space-card);display:flex;flex-direction:column;gap:.8rem}
 .lv-service-icon{background:#e3f2fa;color:#19619f}
-.lv-service-type{color:#51769c;font-size:.78rem;font-weight:650}
+.lv-service-type{color:var(--lv-muted);font-size:.8125rem;font-weight:650}
 .lv-service-card h3{margin:4px 0 9px}
 .lv-service-card h3 a{color:var(--lv-ink)}
 .lv-service-card small{color:#456380;font-size:.76rem}
 .lv-panel{padding:22px;margin-bottom:15px}
-.lv-panel p{color:#516784}
+.lv-panel p{color:var(--lv-muted)}
 .lv-stat{padding:12px 0;display:flex;align-items:center;gap:11px;border-bottom:1px solid #ecf0f6}
 .lv-stat:last-child{border-bottom:0;padding-bottom:2px}
 .lv-stat strong{font-size:1.4rem;min-width:34px;color:#0c65cf}
 .lv-stat span{font-size:.82rem;color:#5f728c}
 .lv-panel-soft{background:#edf5ff}
-.lv-info-note{font-size:.81rem;color:#58718d;background:#f2f7ff;border:1px solid #dde9fb;border-radius:12px;padding:13px 15px;line-height:1.55}
-.lv-filter-bar{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:12px;padding:18px;align-items:end;margin:0 0 24px}
+.lv-info-note{font-size:.875rem;color:var(--bs-info-text-emphasis);background:var(--bs-info-bg-subtle);border:1px solid var(--bs-info-border-subtle);border-radius:var(--lv-radius-control);padding:13px 15px;line-height:1.55}
+.lv-filter-bar{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr)) auto;gap:12px;padding:18px;align-items:end;margin:0 0 24px}
 .lv-filter-bar--vagas{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}
 .lv-filter-bar label{font-weight:650;font-size:.83rem;margin-bottom:6px}
-.lv-filter-bar .form-control,.lv-filter-bar .form-select,.lv-form-panel .form-control,.lv-form-panel .form-select{border-radius:9px;padding:11px 12px;border-color:#d4dfed}
-.lv-filter-action{min-width:110px}
-.lv-empty{text-align:center;padding:56px 20px;color:#5c7292}
+.lv-filter-bar .form-control,.lv-filter-bar .form-select,.lv-form-panel .form-control,.lv-form-panel .form-select{padding: .625rem .75rem}
+.lv-filter-bar .form-select,.lv-form-panel .form-select{padding-inline-end:2.25rem}
+.lv-filter-action{min-width:0}
+.lv-empty{text-align:center;padding:56px 20px;color:var(--lv-muted)}
 .lv-empty h2{font-size:1.15rem}
 .lv-empty-compact{padding:30px}
 .lv-back{display:inline-block;margin:8px 0 18px;font-size:.9rem}
-.lv-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+.lv-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0, min(35%, 310px));gap:20px;align-items:start}
 .lv-detail-layout .lv-panel{padding:28px}
 .lv-detail-page .lv-panel h1{font-size:clamp(1.6rem,2.7vw,2.3rem)}
 .lv-preline{white-space:pre-line;overflow-wrap:anywhere}
@@ -86,37 +87,13 @@
 .lv-landing-tiles p{color:#5a6f8c;font-size:.92rem}
 .lv-landing-tiles span{color:#126cf5;font-weight:700;font-size:.86rem}
 .lv-feature-icon{width:45px;height:45px;border-radius:10px;background:#e5f0ff;display:grid;place-items:center;color:#1464c7;font-weight:800;margin-bottom:15px}
-@media(max-width:1199px){.lv-layout{grid-template-columns:210px minmax(0,1fr)}.lv-aside-area{grid-column:2}.lv-service-grid-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:767px){.lv-filter-bar.lv-filter-bar--vagas{grid-template-columns:1fr}.lv-layout,.lv-detail-layout,.lv-landing-tiles{grid-template-columns:1fr}.lv-aside-area{grid-column:auto}.lv-side-panel{order:2}.lv-page-header{align-items:flex-start;flex-direction:column}.lv-filter-bar{grid-template-columns:1fr}.lv-service-grid,.lv-service-grid-expanded,.lv-two-col{grid-template-columns:1fr}.lv-list-card{flex-wrap:wrap}.lv-list-body{flex-basis:65%}.lv-card-action{margin-left:auto}.lv-landing{padding:40px 24px}.lv-form-panel{padding:20px}.lv-welcome-banner{padding:25px 20px}}
 
-.lv-select-inline {max-width:220px;} .lv-flex-input {flex:1 1 220px;min-width:180px;}
+.lv-select-inline {max-width:220px;} .lv-flex-input {flex:1 1 220px;min-width:0;}
 
 /* Paleta escura para todas as páginas do portal. A paleta clara continua disponível. */
-html[data-bs-theme="dark"] .portal-page {
-  --lv-blue: #4c9cff;
-  --lv-ink: #eaf1fc;
-  --lv-muted: #b5c3d7;
-  --lv-border: #334256;
-  --lv-surface: #182332;
-  --lv-soft: #22334b;
-}
-html[data-bs-theme="dark"] .lv-list-card,
-html[data-bs-theme="dark"] .lv-panel,
-html[data-bs-theme="dark"] .lv-service-card,
-html[data-bs-theme="dark"] .lv-profile-tile,
-html[data-bs-theme="dark"] .lv-filter-bar,
-html[data-bs-theme="dark"] .lv-empty { box-shadow: 0 8px 22px rgba(0,0,0,.13); }
-html[data-bs-theme="dark"] .lv-panel p,
-html[data-bs-theme="dark"] .lv-quiet,
-html[data-bs-theme="dark"] .lv-fineprint,
-html[data-bs-theme="dark"] .lv-empty,
-html[data-bs-theme="dark"] .lv-stat span,
-html[data-bs-theme="dark"] .lv-service-type,
-html[data-bs-theme="dark"] .lv-service-card small { color: #b5c3d7; }
 html[data-bs-theme="dark"] .lv-stat { border-color: #35455a; }
 html[data-bs-theme="dark"] .lv-stat strong,
 html[data-bs-theme="dark"] .lv-section-head a { color: #8bb8ff; }
-html[data-bs-theme="dark"] .lv-info-note,
 html[data-bs-theme="dark"] .lv-panel-soft { color: #d2e2f9; background: #223852; border-color: #35506d; }
 html[data-bs-theme="dark"] .lv-side-nav a { color: #bbcee5; }
 html[data-bs-theme="dark"] .lv-side-nav a:hover,
@@ -131,7 +108,6 @@ html[data-bs-theme="dark"] .lv-feature-icon { background: #254064; color: #a9d0f
 html[data-bs-theme="dark"] .lv-service-card h3 a { color: #eaf1fc; }
 html[data-bs-theme="dark"] .lv-welcome-banner,
 html[data-bs-theme="dark"] .lv-landing { background: linear-gradient(120deg, #091c38, #124377 78%, #125b88); }
-html[data-bs-theme="dark"] .lv-demo-tag { background: #554221; color: #ffdc93; }
 
 
 /* Página inicial: fotografia da cidade e identidade visual sobre o banner. */
@@ -193,19 +169,19 @@ html[data-bs-theme="dark"] .lv-demo-tag { background: #554221; color: #ffdc93; }
 }
 html[data-bs-theme="dark"] .lv-landing,
 html[data-bs-theme="light"] .lv-landing { background: #092749; }
-@media (max-width: 991px) {
+@media (max-width: 991.98px) {
     .lv-landing { padding: 48px 32px; min-height: 360px; }
     .lv-landing-content { width: 68%; }
     .lv-landing-brand { right: 2%; width: 29%; }
     .lv-landing-content h1 { font-size: clamp(2rem, 4.2vw, 2.7rem); }
 }
-@media (max-width: 700px) {
+@media (max-width: 767.98px) {
     .lv-landing {
         min-height: 0;
         display: flex;
         flex-direction: column;
         gap: 14px;
-        padding: 36px 24px 20px;
+        padding: clamp(1rem, 5vw, 2.25rem);
     }
     .lv-landing-photo { width: 100%; height: 60%; top: auto; bottom: 0; object-position: center 51%; }
     .lv-landing::before { background: linear-gradient(180deg, #092749 0%, #0b305d 48%, rgba(9, 43, 82, .75) 70%, rgba(7, 31, 64, .28) 100%); }
@@ -226,13 +202,51 @@ html[data-bs-theme="light"] .lv-landing { background: #092749; }
 /* Acabamento responsivo do portal. */
 .lv-page-header h1 { text-wrap: balance; }
 .lv-page-header p { max-width: 720px; }
-.lv-list-card, .lv-service-card, .lv-panel, .lv-profile-tile { border-radius: 18px; }
-.lv-list-card { min-height: 112px; }
 .lv-tags span { border-radius: 999px; padding: 5px 10px; }
-.lv-filter-bar { box-shadow: 0 8px 26px rgba(25,64,112,.055); }
 .lv-filter-bar .btn { min-height: 44px; }
 .lv-landing { box-shadow: 0 18px 44px rgba(8,35,75,.2); }
 .lv-landing-tiles>a { min-height: 205px; }
 .lv-info-note { line-height: 1.65; }
-html[data-bs-theme="dark"] .lv-filter-bar { box-shadow: 0 8px 26px rgba(0,0,0,.16); }
 @media (min-width: 1400px) { .lv-layout { grid-template-columns: 225px minmax(0,1fr) 250px; gap: 24px; } }
+
+.lv-layout > *, .lv-detail-layout > *, .lv-page-header > *, .lv-section-head > *,
+.lv-filter-bar > *, .lv-two-col > *,
+.lv-service-card > *, .lv-list-stack > * { min-width: 0; }
+.lv-section-head { flex-wrap: wrap; }
+.lv-service-card > .d-flex { flex-wrap: wrap; }
+.lv-service-card > .d-flex small { min-width: 0; max-width: 100%; }
+.lv-form-panel form > .d-flex:last-child { flex-wrap: wrap; }
+.lv-service-card > .d-flex .btn { margin-inline-start: auto; }
+
+@media (max-width: 1199.98px) {
+    .lv-layout { grid-template-columns: minmax(0, 210px) minmax(0, 1fr); }
+    .lv-aside-area { grid-column: 2; }
+    .lv-service-grid-expanded { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 991.98px) {
+    .lv-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lv-landing-tiles > a { padding: 1.125rem; }
+}
+
+@media (max-width: 767.98px) {
+    .lv-layout, .lv-detail-layout, .lv-landing-tiles, .lv-filter-bar,
+    .lv-filter-bar--vagas, .lv-service-grid, .lv-service-grid-expanded, .lv-two-col {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .lv-aside-area { grid-column: auto; }
+    .lv-side-panel { order: 2; }
+    .lv-page-header { align-items: flex-start; flex-direction: column; }
+    .lv-page-header > .btn { width: 100%; }
+    .lv-welcome-banner { min-height: 0; padding: 1.25rem; }
+    .lv-landing-tiles > a { min-height: 0; }
+    .lv-list-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+    .lv-list-card { gap: .75rem; padding: .875rem; min-height: 0; }
+    .lv-list-card .lv-card-action { grid-column: 2; justify-self: start; margin: 0; }
+    .lv-detail-layout .lv-panel, .lv-form-panel, .lv-filter-bar { padding: clamp(.875rem, 4vw, 1.25rem); }
+    .lv-empty { padding: 2rem 1rem; }
+}
+
+@media (max-width: 575.98px) {
+    .lv-form-panel form > .d-flex:last-child > .btn { flex: 1 1 9rem; }
+}

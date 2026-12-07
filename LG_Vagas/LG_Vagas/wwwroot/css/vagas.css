@@ -41,21 +41,21 @@
 
 .vagas-busca .btn { min-width: 7.75rem; }
 .vagas-filtros {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
     gap: .55rem;
     margin-top: .75rem;
 }
 
-html[data-bs-theme="dark"] .vagas-filtros .form-select {
-    width: auto;
-    max-width: 100%;
+.vagas-filtros .form-select {
+    width: 100%;
+    min-width: 0;
     background-image: var(--bs-form-select-bg-img);
     background-repeat: no-repeat;
     background-position: right .65rem center;
     background-size: 14px 10px;
-    min-height: 38px;
-    border-radius: .5rem;
+    min-height: 44px;
+    border-radius: var(--lv-radius-control);
     font-size: .875rem;
 }
 
@@ -76,15 +76,14 @@ html[data-bs-theme="dark"] .vagas-filtros .form-select {
 .vagas-lista:empty { display: none; }
 
 .vagas-lista {
-    overflow: hidden;
     border: 1px solid var(--painel-linha);
-    border-radius: .75rem;
+    border-radius: var(--lv-radius-panel);
     background: var(--painel-fundo);
 }
 
 .vagas-item {
     display: grid;
-    grid-template-columns: auto minmax(0, 1.8fr) minmax(0, .9fr) minmax(5.5rem, auto) auto;
+    grid-template-columns: auto minmax(0, 1.8fr) minmax(0, .9fr) auto auto;
     align-items: center;
     gap: clamp(.7rem, 1.7vw, 1.4rem);
     min-width: 0;
@@ -92,7 +91,10 @@ html[data-bs-theme="dark"] .vagas-filtros .form-select {
 }
 
 .vagas-item + .vagas-item { border-top: 1px solid var(--painel-linha); }
-.vagas-item:hover { background: #192638; }
+.vagas-item:is(:hover, :focus-within) { background: var(--painel-elevado); }
+.vagas-item:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.vagas-item:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.vagas-item-descricao, .vagas-item-etiquetas, .vagas-item-titulo h2 { min-width: 0; }
 
 .vagas-item-marca {
     display: grid;
@@ -119,24 +121,24 @@ html[data-bs-theme="dark"] .vagas-filtros .form-select {
 
 .vagas-item-titulo h2 { margin: 0; font-size: 1.03rem; }
 .vagas-item-titulo a { color: var(--painel-texto); }
-.vagas-item-descricao p { margin: .12rem 0 0; line-height: 1.35; font-size: .875rem; color: #d1def1; }
+.vagas-item-descricao p { margin: .12rem 0 0; line-height: 1.35; font-size: .875rem; color: var(--painel-texto); }
 .vagas-item-descricao .vagas-item-local { color: var(--painel-auxiliar); }
-.vagas-item-descricao .vagas-item-salario { color: #a0e6c4; }
+.vagas-item-descricao .vagas-item-salario { color: var(--bs-success-text-emphasis); }
 
 .vagas-item-etiquetas span {
     padding: .2rem .5rem;
-    border: 1px solid #416078;
+    border: 1px solid var(--bs-info-border-subtle);
     border-radius: .4rem;
-    background: #263d56;
-    color: #c8e0fc;
+    background: var(--bs-info-bg-subtle);
+    color: var(--bs-info-text-emphasis);
     font-size: .8125rem;
     font-weight: 600;
 }
 
 .vagas-item-etiquetas span:first-child {
-    border-color: #356959;
-    background: #22453f;
-    color: #b3edce;
+    border-color: var(--bs-success-border-subtle);
+    background: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
 }
 
 .vagas-item-data {
@@ -147,8 +149,7 @@ html[data-bs-theme="dark"] .vagas-filtros .form-select {
 }
 
 .vagas-item-detalhe {
-    min-width: 5.25rem;
-    white-space: nowrap;
+    white-space: normal;
 }
 
 @media (max-width: 820px) {
@@ -160,15 +161,20 @@ html[data-bs-theme="dark"] .vagas-filtros .form-select {
     .vagas-item-detalhe { grid-column: 3; grid-row: 2; justify-self: end; }
 }
 
-@media (max-width: 500px) {
-    .vagas-cabecalho { align-items: start; }
-    .vagas-cabecalho .btn { min-height: 38px; padding-inline: .65rem; font-size: .8125rem; }
+@media (max-width: 575.98px) {
+    .vagas-cabecalho { flex-wrap: wrap; }
+    .vagas-cabecalho .btn { min-height: 44px; padding-inline: .65rem; font-size: .8125rem; }
     .vagas-busca { gap: .5rem; }
     .vagas-busca .btn { min-width: 0; padding-inline: .8rem; }
-    .vagas-item { grid-template-columns: auto minmax(0, 1fr) auto; padding: .8rem; }
+    .vagas-item { grid-template-columns: auto minmax(0, 1fr); padding: .8rem; }
     .vagas-item-marca { width: 2.6rem; align-self: start; grid-row: 1; }
     .vagas-item-descricao { grid-column: 2 / -1; }
     .vagas-item-etiquetas { grid-column: 2 / -1; }
-    .vagas-item-data { grid-column: 2; grid-row: 3; text-align: start; }
-    .vagas-item-detalhe { grid-column: 3; grid-row: 3; }
+    .vagas-item-etiquetas:not(:has(> span)) { display: none; }
+    .vagas-item-data, .vagas-item-detalhe { grid-column: 2; grid-row: auto; justify-self: start; }
+    .vagas-item-data { text-align: start; white-space: normal; }
+}
+
+@media (max-width: 359.98px) {
+    .vagas-busca { grid-template-columns: minmax(0, 1fr); }
 }

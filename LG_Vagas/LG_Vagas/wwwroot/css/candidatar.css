@@ -4,9 +4,10 @@
 .candidatar-cabecalho h1 { margin: 0 0 .25rem; }
 .candidatar-cabecalho p { margin: 0; color: var(--painel-auxiliar); }
 .candidatar-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, .85fr); gap: 1rem; align-items: start; }
-.candidatar-cartao, .candidatar-resumo { padding: clamp(1rem, 2.4vw, 1.5rem); border: 1px solid var(--painel-linha); border-radius: .75rem; background: var(--painel-fundo); box-shadow: 0 8px 20px #050a121f; }
+.candidatar-cartao, .candidatar-resumo { padding: clamp(1rem, 2.4vw, 1.5rem); border: 1px solid var(--painel-linha); border-radius: var(--lv-radius-panel); background: var(--painel-fundo); box-shadow: var(--lv-shadow-panel); }
+.candidatar-grid > *, .candidatar-vaga > div { min-width: 0; }
 .candidatar-cartao h2, .candidatar-resumo h2 { margin: 0 0 1rem; font-size: 1.2rem; }
-.candidatar-conta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.4rem; padding: .9rem 1rem; border: 1px solid var(--painel-linha); border-radius: .55rem; background: #1c2a3e; }
+.candidatar-conta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.4rem; padding: .9rem 1rem; border: 1px solid var(--painel-linha); border-radius: .55rem; background: var(--painel-elevado); }
 .candidatar-conta span, .candidatar-conta strong { display: block; }
 .candidatar-conta span { color: var(--painel-auxiliar); font-size: .8rem; }
 .candidatar-conta strong { overflow-wrap: anywhere; }
@@ -16,19 +17,19 @@
 .candidatar-arquivo { margin-bottom: .35rem; }
 .candidatar-cartao textarea { min-height: 150px; }
 .candidatar-ajuda { margin: .4rem 0 1rem; color: var(--painel-auxiliar); font-size: .8rem; }
-.candidatar-privacidade { margin-bottom: 1.3rem; padding: .9rem 1rem; border: 1px solid #35506d; border-radius: .55rem; background: #223852; color: #d2e2f9; font-size: .875rem; line-height: 1.5; }
-.candidatar-acoes { display: flex; gap: .65rem; }
+.candidatar-privacidade { margin-bottom: 1.3rem; padding: .9rem 1rem; border: 1px solid var(--bs-info-border-subtle); border-radius: .55rem; background: var(--bs-info-bg-subtle); color: var(--bs-info-text-emphasis); font-size: .875rem; line-height: 1.5; }
+.candidatar-acoes { display: flex; flex-wrap: wrap; gap: .65rem; }
 .candidatar-acoes .btn:first-child { flex: 1; }
 .candidatar-vaga { display: flex; align-items: center; gap: .8rem; padding-bottom: 1rem; border-bottom: 1px solid var(--painel-linha); }
 .candidatar-marca { display: grid; flex: 0 0 3.5rem; width: 3.5rem; height: 3.5rem; place-items: center; border-radius: .65rem; background: linear-gradient(145deg, #2b6fbb, #1b467b); color: white; font-size: 1.6rem; font-weight: 800; }
 .candidatar-vaga h3 { margin: 0 0 .15rem; font-size: 1rem; }
 .candidatar-vaga p { margin: 0; color: var(--painel-auxiliar); font-size: .875rem; }
 .candidatar-detalhes { margin: 0; padding: .5rem 0 1rem; border-bottom: 1px solid var(--painel-linha); }
-.candidatar-detalhes > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .5rem; padding: .55rem 0; font-size: .875rem; }
+.candidatar-detalhes > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .5rem; padding: .55rem 0; font-size: .875rem; }
 .candidatar-detalhes dt { color: var(--painel-auxiliar); font-weight: 500; }
 .candidatar-detalhes dd { margin: 0; color: var(--painel-texto); font-weight: 650; }
-.candidatar-proximos { margin-top: 1rem; padding: 1rem; border-radius: .55rem; background: #223852; }
-.candidatar-proximos strong { color: #b2d1ff; }
-.candidatar-proximos p { margin: .4rem 0 0; color: #d2e2f9; font-size: .875rem; line-height: 1.5; }
-@media (max-width: 800px) { .candidatar-grid { grid-template-columns: 1fr; } }
+.candidatar-proximos { margin-top: 1rem; padding: 1rem; border-radius: .55rem; background: var(--bs-info-bg-subtle); }
+.candidatar-proximos strong { color: var(--bs-info-text-emphasis); }
+.candidatar-proximos p { margin: .4rem 0 0; color: var(--bs-info-text-emphasis); font-size: .875rem; line-height: 1.5; }
+@media (max-width: 800px) { .candidatar-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .candidatar-acoes { flex-direction: column; } .candidatar-acoes .btn { width: 100%; } }

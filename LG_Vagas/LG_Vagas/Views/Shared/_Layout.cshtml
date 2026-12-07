@@ -39,12 +39,13 @@
     else if (!layoutLogin)
     {
     <header>
-        <nav class="navbar navbar-expand-xl border-bottom box-shadow mb-3 lv-navbar">
-            <div class="container-fluid">
+        <nav class="navbar navbar-expand-xl border-bottom box-shadow mb-3 lv-navbar" aria-label="Navegação principal">
+            <div class="container-fluid lv-navbar-inner">
                 <a class="navbar-brand lv-logo-marca" asp-area="" asp-controller="Home" asp-action="Index" aria-label="LG Vagas, início"><partial name="_SiteLogo" /></a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Alternar navegação">
-                    <span class="navbar-toggler-icon"></span>
+                <button class="navbar-toggler d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Menu principal">
+                    <span class="navbar-toggler-icon" aria-hidden="true"></span>
+                    <span>Menu</span>
                 </button>
                 <div id="navbarSupportedContent" class="navbar-collapse collapse justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
@@ -73,7 +74,7 @@
                             <li class="nav-item"><a class="nav-link" href="@Destino("gestao/MeusAnuncios", "Portal", "MeusAnuncios")">Meus anúncios</a></li>
                         }
                     </ul>
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="lv-navbar-actions">
                         <button id="theme-toggle" type="button" class="btn btn-outline-secondary btn-sm" aria-label="Alternar entre tema claro e escuro" title="Alternar tema">Tema claro</button>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
@@ -147,7 +148,7 @@
     {
     <footer class="border-top footer text-muted lv-footer">
         <div class="container">
-            &copy; 2026 - LG Vagas - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
+            <span>&copy; 2026 - LG Vagas</span><a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a>
         </div>
     </footer>
     }

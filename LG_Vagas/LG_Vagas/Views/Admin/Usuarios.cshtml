@@ -45,11 +45,11 @@
     </div>
     @if (ViewData["PreviaAdmin"] is true)
     {
-        <nav class="d-flex gap-2 justify-content-center mt-4" data-previa-paginacao aria-label="Páginas de usuários" hidden></nav>
+        <nav class="adm-paginacao d-flex flex-wrap gap-2 justify-content-center mt-4" data-previa-paginacao aria-label="Páginas de usuários" hidden></nav>
     }
     else if (Model.TotalPaginas > 1)
     {
-        <nav class="d-flex gap-2 justify-content-center mt-4" aria-label="Páginas de usuários">
+        <nav class="adm-paginacao d-flex flex-wrap gap-2 justify-content-center mt-4" aria-label="Páginas de usuários">
             @if (Model.Pagina > 1) { <a class="btn btn-outline-secondary" asp-action="Usuarios" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina-1)">Anterior</a> }
             <span class="align-self-center">Página @Model.Pagina de @Model.TotalPaginas</span>
             @if (Model.Pagina < Model.TotalPaginas) { <a class="btn btn-outline-secondary" asp-action="Usuarios" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina+1)">Próxima</a> }
@@ -57,7 +57,7 @@
     }
 </div>
 <div class="modal fade" id="delete-account-modal" tabindex="-1" aria-labelledby="delete-account-title" aria-describedby="delete-account-warning" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
         <form id="delete-account-form" method="post" asp-antiforgery="true"
               data-list-url="@(ViewData["PreviaAdmin"] is true ? Url.Content("~/novo/admin/Usuarios") : Url.Action("Usuarios"))">
             <div class="modal-header"><h2 class="modal-title fs-5" id="delete-account-title">Excluir conta permanentemente</h2>

@@ -1,6 +1,7 @@
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     var usarApi = ViewData["PainelApi"] is true || Configuration.GetValue("Frontend:UsarApiNaNavegacao", true);
+    var secao = ViewData["LayoutPainel"] as string;
     var autenticado = User.Identity?.IsAuthenticated == true;
     string? Destino(string rota, string controlador, string acao) =>
         usarApi ? Url.Content("~/novo/" + rota) : Url.Action(acao, controlador);
@@ -23,14 +24,14 @@
         </a>
         <form class="painel-busca" role="search" action="@Destino("vagas", "Portal", "Vagas")" method="get">
             <label class="visually-hidden" for="painel-termo">Buscar vagas</label>
-            <input class="form-control" id="painel-termo" name="busca" type="search" maxlength="120" placeholder="Buscar vagas por cargo ou cidade" />
+            <input class="form-control" id="painel-termo" name="busca" value="@Context.Request.Query["busca"]" type="search" maxlength="120" placeholder="Cargo ou cidade" />
             <button type="submit" aria-label="Buscar vagas"><svg aria-hidden="true"><use href="#painel-busca"/></svg></button>
         </form>
         <nav class="painel-topo-nav" aria-label="Navegação principal">
-            <a asp-controller="Home" asp-action="Index" aria-current="@(ViewData["LayoutPainel"] as string == "inicio" ? "page" : null)"><svg aria-hidden="true"><use href="#painel-inicio"/></svg>Início</a>
-            <a href="@Destino("perfil", "Portal", "Perfil")" aria-current="@(ViewData["LayoutPainel"] as string == "perfil" ? "page" : null)"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Perfil</a>
-            <a href="@Destino("vagas", "Portal", "Vagas")" aria-current="@((ViewData["LayoutPainel"] as string) switch { "vagas" => "page", "candidaturas" => "location", _ => null })"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Vagas</a>
-            <a href="@Destino("servicos", "Portal", "Servicos")"><svg aria-hidden="true"><use href="#painel-servico"/></svg>Serviços</a>
+            <a asp-controller="Home" asp-action="Index" aria-current="@(secao switch { "inicio" => "page", "portal" => "location", _ => null })"><svg aria-hidden="true"><use href="#painel-inicio"/></svg>Início</a>
+            <a href="@Destino("perfil", "Portal", "Perfil")" aria-current="@(secao == "perfil" ? "page" : null)"><svg aria-hidden="true"><use href="#painel-perfil"/></svg>Perfil</a>
+            <a href="@Destino("vagas", "Portal", "Vagas")" aria-current="@(secao switch { "vagas" => "page", "vaga" or "candidaturas" or "candidatar" => "location", _ => null })"><svg aria-hidden="true"><use href="#painel-vaga"/></svg>Vagas</a>
+            <a href="@Destino("servicos", "Portal", "Servicos")" aria-current="@(secao switch { "servicos" => "page", "servico" => "location", _ => null })"><svg aria-hidden="true"><use href="#painel-servico"/></svg>Serviços</a>
         </nav>
         <div class="painel-topo-conta">
             @if (autenticado)
