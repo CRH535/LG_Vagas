@@ -80,7 +80,7 @@ async function iniciar() {
                 if (erro.status === 401) {
                     location.assign(base + 'novo/admin/acesso');
                 } else {
-                    aviso.textContent = erro.status ? erro.message : 'Não foi possível concluir a operação. Tente novamente.';
+                    aviso.textContent = erro.message || 'Não foi possível concluir a operação. Verifique sua conexão e tente novamente.';
                     aviso.classList.remove('alert-success');
                     aviso.classList.add('alert-danger');
                     aviso.hidden = false;

@@ -36,7 +36,7 @@ function montarFeed({ vagas, servicos }) {
         if (vagas[i]) adicionar('vagas', cartaoVaga(vagas[i], painel.dataset.vagaUrl));
         if (servicos[i]) adicionar('servicos', cartaoServico(servicos[i], painel.dataset.servicoUrl));
     }
-    feed.prepend(itens);
+    feed.replaceChildren(itens, vazio);
     feed.hidden = false;
 }
 
@@ -63,9 +63,25 @@ function montarProfissional(perfil) {
 
 async function iniciar() {
     const base = painel.dataset.carregar;
+    const estado = buscar('[data-painel-estado]');
+    const estadoProfissionais = buscar('[data-profissionais-estado]');
+
+    const mostrarErro = mensagem => {
+        estado.replaceChildren(document.createTextNode(mensagem + ' '));
+        const tentar = document.createElement('button');
+        tentar.type = 'button';
+        tentar.className = 'btn btn-outline-primary btn-sm painel-tentar-novamente';
+        tentar.textContent = 'Tentar novamente';
+        tentar.addEventListener('click', iniciar);
+        estado.append(tentar);
+        estado.hidden = false;
+        estadoProfissionais.textContent = 'Os perfis não puderam ser carregados.';
+    };
+
     if (base) {
-        const estado = buscar('[data-painel-estado]');
-        const estadoProfissionais = buscar('[data-profissionais-estado]');
+        estado.textContent = 'Carregando oportunidades…';
+        estado.hidden = false;
+        estadoProfissionais.textContent = 'Carregando perfis…';
         try {
             const resposta = await chamarApi(base, 'portal/resumo');
             const dados = await resposta.json();
@@ -78,22 +94,24 @@ async function iniciar() {
             buscar('[data-total-perfis]').textContent = dados.totalProfissionais;
             const candidaturas = buscar('[data-total-candidaturas]');
             if (candidaturas) candidaturas.textContent = dados.minhasCandidaturas;
-            buscar('[data-profissionais]').append(...dados.profissionais.map(montarProfissional));
+            buscar('[data-profissionais]').replaceChildren(...dados.profissionais.map(montarProfissional));
             estadoProfissionais.textContent = 'Ainda não há perfis públicos em destaque.';
             estadoProfissionais.hidden = dados.profissionais.length > 0;
             montarFeed(dados);
             estado.hidden = true;
-        } catch {
-            estado.textContent = 'Não foi possível carregar as oportunidades. Tente novamente mais tarde.';
-            estadoProfissionais.textContent = 'Não foi possível carregar os perfis.';
+        } catch (erro) {
+            mostrarErro(erro.message || 'Não foi possível carregar o painel. Verifique sua conexão e tente novamente.');
             return;
         }
     }
     filtros.hidden = false;
-    filtros.addEventListener('click', event => {
-        const botao = event.target.closest('button[data-filtro]');
-        if (botao) selecionar(botao.dataset.filtro);
-    });
+    if (!filtros.dataset.eventoRegistrado) {
+        filtros.dataset.eventoRegistrado = 'true';
+        filtros.addEventListener('click', event => {
+            const botao = event.target.closest('button[data-filtro]');
+            if (botao) selecionar(botao.dataset.filtro);
+        });
+    }
     selecionar('todos');
 }
 

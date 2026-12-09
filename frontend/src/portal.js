@@ -118,7 +118,7 @@ function montarFavorito(acoes, id, salvo) {
             aviso.textContent = salvo ? 'Vaga salva.' : 'Vaga removida dos salvos.';
         } catch (erro) {
             if (erro.status === 401) location.assign(url(login()));
-            else aviso.textContent = erro.status ? erro.message : 'Não foi possível atualizar a vaga. Tente novamente.';
+            else aviso.textContent = erro.message || 'Não foi possível atualizar a vaga. Verifique sua conexão e tente novamente.';
         } finally { botao.disabled = false; }
     });
     acoes.append(botao, aviso);
@@ -192,13 +192,26 @@ async function carregarPagina() {
             aviso.textContent = 'Página não encontrada.';
             return;
         }
-        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        if (!resposta.ok) throw Object.assign(new Error('Falha ao consultar o portal.'), { status: resposta.status });
         renderizar[tela](await resposta.json());
         for (const link of pagina.querySelectorAll('[data-link]')) link.href = url(link.dataset.link);
         raiz.replaceChildren(pagina);
         mostrarAvisoGestao(document.querySelector('[data-gestao-aviso]'));
-    } catch {
-        aviso.textContent = 'Não foi possível carregar esta tela.';
+    } catch (erro) {
+        aviso.replaceChildren(document.createTextNode(
+            erro.status === 404 ? 'Este conteúdo não está mais disponível. ' :
+                erro.status ? `Não foi possível carregar os dados (erro ${erro.status}). ` :
+                    'Não foi possível conectar ao servidor. Verifique sua internet. '));
+        const tentar = document.createElement('button');
+        tentar.type = 'button';
+        tentar.className = 'btn btn-outline-primary btn-sm ms-2';
+        tentar.textContent = 'Tentar novamente';
+        tentar.addEventListener('click', () => {
+            aviso.textContent = 'Carregando…';
+            carregarPagina();
+        }, { once: true });
+        aviso.append(tentar);
+        aviso.setAttribute('role', 'alert');
     }
 }
 

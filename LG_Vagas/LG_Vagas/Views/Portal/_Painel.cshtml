@@ -24,7 +24,7 @@
                 {
                     <p>Perfil profissional</p>
                 }
-                <a class="btn btn-outline-primary btn-sm w-100 painel-perfil-link" href="@Destino("perfil", "Perfil")">@(autenticado ? "Ver meu perfil" : "Criar meu perfil")</a>
+                <a class="btn btn-outline-primary btn-sm w-100 painel-perfil-link" href="@(autenticado ? Destino("perfil", "Perfil") : Url.Action("Register", "Account"))">@(autenticado ? "Ver meu perfil" : "Criar meu perfil")</a>
             </div>
         </section>
         <nav class="painel-atalhos" aria-label="Atalhos pessoais">

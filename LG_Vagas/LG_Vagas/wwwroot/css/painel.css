@@ -399,3 +399,15 @@ html[data-bs-theme="dark"] body.painel-pagina {
     .painel-profissionais li { flex-wrap: wrap; }
     .painel-profissionais li > div { flex-basis: 65%; }
 }
+
+
+/* Estados de falha recuperáveis e controles confortáveis em telas touch. */
+.painel-tentar-novamente { margin-inline-start: .45rem; vertical-align: middle; }
+.painel-estado .btn { min-height: 40px; }
+@media (max-width: 767.98px) {
+    .painel-feed-nav { align-items: stretch; flex-wrap: wrap; gap: .65rem; }
+    .painel-filtros { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .painel-filtros button { min-height: 42px; padding: .5rem .8rem; }
+    .painel-feed-nav > a { min-height: 42px; display: inline-flex; align-items: center; }
+    .painel-publicar-acoes a { min-height: 46px; }
+}

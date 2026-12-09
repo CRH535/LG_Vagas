@@ -11,9 +11,20 @@ export async function carregarPrevia(pagina, base, aviso, renderizar, login, red
         if (erro.status === 401) {
             location.assign(base + login + '?' + new URLSearchParams({ returnUrl: location.pathname + location.search }));
         } else if (!redirecionar(erro)) {
-            aviso.textContent = erro.status ? erro.message : 'Não foi possível carregar esta tela. Tente novamente.';
+            aviso.replaceChildren(document.createTextNode((erro.message || 'Não foi possível carregar esta tela. Verifique sua conexão e tente novamente.') + ' '));
+            const tentar = document.createElement('button');
+            tentar.type = 'button';
+            tentar.className = 'btn btn-outline-primary btn-sm ms-2';
+            tentar.textContent = 'Tentar novamente';
+            tentar.addEventListener('click', () => {
+                aviso.hidden = true;
+                carregando.hidden = false;
+                carregarPrevia(pagina, base, aviso, renderizar, login, redirecionar);
+            }, { once: true });
+            aviso.append(tentar);
             aviso.classList.add('alert-danger');
             aviso.hidden = false;
+            aviso.focus();
         }
         return false;
     } finally {

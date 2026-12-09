@@ -18,7 +18,7 @@ form.addEventListener('submit', async evento => {
     } catch (erro) {
         if (erro.status === 401) location.assign(base);
         else {
-            aviso.textContent = erro.status ? erro.message : 'Não foi possível sair da conta. Tente novamente.';
+            aviso.textContent = erro.message || 'Não foi possível sair da conta. Verifique sua conexão e tente novamente.';
             aviso.hidden = false;
             aviso.focus();
         }

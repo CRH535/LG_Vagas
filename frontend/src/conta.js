@@ -24,7 +24,7 @@ function pedirLogin() {
 
 function tratarErro(erro) {
     if (erro.status === 401 && !['login', 'admin', 'cadastro'].includes(tela)) pedirLogin();
-    else informar(erro.status ? erro.message : 'Não foi possível conectar. Tente novamente.', true);
+    else informar(erro.message || 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.', true);
 }
 
 function campos(form) {

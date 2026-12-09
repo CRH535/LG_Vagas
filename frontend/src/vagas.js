@@ -60,8 +60,9 @@ async function carregarVagas() {
     const total = raiz.querySelector('#total-vagas');
     try {
         const query = new URLSearchParams(new FormData(raiz.querySelector('.vagas-form')));
+        raiz.querySelector('#erro-vagas').hidden = true;
         const resposta = await fetch(`${api}?${query}`, { headers: { Accept: 'application/json' } });
-        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        if (!resposta.ok) throw Object.assign(new Error('Falha ao consultar vagas.'), { status: resposta.status });
         const { itens, areas, contratos, experiencias } = await resposta.json();
         atualizarOpcoes('area', areas);
         atualizarOpcoes('contrato', contratos);
@@ -69,9 +70,18 @@ async function carregarVagas() {
         resultados.replaceChildren(...itens.map(montarVaga));
         total.textContent = itens.length === 1 ? '1 vaga encontrada' : `${itens.length} vagas encontradas`;
         raiz.querySelector('#vagas-vazias').hidden = itens.length !== 0;
-    } catch {
-        total.textContent = 'Vagas indisponíveis';
-        raiz.querySelector('#erro-vagas').hidden = false;
+    } catch (erro) {
+        total.textContent = 'Não foi possível carregar as vagas.';
+        const aviso = raiz.querySelector('#erro-vagas');
+        aviso.replaceChildren(document.createTextNode(
+            erro.status ? `O servidor respondeu com erro (${erro.status}). ` : 'Verifique sua conexão com a internet. '));
+        const tentar = document.createElement('button');
+        tentar.type = 'button';
+        tentar.className = 'btn btn-outline-primary btn-sm ms-2';
+        tentar.textContent = 'Tentar novamente';
+        tentar.addEventListener('click', carregarVagas, { once: true });
+        aviso.append(tentar);
+        aviso.hidden = false;
     }
 }
 
